@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 // Writes the translation block of README.md (between the `translation` markers): how many of the port's UI strings
 // reach the display language, and how many of those each VS Code language pack translates.
-// Needs upstream/ and the network (Open VSX); run after a change to the strings that go through app/src/nls.rs:
+// Needs upstream/ and the network (Open VSX); run after a change to the strings that go through app/src/nls.rs or to
+// a pack of port/extensions/language-pack-*:
 // bun port/tools/readme-translation.ts
 // shortcut: a port UI string is a Rust string literal of app/src (tests left out) or a reference command palette or
 // nlsKeys title that equals an upstream `localize` message; strings built with format! are not counted.
@@ -18,10 +19,11 @@ const packIds = ['zh-hant', 'zh-hans', 'ja', 'ko', 'de', 'fr', 'es', 'ru', 'it',
 const index = upstreamIndex();
 const ported = portStrings();
 const routed = [...ported.values()].filter(string => string.routed);
-const packs = await Promise.all(packIds.map(languagePack));
+const ownPacks = ownLanguagePacks();
+const packs = [...(await Promise.all(packIds.map(languagePack))), ...ownPacks];
 
 const lines = [
-	`**${routed.length} of ${ported.size} UI strings of the port go through the display language (${Math.floor((routed.length / ported.size) * 100)}%).** The port takes its translations from the language packs of the ${packIds.length} languages VS Code ${version} ships, the latest on Open VSX. The rest of the UI shows English in every language. A UI string is a string the port shows that equals one of upstream's \`localize\` messages.`,
+	`**${routed.length} of ${ported.size} UI strings of the port go through the display language (${Math.floor((routed.length / ported.size) * 100)}%).** The port takes its translations from the language packs of the ${packIds.length} languages VS Code ${version} ships, the latest on Open VSX${ownPacks.length ? `, and ships ${ownPacks.length === 1 ? 'a pack' : 'packs'} of its own for ${ownPacks.map(pack => pack.name).join(', ')} (\`port/extensions/language-pack-*\`)` : ''}. The rest of the UI shows English in every language. A UI string is a string the port shows that equals one of upstream's \`localize\` messages.`,
 	'',
 	'| Language | Pack | Translated |',
 	'|---|---|---|',
@@ -118,6 +120,21 @@ async function languagePack(id: string) {
 	const main = localization.translations.find((translation: { id: string }) => translation.id === 'vscode').path.replace(/^\.\//, '');
 	const contents: Record<string, Record<string, string>> = JSON.parse(unzip(vsix, `extension/${main}`)).contents;
 	return { name: localization.localizedLanguageName, locale: localization.languageId, version: manifest.version, contents };
+}
+
+// The packs the port ships as built-in extensions: languages VS Code has no pack for (port/notes.md "Built-in extensions").
+function ownLanguagePacks() {
+	const extensions = join(root, 'port/extensions');
+	return readdirSync(extensions)
+		.filter(name => name.startsWith('language-pack-'))
+		.sort()
+		.map(name => {
+			const manifest = JSON.parse(readFileSync(join(extensions, name, 'package.json'), 'utf8'));
+			const localization = manifest.contributes.localizations[0];
+			const main = localization.translations.find((translation: { id: string }) => translation.id === 'vscode').path;
+			const contents: Record<string, Record<string, string>> = JSON.parse(readFileSync(join(extensions, name, main), 'utf8')).contents;
+			return { name: localization.localizedLanguageName, locale: localization.languageId, version: manifest.version, contents };
+		});
 }
 
 async function openVsx(url: string) {

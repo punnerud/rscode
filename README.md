@@ -94,7 +94,7 @@ Left out on purpose: AI features, Microsoft services, telemetry, remote and tunn
 ## Translation
 
 <!-- translation:start -->
-**1534 of 3162 UI strings of the port go through the display language (48%).** The port takes its translations from the language packs of the 13 languages VS Code 1.150.0 ships, the latest on Open VSX. The rest of the UI shows English in every language. A UI string is a string the port shows that equals one of upstream's `localize` messages.
+**1534 of 3163 UI strings of the port go through the display language (48%).** The port takes its translations from the language packs of the 13 languages VS Code 1.150.0 ships, the latest on Open VSX, and ships a pack of its own for norsk bokmål (`port/extensions/language-pack-*`). The rest of the UI shows English in every language. A UI string is a string the port shows that equals one of upstream's `localize` messages.
 
 | Language | Pack | Translated |
 |---|---|---|
@@ -111,6 +111,7 @@ Left out on purpose: AI features, Microsoft services, telemetry, remote and tunn
 | Türkçe (tr) | 1.148.0 | `█████████░░░░░░░░░░░` 47% |
 | čeština (cs) | 1.148.0 | `█████████░░░░░░░░░░░` 47% |
 | polski (pl) | 1.148.0 | `█████████░░░░░░░░░░░` 47% |
+| norsk bokmål (nb) | 1.0.0 | `█████████░░░░░░░░░░░` 48% |
 <!-- translation:end -->
 
 ## Cost
