@@ -761,7 +761,8 @@
 			"openChatFeatureSettings": "Chatinnstillinger",
 			"resetTrustedTools": "Tilbakestill verktøybekreftelser",
 			"showCopilotUsageExtensions": "Vis utvidelser som bruker Copilot",
-			"toggleChat": "Slå av/på chat"
+			"toggleChat": "Slå av/på chat",
+			"openChatMode": "Åpne chat ({0})"
 		},
 		"vs/workbench/contrib/chat/browser/actions/chatCodeblockActions": {
 			"interactive.insertCodeBlock.label": "Sett inn ved markøren",
@@ -1199,7 +1200,8 @@
 			"stepOutDebug": "Gå ut",
 			"stepOverDebug": "Gå over",
 			"stop": "Stopp",
-			"toggleExceptionBreakpoints": "Slå av/på unntaksstoppunkter"
+			"toggleExceptionBreakpoints": "Slå av/på unntaksstoppunkter",
+			"openLaunchJson": "Åpne '{0}'"
 		},
 		"vs/workbench/contrib/debug/browser/debugEditorActions": {
 			"addToWatch": "Legg til i overvåking",
@@ -1750,7 +1752,9 @@
 			"settings.focusSettingsTOC": "Fokuser på innholdsfortegnelsen for innstillinger",
 			"settings.showContextMenu": "Vis hurtigmeny for innstillingen",
 			"settings.toggleAiSearch": "Slå av/på AI-søk i innstillinger",
-			"workbench.action.openSettingsJson.description": "Åpner JSON-filen som inneholder innstillingene for gjeldende brukerprofil"
+			"workbench.action.openSettingsJson.description": "Åpner JSON-filen som inneholder innstillingene for gjeldende brukerprofil",
+			"openRemoteSettings": "Åpne eksterne innstillinger ({0})",
+			"openRemoteSettingsJSON": "Åpne eksterne innstillinger (JSON) ({0})"
 		},
 		"vs/workbench/contrib/preferences/browser/preferencesActions": {
 			"configureLanguageBasedSettings": "Konfigurer språkspesifikke innstillinger..."
@@ -2316,7 +2320,9 @@
 			"toggleDevTools": "Slå av/på utviklerverktøy"
 		},
 		"vs/workbench/electron-browser/actions/installActions": {
-			"shellCommand": "Skallkommando"
+			"shellCommand": "Skallkommando",
+			"install": "Installer kommandoen '{0}' i PATH",
+			"uninstall": "Avinstaller kommandoen '{0}' fra PATH"
 		},
 		"vs/workbench/electron-browser/actions/windowActions": {
 			"closeOtherWindows": "Lukk andre vinduer",
@@ -2371,6 +2377,9 @@
 			"focus view": "Fokuser på visningen {0}",
 			"show view": "Vis {0}",
 			"toggle view": "Slå av/på {0}"
+		},
+		"vs/workbench/contrib/terminal/electron-browser/terminalInstallActions": {
+			"installWithCopilot": "Installer kommandoen '{0}' og eventuelt 'copilot' i PATH"
 		}
 	}
 }
