@@ -44,6 +44,10 @@ use std::time::{Duration, Instant};
 use frame::{Frame, FrameReader, FrameType, encode_frame};
 #[cfg(windows)]
 use pipe::{Listener, Stream};
+#[cfg(target_family = "wasm")]
+mod web;
+#[cfg(target_family = "wasm")]
+use web::{Listener, Stream, accept_with_timeout};
 
 /// Stops a console child (Bun, ripgrep) of the GUI-subsystem app from opening a console window on Windows.
 pub fn hide_console(command: &mut Command) {
@@ -212,6 +216,8 @@ impl ExtensionHost {
         let _ = std::fs::remove_file(&socket_path);
         #[cfg(windows)]
         let socket_path = PathBuf::from(pipe::random_ipc_handle());
+        #[cfg(target_family = "wasm")]
+        let socket_path = PathBuf::new();
         let mut listener = Listener::bind(&socket_path)?;
 
         let mut command = Command::new(options.runtime.executable());

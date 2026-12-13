@@ -21,7 +21,7 @@ use crate::rpc::{Arg, Message, Reply};
 use futures::executor::block_on;
 #[cfg(target_os = "linux")]
 use oo7::Error as KeychainError;
-#[cfg(target_os = "windows")]
+#[cfg(any(target_os = "windows", target_family = "wasm"))]
 use std::io::Error as KeychainError;
 
 #[cfg(target_os = "windows")]
@@ -60,6 +60,12 @@ impl MainThreadSecretState {
     #[cfg(target_os = "macos")]
     pub fn keychain() -> Result<Self, KeychainError> {
         Ok(MainThreadSecretState { secrets: Secrets::Keychain(SecKeychain::default()?) })
+    }
+
+    /// A page has no keychain: the secrets live as long as it does.
+    #[cfg(target_family = "wasm")]
+    pub fn keychain() -> Result<Self, KeychainError> {
+        Ok(Self::in_memory())
     }
 
     #[cfg(target_os = "windows")]
@@ -178,6 +184,14 @@ impl MainThreadSecretState {
             }
             #[cfg(target_os = "windows")]
             Secrets::CredentialManager { service } => windows::delete(service, account),
+        }
+    }
+
+    /// The account of every secret, for `secretStorageService.keys()`.
+    #[cfg(target_family = "wasm")]
+    fn accounts(&self) -> Result<Vec<String>, KeychainError> {
+        match &self.secrets {
+            Secrets::Memory(secrets) => Ok(secrets.keys().cloned().collect()),
         }
     }
 

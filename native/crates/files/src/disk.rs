@@ -7,7 +7,9 @@ use std::time::SystemTime;
 
 #[cfg(unix)]
 use crate::EXECUTABLE;
-use crate::{DIRECTORY, FILE, FileSystem, LOCKED, Resource, Result, SYMBOLIC_LINK, Stat};
+#[cfg(not(target_family = "wasm"))]
+use crate::LOCKED;
+use crate::{DIRECTORY, FILE, FileSystem, Resource, Result, SYMBOLIC_LINK, Stat};
 use crate::{FILE_EXISTS, FILE_IS_A_DIRECTORY, FILE_NOT_A_DIRECTORY, FILE_NOT_FOUND, NO_PERMISSIONS, UNAVAILABLE, UNKNOWN, provider_error};
 
 /// diskFileSystemProviderClient.ts on macOS: FileReadWrite, FileOpenReadWriteClose, FileReadStream, FileFolderCopy,
@@ -102,11 +104,17 @@ fn permissions(metadata: &std::fs::Metadata) -> Option<u32> {
     write_locked(metadata).then_some(LOCKED)
 }
 
+/// A page's files carry no mode.
+#[cfg(target_family = "wasm")]
+fn permissions(_metadata: &std::fs::Metadata) -> Option<u32> {
+    None
+}
+
 /// diskFileSystemProvider.ts `stat`'s Locked: no owner write bit, on Windows the read-only attribute.
 pub fn write_locked(metadata: &std::fs::Metadata) -> bool {
     #[cfg(unix)]
     return std::os::unix::fs::PermissionsExt::mode(&metadata.permissions()) & 0o200 == 0;
-    #[cfg(windows)]
+    #[cfg(not(unix))]
     return metadata.permissions().readonly();
 }
 
@@ -170,6 +178,11 @@ fn copy_entry(source: &Path, target: &Path) -> Result<()> {
 #[cfg(unix)]
 fn symlink(link: &Path, _source: &Path, target: &Path) -> std::io::Result<()> {
     std::os::unix::fs::symlink(link, target)
+}
+
+#[cfg(target_family = "wasm")]
+fn symlink(_link: &Path, _source: &Path, _target: &Path) -> std::io::Result<()> {
+    Err(ErrorKind::Unsupported.into())
 }
 
 #[cfg(unix)]
@@ -306,6 +319,11 @@ impl FileSystem for Disk {
     /// on Linux the freedesktop.org trash, as GIO's `g_file_trash` that Electron calls there).
     fn delete(&mut self, resource: &Resource, recursive: bool, use_trash: bool) -> Result<()> {
         let target = &path(resource)?;
+        #[cfg(target_family = "wasm")]
+        if use_trash {
+            return Err(provider_error(UNKNOWN, "the browser has no trash".to_owned()));
+        }
+        #[cfg(not(target_family = "wasm"))]
         if use_trash {
             #[cfg_attr(not(target_os = "macos"), allow(unused_mut, reason = "only macOS sets a delete method"))]
             let mut context = trash::TrashContext::default();

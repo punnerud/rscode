@@ -20,6 +20,10 @@ use linux::{lookup_kerberos_authorization, resolve_proxy_with, send};
 use windows::{lookup_kerberos_authorization, resolve_proxy_with, send};
 #[cfg(target_os = "macos")]
 use macos::{lookup_kerberos_authorization, resolve_proxy_with, send};
+#[cfg(target_family = "wasm")]
+mod web;
+#[cfg(target_family = "wasm")]
+use web::{lookup_kerberos_authorization, resolve_proxy_with, send};
 
 /// Electron's `session.setProxy({ proxyRules, proxyBypassRules })`; never set means the system settings.
 static SESSION_PROXY: Mutex<Option<SessionProxy>> = Mutex::new(None);

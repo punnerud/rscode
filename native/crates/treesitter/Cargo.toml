@@ -23,3 +23,6 @@ harness = false
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 tree-sitter.workspace = true
 wasmtime = { workspace = true, features = ["cache"] }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+tree-sitter = "0.27.2"
