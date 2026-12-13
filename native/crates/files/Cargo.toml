@@ -15,10 +15,12 @@ regex = "1"
 serde.workspace = true
 serde_json.workspace = true
 # FSEvents on macOS, as upstream's @parcel/watcher.
-notify = "9"
 # NSFileManager trashItemAtURL, as Electron's shell.trashItem.
-trash = "5"
 
 [target.'cfg(unix)'.dependencies]
 # errno.h's EMFILE, which std's io::ErrorKind names only on nightly.
 libc = "0.2"
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+notify = "9"
+trash = "5"
