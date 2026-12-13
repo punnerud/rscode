@@ -220,7 +220,7 @@ pub fn service(cx: &mut App) -> Entity<UpdateService> {
     let entity = cx.new(|cx: &mut Context<UpdateService>| {
         let config = Config::current();
         if let Ok(config) = &config {
-            let _ = std::fs::remove_dir_all(&config.staging);
+            let _ = vfs::fs::remove_dir_all(&config.staging);
             cx.on_app_quit(|service: &mut UpdateService, _| {
                 service.install_on_quit();
                 async {}
@@ -271,7 +271,7 @@ impl UpdateService {
         };
         self.schedule += 1;
         if mode == "none" {
-            let _ = std::fs::remove_dir_all(staging);
+            let _ = vfs::fs::remove_dir_all(staging);
             self.set_state(State::Disabled(DisablementReason::ManuallyDisabled), cx);
             return;
         }
@@ -380,7 +380,7 @@ impl UpdateService {
             _ => return,
         };
         if let Ok(config) = &self.config {
-            let _ = std::fs::remove_dir_all(&config.staging);
+            let _ = vfs::fs::remove_dir_all(&config.staging);
         }
         self.set_state(State::Idle { error: message, not_available: false }, cx);
     }
@@ -513,8 +513,8 @@ fn find_update(config: &Config, channel: &str) -> anyhow::Result<Option<Update>>
 /// (`install::verify_download`); answers the verified bundle. On Windows the setup, checked against the feed's hash.
 async fn download_and_verify(this: &WeakEntity<UpdateService>, update: &Update, config: &Config, cx: &mut AsyncApp) -> anyhow::Result<PathBuf> {
     let staging = config.staging.clone();
-    let _ = std::fs::remove_dir_all(&staging);
-    std::fs::create_dir_all(&staging)?;
+    let _ = vfs::fs::remove_dir_all(&staging);
+    vfs::fs::create_dir_all(&staging)?;
     let name = if cfg!(windows) { format!("{}Setup-{}.exe", crate::product::name_short(), update.version) } else { "update.zip".to_owned() };
     let (zip, headers) = (staging.join(name), staging.join("headers"));
     let mut curl = Command::new(CURL).args(["-fsSL", "--max-time", "3600", "-D"]).arg(&headers).arg("-o").arg(&zip).arg(&update.url).stdout(Stdio::null()).stderr(Stdio::piped()).spawn()?;
@@ -523,8 +523,8 @@ async fn download_and_verify(this: &WeakEntity<UpdateService>, update: &Update, 
         if let Some(status) = curl.try_wait()? {
             break status;
         }
-        let downloaded = std::fs::metadata(&zip).map_or(0, |metadata| metadata.len());
-        let total = content_length(&std::fs::read_to_string(&headers).unwrap_or_default());
+        let downloaded = vfs::fs::metadata(&zip).map_or(0, |metadata| metadata.len());
+        let total = content_length(&vfs::fs::read_to_string(&headers).unwrap_or_default());
         if !this.update(cx, |this, cx| this.set_progress(downloaded, total, cx))? {
             let _ = curl.kill();
             bail!("The download was cancelled");

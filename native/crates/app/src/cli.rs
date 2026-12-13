@@ -110,7 +110,7 @@ pub fn main(process_args: Vec<String>, user_data: &Path, working_dir: &Path, app
     if parsed.flag("wait") {
         wait_until_deleted(wait_marker.as_deref(), &mut child);
         if let Some(path) = &stdin_file {
-            let _ = std::fs::remove_file(path);
+            let _ = vfs::fs::remove_file(path);
         }
     } else if let Some(reader) = stdin_reader {
         // Without `--wait` the CLI lives until stdin closed, so the file gets all of it.
@@ -134,7 +134,7 @@ fn spawn_app(argv: &[String], shows_output: bool) -> std::io::Result<std::proces
         env.push(("VSCODE_CWD".into(), std::env::current_dir()?.to_string_lossy().into_owned()));
     }
     env.push(("ELECTRON_NO_ATTACH_CONSOLE".into(), "1".into()));
-    let bundled = exe.parent().and_then(Path::parent).is_some_and(|contents| contents.join("Info.plist").is_file());
+    let bundled = exe.parent().and_then(Path::parent).is_some_and(|contents| vfs::is_file(contents.join("Info.plist")));
     let mut command = match bundled && !shows_output {
         true => {
             let mut command = Command::new("/usr/bin/open");
@@ -170,7 +170,7 @@ fn wait_until_deleted(marker: Option<&Path>, child: &mut std::process::Child) {
         {
             return;
         }
-        if marker.is_none_or(|marker| !marker.exists()) {
+        if marker.is_none_or(|marker| !vfs::exists(&marker)) {
             return;
         }
         std::thread::sleep(Duration::from_secs(1));
@@ -186,25 +186,25 @@ fn random_path(prefix: &str, length: usize) -> PathBuf {
 /// stdin.ts `createStdInFile` and wait.ts `createWaitMarkerFileSync`: mode 0600 (vscode-remote-release 9048), and a
 /// new file only, so a planted symlink in the temp folder is not followed.
 #[cfg(unix)]
-fn create_user_only_file(path: &Path) -> std::io::Result<std::fs::File> {
-    std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(path)
+fn create_user_only_file(path: &Path) -> std::io::Result<vfs::fs::File> {
+    vfs::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(path)
 }
 
 /// Node ignores the mode on Windows; the temp folder is the user's own.
 #[cfg(windows)]
-fn create_user_only_file(path: &Path) -> std::io::Result<std::fs::File> {
-    std::fs::OpenOptions::new().write(true).create_new(true).open(path)
+fn create_user_only_file(path: &Path) -> std::io::Result<vfs::fs::File> {
+    vfs::fs::OpenOptions::new().write(true).create_new(true).open(path)
 }
 
 /// The browser has no temp folder to make the file in.
 #[cfg(target_family = "wasm")]
-fn create_user_only_file(_path: &Path) -> std::io::Result<std::fs::File> {
+fn create_user_only_file(_path: &Path) -> std::io::Result<vfs::fs::File> {
     Err(std::io::ErrorKind::Unsupported.into())
 }
 
 /// stdin.ts `readFromStdin`: each chunk decoded from the terminal encoding and appended as it arrives, so watchers
 /// see the file grow.
-fn copy_stdin(mut stdin: impl Read, mut file: std::fs::File, encoding: &str) {
+fn copy_stdin(mut stdin: impl Read, mut file: vfs::fs::File, encoding: &str) {
     let mut decoder = files::encoding::StreamDecoder::new(encoding);
     let mut buffer = [0; 64 * 1024];
     while let Ok(read) = stdin.read(&mut buffer) {
@@ -406,27 +406,27 @@ mod tests {
     #[test]
     fn piped_input_is_written_as_text_of_the_terminal_encoding() {
         let path = std::env::temp_dir().join(format!("rscode-cli-stdin-{}", std::process::id()));
-        let file = std::fs::File::create(&path).unwrap();
+        let file = vfs::fs::File::create(&path).unwrap();
         super::copy_stdin(&[b'G', 0xFC, b'n'][..], file, "iso88591");
-        assert_eq!(std::fs::read_to_string(&path).unwrap(), "Gün");
-        std::fs::remove_file(path).unwrap();
+        assert_eq!(vfs::fs::read_to_string(&path).unwrap(), "Gün");
+        vfs::fs::remove_file(path).unwrap();
     }
 
     #[test]
     fn uninstall_extension_runs_in_the_cli_without_the_app() {
         let root = std::env::temp_dir().join(format!("rscode-cli-uninstall-{}", std::process::id()));
         let extensions = root.join("extensions");
-        std::fs::create_dir_all(extensions.join("port.sample-1.0.0")).unwrap();
+        vfs::fs::create_dir_all(extensions.join("port.sample-1.0.0")).unwrap();
         let manifest = serde_json::json!({ "name": "sample", "publisher": "port", "version": "1.0.0", "engines": { "vscode": "^1.80.0" } });
-        std::fs::write(extensions.join("port.sample-1.0.0/package.json"), manifest.to_string()).unwrap();
+        vfs::fs::write(extensions.join("port.sample-1.0.0/package.json"), manifest.to_string()).unwrap();
         let entries = serde_json::json!([{ "identifier": { "id": "port.sample" }, "version": "1.0.0", "relativeLocation": "port.sample-1.0.0" }]);
-        std::fs::write(extensions.join("extensions.json"), entries.to_string()).unwrap();
+        vfs::fs::write(extensions.join("extensions.json"), entries.to_string()).unwrap();
 
         let args = ["rscode", "cli.js", "--uninstall-extension", "port.sample"].map(String::from).to_vec();
         assert_eq!(super::main(args, &root, &root, Path::new(env!("VSCODE_SRC"))), 0);
 
-        let profile = std::fs::read_to_string(extensions.join("extensions.json")).unwrap();
-        std::fs::remove_dir_all(&root).unwrap();
+        let profile = vfs::fs::read_to_string(extensions.join("extensions.json")).unwrap();
+        vfs::fs::remove_dir_all(&root).unwrap();
         assert_eq!(profile, "[]", "the extension is uninstalled before the CLI exits");
     }
 }

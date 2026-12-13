@@ -20,8 +20,8 @@ fn f6_walks_the_visible_parts(cx: &mut TestAppContext) {
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
     let dir = std::env::temp_dir().join(format!("code-gpui-f6-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("a.txt"), "one\n").unwrap();
+    vfs::fs::create_dir_all(&dir).unwrap();
+    vfs::fs::write(dir.join("a.txt"), "one\n").unwrap();
     let workspace = Workspace::open(dir.clone());
     let (workbench, cx) = cx.add_window_view(|_, cx| {
         let mut workbench = Workbench::new(theme, app_root.clone(), Some(workspace), Languages::new(&[]), crate::default_settings(), HostSync::new(std::sync::mpsc::channel().0), cx);
@@ -48,7 +48,7 @@ fn f6_walks_the_visible_parts(cx: &mut TestAppContext) {
     assert_eq!(walk("f6 f6 shift-f6 shift-f6", cx), [Some(Panel), Some(StatusBar), Some(Panel), Some(Editor)]);
     assert_eq!(walk("shift-f6 shift-f6", cx), [Some(SideBar), Some(ActivityBar)]);
     // Windows cannot remove a folder while the live workbench holds a file in it.
-    let _ = std::fs::remove_dir_all(dir);
+    let _ = vfs::fs::remove_dir_all(dir);
 }
 
 /// The browser's Tab order is the DOM order of the parts (workbench.ts `renderWorkbench`): title bar, activity bar,
@@ -59,8 +59,8 @@ fn tab_walks_the_parts_in_the_dom_order(cx: &mut TestAppContext) {
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
     let dir = std::env::temp_dir().join(format!("code-gpui-tab-order-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("a.txt"), "one\n").unwrap();
+    vfs::fs::create_dir_all(&dir).unwrap();
+    vfs::fs::write(dir.join("a.txt"), "one\n").unwrap();
     let workspace = Workspace::open(dir.clone());
     let (workbench, cx) = cx.add_window_view(|_, cx| {
         let mut workbench = Workbench::new(theme, app_root.clone(), Some(workspace), Languages::new(&[]), crate::default_settings(), HostSync::new(std::sync::mpsc::channel().0), cx);
@@ -104,5 +104,5 @@ fn tab_walks_the_parts_in_the_dom_order(cx: &mut TestAppContext) {
     let back = ["Some(Editor)", "Some(SideBar)", "Some(ActivityBar)", "title bar", "Some(StatusBar)", "Some(Panel)", "Some(Editor)"];
     assert_eq!(walk("shift-tab", cx), back, "Shift+Tab from the editor");
     // Windows cannot remove a folder while the live workbench holds a file in it.
-    let _ = std::fs::remove_dir_all(dir);
+    let _ = vfs::fs::remove_dir_all(dir);
 }

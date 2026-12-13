@@ -274,7 +274,7 @@ impl Workbench {
         let path_prefix = launch.env.get("VSCODE_PATH_PREFIX").cloned().unwrap_or_default();
         let Some(injection) = injection::injection(&launch.executable, &launch.args, &launch.nonce, &scripts, &path_prefix, &zdotdir, &user_zdotdir) else { return };
         for (source, dest) in &injection.files_to_copy {
-            let copied = dest.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|()| std::fs::copy(source, dest));
+            let copied = dest.parent().map_or(Ok(()), vfs::fs::create_dir_all).and_then(|()| vfs::fs::copy(source, dest));
             if let Err(error) = copied {
                 eprintln!("[terminal] shell integration: copying {} failed: {error}", source.display());
             }

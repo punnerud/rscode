@@ -178,7 +178,7 @@ impl Workbench {
         let folders: Vec<PathBuf> = self.workspace().map(|workspace| workspace.folders.iter().filter_map(|folder| folder.local_path()).map(Path::to_path_buf).collect()).unwrap_or_default();
         let mut readmes = Vec::new();
         for folder in folders {
-            let mut names: Vec<String> = std::fs::read_dir(&folder).into_iter().flatten().flatten().map(|entry| entry.file_name().to_string_lossy().into_owned()).collect();
+            let mut names: Vec<String> = vfs::fs::read_dir(&folder).into_iter().flatten().flatten().map(|entry| entry.file_name().to_string_lossy().into_owned()).collect();
             names.sort();
             let name = names.iter().find(|name| name.to_lowercase() == "readme.md").or_else(|| names.iter().find(|name| name.to_lowercase().starts_with("readme")));
             readmes.extend(name.map(|name| folder.join(name)));
@@ -1408,7 +1408,7 @@ impl Workbench {
         let styles = format!("{}\n{}", default_markdown_styles(&self.app_root), self.tokens_css());
         match media {
             Media::Svg { path, .. } => {
-                let content = std::fs::read_to_string(path).unwrap_or_else(|error| {
+                let content = vfs::fs::read_to_string(path).unwrap_or_else(|error| {
                     eprintln!("Error reading svg document at `{}`: {error}", path.display());
                     String::new()
                 });
@@ -1417,7 +1417,7 @@ impl Workbench {
             Media::Markdown { path, module, base, root } => {
                 let text = match module {
                     Some(module) => walkthroughs::module_content(module).to_owned(),
-                    None => std::fs::read_to_string(path).unwrap_or_else(|error| {
+                    None => vfs::fs::read_to_string(path).unwrap_or_else(|error| {
                         eprintln!("Error reading markdown document at `{}`: {error}", path.display());
                         String::new()
                     }),
@@ -1630,7 +1630,7 @@ fn formatted_runs(text: &str) -> Vec<(String, TextFormat)> {
 fn default_markdown_styles(app_root: &Path) -> &'static str {
     static STYLES: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     STYLES.get_or_init(|| {
-        let source = std::fs::read_to_string(app_root.join("src/vs/workbench/contrib/markdown/browser/markdownDocumentRenderer.ts")).unwrap_or_default();
+        let source = vfs::fs::read_to_string(app_root.join("src/vs/workbench/contrib/markdown/browser/markdownDocumentRenderer.ts")).unwrap_or_default();
         let start = source.find("DEFAULT_MARKDOWN_STYLES = `").map(|start| start + "DEFAULT_MARKDOWN_STYLES = `".len());
         start.and_then(|start| source[start..].find('`').map(|end| source[start..start + end].to_owned())).unwrap_or_default()
     })

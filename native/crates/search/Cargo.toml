@@ -8,6 +8,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+vfs = { path = "../vfs" }
 files = { path = "../files" }
 regex = "1"
 serde_json.workspace = true

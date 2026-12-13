@@ -392,7 +392,7 @@ mod tests {
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
         let user = std::env::temp_dir().join(format!("code-gpui-decoration-visibility-{}", std::process::id()));
-        std::fs::create_dir_all(&user).unwrap();
+        vfs::fs::create_dir_all(&user).unwrap();
         let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), user.join("User"), None)));
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), settings, crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx));
         workbench.update_in(cx, |workbench, window, cx| drop(workbench.execute_command("terminal.toggleVisibility", vec![], window, cx)));
@@ -406,6 +406,6 @@ mod tests {
             cx.run_until_parked();
             assert_eq!(workbench.read_with(cx, |workbench, _| workbench.setting("terminal.integrated.shellIntegration.decorationsEnabled")), json!(expected), "after {command}");
         }
-        std::fs::remove_dir_all(user).unwrap();
+        vfs::fs::remove_dir_all(user).unwrap();
     }
 }

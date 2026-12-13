@@ -213,7 +213,7 @@ impl Workbench {
 
     fn local_history_document(&self, path: &Path) -> Result<TextDocument, String> {
         let (location, _) = entry_parts(path).ok_or_else(|| format!("Unable to resolve resource {}", path.display()))?;
-        let bytes = std::fs::read(&location).map_err(|error| format!("Unable to read file '{}' ({error})", location.display()))?;
+        let bytes = vfs::fs::read(&location).map_err(|error| format!("Unable to read file '{}' ({error})", location.display()))?;
         Ok(TextDocument::from_bytes(LOCAL_HISTORY_SCHEME, path, &bytes, None, &self.languages, &self.settings.lock().unwrap()))
     }
 
@@ -229,11 +229,11 @@ impl Workbench {
             let _ = workbench.update_in(cx, |workbench, window, cx| {
                 let (scheme, path) = (&file.0, &file.1);
                 let location = local_history::entries_folder(&workbench.history_home(), &uri_string(scheme, path)).join(&entry.id);
-                if let Err(error) = std::fs::copy(&location, path) {
+                if let Err(error) = vfs::fs::copy(&location, path) {
                     drop(dialog::show_message_box(window, crate::dialog::InTests::Refuse, PromptLevel::Critical, &format!("Unable to restore '{name}'."), Some(&error.to_string()), &["OK"], None, cx));
                     return;
                 }
-                if let Ok(bytes) = std::fs::read(path) {
+                if let Ok(bytes) = vfs::fs::read(path) {
                     workbench.revert_model(scheme, path, &bytes, cx);
                 }
                 workbench.open_disk_resource(scheme, path.clone(), false, window, cx);
@@ -404,7 +404,7 @@ impl Workbench {
                 if !in_background {
                     self.hide_quick_input_by_id(id, window, cx);
                 }
-                if file.1.exists() {
+                if vfs::exists(&file.1) {
                     let args = self.diff_with_file_arguments(&file, &entry, json!({ "preserveFocus": in_background }));
                     drop(self.execute_command("_workbench.diff", args, window, cx));
                     return;

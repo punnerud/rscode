@@ -174,7 +174,7 @@ impl Workbench {
             return Ok(TextDocument::untitled(path, "", None, &self.languages, &settings));
         }
         if crate::editor::on_disk(scheme) {
-            let bytes = std::fs::read(path).map_err(|error| serialized_error(&format!("Unable to read file '{}' ({error})", path.display())))?;
+            let bytes = vfs::fs::read(path).map_err(|error| serialized_error(&format!("Unable to read file '{}' ({error})", path.display())))?;
             return Ok(TextDocument::from_bytes(scheme, path, &bytes, None, &self.languages, &settings));
         }
         let file = provider_files.as_array().into_iter().flatten().find(|file| uri_parts(&file["uri"]).is_ok_and(|(file_scheme, file_path)| file_scheme == scheme && file_path == path));

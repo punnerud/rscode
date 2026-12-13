@@ -175,7 +175,7 @@ struct WindowState {
 /// The extension host bundle: in the app files of RSCode.app, else port/tools/build-exthost's output in the checkout.
 fn exthost_entry(app_root: &Path) -> PathBuf {
     let bundled = app_root.join("out-exthost/bootstrap-exthost.js");
-    if bundled.is_file() {
+    if vfs::is_file(&bundled) {
         return bundled;
     }
     Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../out-exthost/bootstrap-exthost.js")).to_path_buf()
@@ -202,7 +202,7 @@ fn run_extension_host(
     init["consoleForward"]["includeStack"] = json!(!(product::is_bundled(&app_root) && product::is_stable()));
     // StateService of main.ts: `storage.json` in the global storage folder.
     let global_storage = user_data.join("User/globalStorage");
-    std::fs::create_dir_all(&global_storage)?;
+    vfs::fs::create_dir_all(&global_storage)?;
     init["telemetryInfo"] = storage.telemetry_info(&mut FileStorage::open(&global_storage.join("storage.json")));
     if let Some(development) = &development {
         development.add_to_init_data(&mut init);

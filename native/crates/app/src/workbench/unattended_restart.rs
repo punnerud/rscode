@@ -497,7 +497,7 @@ mod tests {
         // One folder per test: parallel tests writing one settings.json race on its atomic temp file.
         static WORKBENCHES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!("rscode-unattended-restart-{}-{}", std::process::id(), WORKBENCHES.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
-        std::fs::create_dir_all(dir.join("User")).unwrap();
+        vfs::fs::create_dir_all(dir.join("User")).unwrap();
         let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
         let host = crate::host_sync::HostSync::new(std::sync::mpsc::channel().0);
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), settings, host, cx));
@@ -580,7 +580,7 @@ mod tests {
     #[test]
     fn a_restart_that_came_back_on_the_same_commit_failed_to_install() {
         let user_data = std::env::temp_dir().join(format!("rscode-failed-update-{}", std::process::id()));
-        std::fs::create_dir_all(user_data.join("User/globalStorage")).unwrap();
+        vfs::fs::create_dir_all(user_data.join("User/globalStorage")).unwrap();
         let pending = |from: &str| FileStorage::open(&windows_state::storage_file(&user_data)).set_item(PENDING_RESTART_KEY, Some(serde_json::json!({ "fromCommit": from, "toVersion": "1.148.0" })));
         pending("aaaa");
         assert_eq!(failed_update_version(&user_data, "bbbb"), None);
@@ -589,7 +589,7 @@ mod tests {
         assert_eq!(failed_update_version(&user_data, "aaaa").as_deref(), Some("1.148.0"));
         assert_eq!(failed_update_version(&user_data, "cccc"), None);
         assert_eq!(failed_update_version(&user_data, "aaaa"), None);
-        std::fs::remove_dir_all(user_data).unwrap();
+        vfs::fs::remove_dir_all(user_data).unwrap();
     }
 
     /// unattendedRestartScheduler.test.ts "hasArgumentsLostOnRelaunch" on macOS, and `isLaunchedFromCli`.

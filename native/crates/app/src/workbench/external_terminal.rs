@@ -58,7 +58,7 @@ impl Workbench {
     fn open_resources_in_terminal(&mut self, args: &[Value], integrated: bool, window: &mut Window, cx: &mut Context<Self>) -> Outcome {
         let mut cwds: Vec<PathBuf> = Vec::new();
         for resource in self.multi_selected_resources(args, window) {
-            let cwd = if resource.is_dir() { resource } else { resource.parent().map(Path::to_path_buf).unwrap_or(resource) };
+            let cwd = if vfs::is_dir(&resource) { resource } else { resource.parent().map(Path::to_path_buf).unwrap_or(resource) };
             if !cwds.contains(&cwd) {
                 cwds.push(cwd);
             }
@@ -128,8 +128,8 @@ mod tests {
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
         let dir = std::env::temp_dir().join(format!("code-gpui-native-console-{}", std::process::id()));
         let (one, two) = (dir.join("one"), dir.join("two"));
-        std::fs::create_dir_all(&one).unwrap();
-        std::fs::create_dir_all(&two).unwrap();
+        vfs::fs::create_dir_all(&one).unwrap();
+        vfs::fs::create_dir_all(&two).unwrap();
         let mut workspace = config::workspace::Workspace::folder(one);
         workspace.folders.push(config::workspace::WorkspaceFolder::file(two.clone(), "two".into()));
         let (sender, _messages) = std::sync::mpsc::channel();
@@ -162,6 +162,6 @@ mod tests {
         workbench.update_in(cx, |workbench, window, cx| _ = workbench.execute_command("workbench.action.closeQuickOpen", vec![], window, cx));
         cx.run_until_parked();
         assert_eq!(futures::executor::block_on(dismissed), None, "a dismissed pick opens no terminal");
-        std::fs::remove_dir_all(dir).unwrap();
+        vfs::fs::remove_dir_all(dir).unwrap();
     }
 }

@@ -39,7 +39,7 @@ fn a_changed_default_does_not_ask_to_restart(cx: &mut TestAppContext) {
     workbench.update(cx, |workbench, _| workbench.update_setting("accessibility.verbosity.debug", json!(true)));
     render(cx);
     assert_eq!(workbench.read_with(cx, |workbench, _| workbench.dialogs.len()), 1, "a user's change asks");
-    let _ = std::fs::remove_dir_all(dir);
+    let _ = vfs::fs::remove_dir_all(dir);
 }
 
 #[gpui::test]
@@ -93,7 +93,7 @@ fn a_host_restart_starts_the_host_as_the_window_did(cx: &mut TestAppContext) {
     drop(peer);
     assert_eq!(init["environment"]["globalStorageHome"], exthost::scan::file_uri(&dir.join("user-data/User/globalStorage")));
     assert_eq!(workbench.read_with(cx, |workbench, _| workbench.extension_host_starts), 1);
-    let _ = std::fs::remove_dir_all(dir);
+    let _ = vfs::fs::remove_dir_all(dir);
 }
 
 /// abstractExtensionService.ts `_onExtensionHostCrashed` -> `_doStopExtensionHosts`: a host whose session fails after
@@ -117,7 +117,7 @@ fn a_failed_hosts_commands_go_with_it(cx: &mut TestAppContext) {
         std::thread::sleep(Duration::from_millis(10));
         cx.run_until_parked();
     }
-    let _ = std::fs::remove_dir_all(dir);
+    let _ = vfs::fs::remove_dir_all(dir);
 }
 
 /// localProcessExtensionHost.ts `start` listens for the process's exit only once it spawned it: a host that never
@@ -146,7 +146,7 @@ fn a_host_that_never_started_leaves_an_extension_development_window_open(cx: &mu
     assert_eq!(ended, Ok(Some(())), "the session thread ended without sending its line");
     cx.run_until_parked();
     assert_eq!(cx.windows().len(), 1, "the failed start closed the window");
-    let _ = std::fs::remove_dir_all(dir);
+    let _ = vfs::fs::remove_dir_all(dir);
 }
 
 /// mainThreadLanguageFeatures.ts disposes only the host's providers: the editor worker's link and word-based providers
@@ -168,7 +168,7 @@ fn a_host_stop_keeps_the_workbench_s_own_providers(cx: &mut TestAppContext) {
             assert!(workbench.language_features.registration(handle).is_some(), "provider {handle} outlives the extension host");
         }
     });
-    let _ = std::fs::remove_dir_all(dir);
+    let _ = vfs::fs::remove_dir_all(dir);
 }
 
 /// abstractExtensionService.ts `_doStopExtensionHostsWithVeto`: a running debug session (debugService.ts `onWillStop`)

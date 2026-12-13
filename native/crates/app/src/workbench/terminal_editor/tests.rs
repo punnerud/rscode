@@ -25,8 +25,8 @@ fn terminals_move_between_the_editor_area_and_the_panel(cx: &mut TestAppContext)
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
     let dir = std::env::temp_dir().join(format!("code-gpui-terminal-editor-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
+    let _ = vfs::fs::remove_dir_all(&dir);
+    vfs::fs::create_dir_all(&dir).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
     let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), settings, HostSync::new(std::sync::mpsc::channel().0), cx));
 
@@ -78,8 +78,8 @@ fn a_panel_terminal_moves_into_a_new_editor_window(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
     let dir = std::env::temp_dir().join(format!("code-gpui-terminal-new-window-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
+    let _ = vfs::fs::remove_dir_all(&dir);
+    vfs::fs::create_dir_all(&dir).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
     let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), settings, HostSync::new(std::sync::mpsc::channel().0), cx));
 
@@ -233,7 +233,7 @@ fn shift_insert_pastes_the_selection_clipboard(cx: &mut TestAppContext) {
     workbench.update(cx, |workbench, cx| workbench.close_custom_dialog(1, cx));
     cx.run_until_parked();
     assert_eq!(pasted(), "ab", "Paste as one line");
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// terminal.clipboard.contribution.ts `_paste`: `this._ctx.instance.focus()`, so Paste Selection run from elsewhere
@@ -248,7 +248,7 @@ fn paste_selection_focuses_the_terminal(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(terminal_focused(&workbench, cx), "the terminal has the focus");
     assert_eq!(pasted(), "selected");
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// `pasteSelection` passes the clipboard string, empty when nothing is selected, to `_paste`, which focuses the terminal.
@@ -262,7 +262,7 @@ fn paste_selection_with_an_empty_selection_clipboard_still_focuses_the_terminal(
     cx.run_until_parked();
     assert!(terminal_focused(&workbench, cx), "the terminal has the focus");
     assert_eq!(pasted(), "");
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 thread_local! {
@@ -277,10 +277,10 @@ fn paste_workbench<'a>(cx: &'a mut TestAppContext, name: &str, settings: &str) -
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
     let dir = std::env::temp_dir().join(format!("code-gpui-{name}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(dir.join("User")).unwrap();
+    let _ = vfs::fs::remove_dir_all(&dir);
+    vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let comma = if settings.is_empty() { "" } else { ", " };
-    std::fs::write(dir.join("User/settings.json"), format!(r#"{{ "window.dialogStyle": "custom"{comma}{settings} }}"#)).unwrap();
+    vfs::fs::write(dir.join("User/settings.json"), format!(r#"{{ "window.dialogStyle": "custom"{comma}{settings} }}"#)).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
     let (sender, host) = std::sync::mpsc::channel();
     PASTE_HOST.with(|receiver| *receiver.borrow_mut() = Some(host));
@@ -373,7 +373,7 @@ fn paste_and_right_click_paste_check_the_text(cx: &mut TestAppContext) {
         cx.run_until_parked();
         assert_eq!(workbench.read_with(cx, |workbench, _| workbench.context_menu.is_some()), menu, "`nothing` opens the menu only with Shift");
     }
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// terminalClipboard.ts `shouldPasteTerminalText`'s prompt: Cancel pastes nothing; "Do not ask me again" turns the
@@ -414,7 +414,7 @@ fn the_multi_line_prompt_answers(cx: &mut TestAppContext) {
     run_paste(&workbench, cx);
     assert_eq!(dialog_messages(&workbench, cx), Vec::<String>::new(), "`never` does not ask");
     assert_eq!(pasted(), "c\rd");
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// terminalClipboard.ts `shouldPasteTerminalText`: `auto` does not ask when the shell is in bracketed paste mode.
@@ -452,7 +452,7 @@ fn a_bracketed_paste_does_not_ask(cx: &mut TestAppContext) {
     run_paste(&workbench, cx);
     assert_eq!(dialog_messages(&workbench, cx), Vec::<String>::new());
     assert_eq!(pasted(), "a\rb");
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// terminal.clipboard.contribution.ts `paste`: an empty clipboard still focuses the terminal; with no text the path
@@ -475,7 +475,7 @@ fn paste_takes_a_copied_file_without_text_and_focuses_on_an_empty_clipboard(cx: 
     workbench.update(cx, |_, cx| crate::clipboard::write_resource_uris(&["untitled:Untitled-1", &file], cx));
     run_paste(&workbench, cx);
     assert_eq!(pasted(), "");
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// terminal.clipboard.contribution.ts: Paste returns `_paste`'s promise, which waits for the prompt, so `runCommands`
@@ -498,7 +498,7 @@ fn the_next_command_waits_for_the_paste_prompt(cx: &mut TestAppContext) {
         cx.run_until_parked();
         assert_eq!(pasted(), expected);
     }
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// terminal.clipboard.contribution.ts `_paste`: `this._ctx.instance.focus()` after the prompt, so when another terminal
@@ -542,7 +542,7 @@ fn the_answered_paste_focuses_its_own_terminal(cx: &mut TestAppContext) {
     assert_eq!(to_target.borrow().as_str(), "a\rbx", "the paste and the next key reach the paste's terminal");
     assert_eq!(to_other.borrow().as_str(), "", "the terminal that became active meanwhile gets nothing");
     assert_eq!(pasted(), "", "nor does the terminal editor");
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// terminal.clipboard.contribution.ts `_paste`: a terminal disposed while its prompt is open takes no focus when the
@@ -561,7 +561,7 @@ fn an_answered_paste_into_a_closed_terminal_keeps_the_focus(cx: &mut TestAppCont
     workbench.update(cx, |workbench, cx| workbench.close_custom_dialog(0, cx));
     cx.run_until_parked();
     assert!(!terminal_focused(&workbench, cx), "the focus stays where it was");
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// The arguments of the `$acceptTerminalSelection` messages the host got since the last call.
@@ -608,7 +608,7 @@ fn a_paste_tells_the_host_the_selection_is_cleared(cx: &mut TestAppContext) {
         assert_eq!(heard_at_input.borrow().as_deref(), Some([].as_slice()), "{clipboard:?}: the host still has the selection when the input arrives");
         assert_eq!(terminal_selections(), [serde_json::json!([id, exthost::rpc::undefined()])], "{clipboard:?}: the host hears the cleared selection after the paste");
     }
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// terminal.clipboard.contribution.ts `handleMouseEvent`: `middleClickBehavior: paste` pastes the clipboard through
@@ -640,7 +640,7 @@ fn middle_click_pastes_with_middle_click_behavior_paste(cx: &mut TestAppContext)
     middle_click(cx);
     assert_eq!(pasted(), "echo hi");
     assert_eq!(active_terminal_changes(), [serde_json::json!(editor)]);
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// terminalInstance.ts `focus()`: a middle click with `middleClickBehavior: default` focuses the terminal, and the
@@ -662,7 +662,7 @@ fn a_default_middle_click_tells_the_host_the_terminal_is_active(cx: &mut TestApp
     cx.run_until_parked();
     assert_eq!(active_terminal_changes(), [serde_json::json!(editor)]);
     assert_eq!(pasted(), "", "`default` does not paste");
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// On Linux a `default` middle click pastes the selection clipboard as Chromium does into xterm.js's textarea:
@@ -678,7 +678,7 @@ fn a_default_linux_middle_click_pastes_the_selection_clipboard(cx: &mut TestAppC
     cx.simulate_mouse_up(center, gpui::MouseButton::Middle, gpui::Modifiers::none());
     cx.run_until_parked();
     assert_eq!(pasted(), "a\rb\r");
-    std::fs::remove_dir_all(&dir).unwrap();
+    vfs::fs::remove_dir_all(&dir).unwrap();
 }
 
 
@@ -687,8 +687,8 @@ fn a_terminal_tab_changes_its_color_and_icon(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
     let dir = std::env::temp_dir().join(format!("code-gpui-terminal-editor-pickers-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
+    let _ = vfs::fs::remove_dir_all(&dir);
+    vfs::fs::create_dir_all(&dir).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
     let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), settings, HostSync::new(std::sync::mpsc::channel().0), cx));
     let is_color_picker = |owner: &Owner| matches!(owner, Owner::Terminal(TerminalInput::Color { .. }));
@@ -755,8 +755,8 @@ fn a_terminal_tab_changes_its_color_and_icon(cx: &mut TestAppContext) {
 fn a_terminal_editor_revives_with_its_history_after_a_restart(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let dir = std::env::temp_dir().join(format!("code-gpui-terminal-editor-restore-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
+    let _ = vfs::fs::remove_dir_all(&dir);
+    vfs::fs::create_dir_all(&dir).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
     let new_workbench = || {
         let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
@@ -804,8 +804,8 @@ fn a_terminal_editor_revives_with_its_history_after_a_restart(cx: &mut TestAppCo
 fn panel_terminals_revive_in_their_groups_after_a_restart(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let dir = std::env::temp_dir().join(format!("code-gpui-terminal-panel-restore-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
+    let _ = vfs::fs::remove_dir_all(&dir);
+    vfs::fs::create_dir_all(&dir).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
     let new_workbench = || {
         let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
@@ -927,5 +927,5 @@ fn new_with_profile_creates_the_named_profile(cx: &mut TestAppContext) {
         let launch = &workbench.terminal_view.instance(id).unwrap().launch;
         assert_eq!((launch.executable.as_path(), launch.color.as_deref()), (Path::new(&shell), Some("terminal.ansiRed")));
     });
-    let _ = std::fs::remove_dir_all(dir);
+    let _ = vfs::fs::remove_dir_all(dir);
 }

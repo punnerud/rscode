@@ -677,10 +677,10 @@ mod tests {
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
         let dir = std::env::temp_dir().join(format!("code-gpui-quick-diff-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let file = if cfg!(windows) { dir.join("a.txt") } else { dir.canonicalize().unwrap().join("a.txt") };
-        std::fs::write(&file, text).unwrap();
+        let _ = vfs::fs::remove_dir_all(&dir);
+        vfs::fs::create_dir_all(&dir).unwrap();
+        let file = if cfg!(windows) { dir.join("a.txt") } else { vfs::canonicalize(&dir).unwrap().join("a.txt") };
+        vfs::fs::write(&file, text).unwrap();
         let (sender, _receiver) = std::sync::mpsc::channel();
         let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), settings, crate::host_sync::HostSync::new(sender), cx));

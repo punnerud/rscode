@@ -240,8 +240,8 @@ mod tests {
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
         let dir = std::env::temp_dir().join(format!("code-gpui-tab-scroll-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(dir.join("User")).unwrap();
+        let _ = vfs::fs::remove_dir_all(&dir);
+        vfs::fs::create_dir_all(dir.join("User")).unwrap();
         let settings_service = config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None);
         let settings_service = std::sync::Arc::new(std::sync::Mutex::new(settings_service));
         let (workbench, cx) = cx.add_window_view(|window, cx| {
@@ -251,7 +251,7 @@ mod tests {
             }
             for index in 0..30 {
                 let path = dir.join(format!("file-{index:02}.txt"));
-                std::fs::write(&path, "text").unwrap();
+                vfs::fs::write(&path, "text").unwrap();
                 workbench.open_file(path, true, window, cx);
             }
             workbench

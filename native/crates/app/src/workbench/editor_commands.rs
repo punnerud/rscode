@@ -347,7 +347,7 @@ impl Workbench {
             let Some(path) = args.first().filter(|uri| uri["path"].is_string()).map(|uri| PathBuf::from(crate::uri::json_fs_path(uri))) else {
                 return Outcome::error("Cannot resolve text model for resource undefined");
             };
-            let Ok(text) = std::fs::read_to_string(&path) else {
+            let Ok(text) = vfs::fs::read_to_string(&path) else {
                 return Outcome::error(format!("Cannot resolve text model for resource {}", crate::editor::uri_string("file", &path)));
             };
             let lines: Vec<&str> = text.split("\r\n").flat_map(|line| line.split(['\r', '\n'])).collect();
@@ -371,7 +371,7 @@ impl Workbench {
                 None => workbench.editors.active().map(|editor| editor.document().path.clone()),
             };
             let Some(path) = path else { return Outcome::done() };
-            let content = match std::fs::read_to_string(&path) {
+            let content = match vfs::fs::read_to_string(&path) {
                 Ok(content) => content,
                 Err(error) => return Outcome::error(format!("{}: {error}", path.display())),
             };

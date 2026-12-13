@@ -1241,9 +1241,9 @@ impl Workbench {
     /// opens in a new window, several folders enter an untitled workspace (`handleWorkspaceDrop`), the files open
     /// pinned in the target group and join the recently opened list.
     pub(super) fn drop_external_paths(&mut self, paths: Vec<PathBuf>, target: u32, window: &mut Window, cx: &mut Context<Self>) {
-        let workspaces: Vec<&PathBuf> = paths.iter().filter(|path| path.is_dir() || path.extension().is_some_and(|extension| extension == "code-workspace")).collect();
+        let workspaces: Vec<&PathBuf> = paths.iter().filter(|path| vfs::is_dir(&path) || path.extension().is_some_and(|extension| extension == "code-workspace")).collect();
         if !workspaces.is_empty() {
-            let folders: Vec<super::workspace_editing::FolderToAdd> = workspaces.iter().filter(|path| path.is_dir()).map(|path| super::workspace_editing::file_folder_to_add((*path).clone(), None)).collect();
+            let folders: Vec<super::workspace_editing::FolderToAdd> = workspaces.iter().filter(|path| vfs::is_dir(&path)).map(|path| super::workspace_editing::file_folder_to_add((*path).clone(), None)).collect();
             // Upstream's `isTemporaryWorkspace` branch is left out: the port has no `tmp:` workspaces.
             if workspaces.len() > folders.len() || folders.len() == 1 {
                 for path in workspaces {
@@ -1254,7 +1254,7 @@ impl Workbench {
             }
             return;
         }
-        let files: Vec<PathBuf> = paths.into_iter().filter(|path| path.is_file()).collect();
+        let files: Vec<PathBuf> = paths.into_iter().filter(|path| vfs::is_file(&path)).collect();
         if files.is_empty() {
             return;
         }

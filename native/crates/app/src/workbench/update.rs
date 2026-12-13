@@ -175,7 +175,7 @@ mod tests {
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
         let dir = std::env::temp_dir().join(format!("code-gpui-update-{}-{:?}", std::process::id(), std::thread::current().id()));
-        std::fs::create_dir_all(dir.join("User")).unwrap();
+        vfs::fs::create_dir_all(dir.join("User")).unwrap();
         let settings = Arc::new(Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
         let host = crate::host_sync::HostSync::new(std::sync::mpsc::channel().0);
         let shared_storage = Arc::new(Mutex::new(storage::Storage::in_memory()));

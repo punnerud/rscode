@@ -258,6 +258,7 @@ dependencies = [
  "treesitter",
  "ttf-parser",
  "url",
+ "vfs",
  "web-time",
  "webkit2gtk",
  "webview2-com",
@@ -1197,6 +1198,7 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
+ "vfs",
  "web-time",
 ]
 
@@ -1774,6 +1776,7 @@ name = "diff"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "vfs",
  "web-time",
 ]
 
@@ -2130,6 +2133,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "storage",
+ "vfs",
  "web-time",
  "windows-sys 0.61.2",
 ]
@@ -2206,6 +2210,7 @@ dependencies = [
  "serde",
  "serde_json",
  "trash",
+ "vfs",
  "web-time",
 ]
 
@@ -6257,6 +6262,7 @@ dependencies = [
  "regex",
  "serde_json",
  "unicode-normalization",
+ "vfs",
 ]
 
 [[package]]
@@ -6646,6 +6652,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
+ "vfs",
 ]
 
 [[package]]
@@ -6898,6 +6905,7 @@ version = "0.1.0"
 dependencies = [
  "onig",
  "serde_json",
+ "vfs",
  "web-time",
 ]
 
@@ -7275,6 +7283,7 @@ dependencies = [
  "serde_json",
  "textmate",
  "tree-sitter",
+ "vfs",
  "wasmtime",
  "web-time",
 ]

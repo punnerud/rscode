@@ -18,7 +18,7 @@ use super::{FileDialog, FileDialogLock, default_filter, default_location, filter
 
 pub(super) fn show_open_dialog(mut dialog: FileDialog, cx: &App) -> oneshot::Receiver<Vec<PathBuf>> {
     // dialogMainService.ts: "Ensure the path exists (if provided)".
-    if dialog.default_path.as_ref().is_some_and(|path| !path.exists()) {
+    if dialog.default_path.as_ref().is_some_and(|path| !vfs::exists(path)) {
         dialog.default_path = None;
     }
     show(dialog, cx, open)
@@ -164,9 +164,9 @@ mod tests {
     #[test]
     fn the_dialogs_pick_the_default_path_under_the_button_label() {
         let folder = std::env::temp_dir().join(format!("file-dialog-{}", std::process::id()));
-        std::fs::create_dir_all(&folder).unwrap();
-        std::fs::write(folder.join("a.txt"), "").unwrap();
-        let real = |path: &std::path::Path| std::fs::canonicalize(path).unwrap();
+        vfs::fs::create_dir_all(&folder).unwrap();
+        vfs::fs::write(folder.join("a.txt"), "").unwrap();
+        let real = |path: &std::path::Path| vfs::fs::canonicalize(path).unwrap();
         let dialog = |title: &str, default_path: PathBuf| FileDialog { title: Some(title.to_owned()), button_label: Some("&&Pick".to_owned()), filters: vec![("Text".to_owned(), vec!["txt".to_owned()])], default_path: Some(default_path), ..FileDialog::default() };
 
         let (label, picked) = accept(FileDialog { files: true, ..dialog("Open File Test", folder.join("a.txt")) }, open);
@@ -175,6 +175,6 @@ mod tests {
         assert_eq!(picked.iter().map(|path| real(path)).collect::<Vec<_>>(), [real(&folder)]);
         let (label, saved) = accept(dialog("Save Test", folder.join("b.txt")), save);
         assert_eq!((label, saved.map(|path| path.parent().map(real).unwrap().join(path.file_name().unwrap()))), ("&Pick".to_owned(), Some(real(&folder).join("b.txt"))));
-        std::fs::remove_dir_all(folder).unwrap();
+        vfs::fs::remove_dir_all(folder).unwrap();
     }
 }

@@ -1032,7 +1032,7 @@ pub(crate) fn command_enablements(extensions: &[ScannedExtension]) -> HashMap<&s
 
 /// The user's keybindings.json (`KeybindingIO.readUserKeybindingItem`); a missing or broken file adds nothing.
 pub fn user_keybindings(path: &Path) -> Vec<Item> {
-    let Ok(text) = std::fs::read_to_string(path) else { return Vec::new() };
+    let Ok(text) = vfs::fs::read_to_string(path) else { return Vec::new() };
     let Ok(Value::Array(rules)) = serde_json::from_str::<Value>(&crate::theme::strip_jsonc(&text)) else {
         eprintln!("keybindings: {} is not a JSON array", path.display());
         return Vec::new();

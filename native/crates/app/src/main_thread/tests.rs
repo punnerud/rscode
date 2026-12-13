@@ -16,7 +16,7 @@ use super::WorkbenchMainThread;
 #[test]
 fn resolve_paste_file_data_answers_the_files_bytes() {
     let file = std::env::temp_dir().join(format!("resolve-paste-file-data-{}", std::process::id()));
-    std::fs::write(&file, b"pasted bytes").unwrap();
+    vfs::fs::write(&file, b"pasted bytes").unwrap();
     let (host, mut peer) = ExtensionHost::silent(Inbox::default());
     let mut session = Session::new(host);
     let (forward, mut forwarded) = futures::channel::mpsc::unbounded();
@@ -57,7 +57,7 @@ fn resolve_paste_file_data_answers_the_files_bytes() {
         let read = peer.read(&mut chunk).expect("the session answers");
         reader.push(&chunk[..read]);
     };
-    std::fs::remove_file(&file).unwrap();
+    vfs::fs::remove_file(&file).unwrap();
     assert_eq!(reply, Ok(Reply::Buffer(b"pasted bytes".to_vec())));
 }
 

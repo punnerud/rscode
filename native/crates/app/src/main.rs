@@ -182,7 +182,7 @@ fn main() -> anyhow::Result<()> {
         Some(dir) => PathBuf::from(dir),
         None => default_user_data()?,
     };
-    std::fs::create_dir_all(&user_data).with_context(|| format!("creating {}", user_data.display()))?;
+    vfs::fs::create_dir_all(&user_data).with_context(|| format!("creating {}", user_data.display()))?;
     workbench::command_line::USER_DATA.set(user_data.clone()).expect("set once");
     // Packaged (product::BUNDLED_APP) the app files sit beside the binary's folder; run from the
     // checkout they are the VS Code tree (VSCODE_SRC, native/vscode_src.rs).
@@ -193,7 +193,7 @@ fn main() -> anyhow::Result<()> {
     // The browser has no executable to sit beside: the app files are the VS Code tree's.
     #[cfg(target_family = "wasm")]
     let bundled: Option<PathBuf> = None;
-    let bundled = bundled.filter(|app| app.join("product.json").is_file());
+    let bundled = bundled.filter(|app| vfs::is_file(app.join("product.json")));
     // process.ts `cwd()`: cli.rs passes its folder in `VSCODE_CWD`, `open` starts the app in `/`.
     let working_dir = match std::env::var_os("VSCODE_CWD") {
         Some(cwd) => PathBuf::from(cwd),
@@ -263,7 +263,7 @@ fn main() -> anyhow::Result<()> {
     let extensions_folder = flag_value("--extensions-dir").map_or_else(|| user_data.join("extensions"), PathBuf::from);
     configure_unc_access(&user_data, &extensions_folder);
     // code/electron-main/main.ts `initServices` makes the extensions folder; the extensions watcher watches it.
-    std::fs::create_dir_all(&extensions_folder)?;
+    vfs::fs::create_dir_all(&extensions_folder)?;
     UserExtensions::new(extensions_folder.clone(), &VERSION).clean_up()?;
     // storageMainService.ts: no storage during extension tests, so each test run starts empty.
     let extension_tests = development.as_ref().is_some_and(|development| development.tests_path.is_some());
@@ -452,7 +452,7 @@ pub(crate) fn open_window(request: WindowRequest, cx: &mut App) -> anyhow::Resul
         true => storage.profile.clone(),
         false => {
             let home = &default_profile.global_storage_home;
-            std::fs::create_dir_all(home)?;
+            vfs::fs::create_dir_all(home)?;
             Arc::new(Mutex::new(storage::Storage::open(&home.join("state.vscdb"))))
         }
     };
@@ -802,16 +802,16 @@ fn vfs(path: &Path) -> uri::Uri {
 fn icon_theme_follows_workbench_icon_theme() {
     let extensions = scan_builtin_extensions(&PathBuf::from(env!("VSCODE_SRC")).join("extensions")).unwrap();
     let user_home = std::env::temp_dir().join(format!("code-gpui-icon-theme-{}", std::process::id()));
-    std::fs::create_dir_all(&user_home).unwrap();
+    vfs::fs::create_dir_all(&user_home).unwrap();
     let icons_with = |settings_json: &str| {
-        std::fs::write(user_home.join("settings.json"), settings_json).unwrap();
+        vfs::fs::write(user_home.join("settings.json"), settings_json).unwrap();
         let settings = Settings::load(Registry::with_extensions(&[]), user_home.clone(), None);
         settings_file_icons(&extensions, &settings).unwrap().is_some()
     };
     assert!(icons_with("{}"));
     assert!(!icons_with(r#"{ "workbench.iconTheme": null }"#));
     assert!(icons_with(r#"{ "workbench.iconTheme": "no-such-theme" }"#));
-    std::fs::remove_dir_all(&user_home).unwrap();
+    vfs::fs::remove_dir_all(&user_home).unwrap();
 }
 
 /// windowsMainService.ts `getPathsToOpen` at startup: the last session's windows open for a start without paths, and
@@ -844,18 +844,18 @@ fn a_finder_launch_restores_the_last_session_only_with_preserve() {
     let user_data = std::env::temp_dir().join(format!("rscode-finder-launch-{}", std::process::id()));
     // The `fsPath` the stored folder URI reads back as: a lower-case drive letter on Windows.
     let user_data = PathBuf::from(uri::Uri::file(&user_data.to_string_lossy()).fs_path());
-    let _ = std::fs::remove_dir_all(&user_data);
-    std::fs::create_dir_all(user_data.join("User/globalStorage")).unwrap();
-    std::fs::create_dir_all(user_data.join("folder")).unwrap();
+    let _ = vfs::fs::remove_dir_all(&user_data);
+    vfs::fs::create_dir_all(user_data.join("User/globalStorage")).unwrap();
+    vfs::fs::create_dir_all(user_data.join("folder")).unwrap();
     let folder = windows_state::WindowState { folder: Some(uri::Uri::file(&user_data.join("folder").to_string_lossy())), ..Default::default() };
     windows_state::save(&user_data, Some(&folder), &[], None);
     let restored_with = |setting: &str| {
-        std::fs::write(user_data.join("User/settings.json"), format!(r#"{{ "window.restoreWindows": "{setting}" }}"#)).unwrap();
+        vfs::fs::write(user_data.join("User/settings.json"), format!(r#"{{ "window.restoreWindows": "{setting}" }}"#)).unwrap();
         last_session_windows(&user_data, false, true)
     };
     assert_eq!(restored_with("preserve"), [folder]);
     assert_eq!(restored_with("all"), []);
-    std::fs::remove_dir_all(&user_data).unwrap();
+    vfs::fs::remove_dir_all(&user_data).unwrap();
 }
 
 /// windowsMainService.ts `open` with `addRecentlyOpened`: the window's folder or workspace and its file.
@@ -893,7 +893,7 @@ fn open_shared_storage(shared_data: Option<PathBuf>) -> anyhow::Result<storage::
         None => home_dir().context("HOME or USERPROFILE is not set")?.join(".vscode-gpui-shared"),
     };
     let dir = shared_data.join("sharedStorage");
-    std::fs::create_dir_all(&dir)?;
+    vfs::fs::create_dir_all(&dir)?;
     Ok(storage::Storage::open(&dir.join("state.vscdb")))
 }
 
@@ -976,29 +976,29 @@ fn default_user_data() -> anyhow::Result<PathBuf> {
     // Artur: all user data lives in ~/.rscode, product.json `dataFolderName`.
     let dir = home.join(".rscode");
     move_legacy_user_data(&home.join(".vsrustium"), &dir)?;
-    std::fs::create_dir_all(&dir)?;
+    vfs::fs::create_dir_all(&dir)?;
     Ok(dir)
 }
 
 /// The data folder of VSRustium, the port's name before RSCode, becomes RSCode's on its first start.
 fn move_legacy_user_data(legacy: &Path, dir: &Path) -> anyhow::Result<()> {
-    if dir.exists() || !legacy.is_dir() {
+    if vfs::exists(&dir) || !vfs::is_dir(&legacy) {
         return Ok(());
     }
-    std::fs::rename(legacy, dir).with_context(|| format!("moving {} to {}", legacy.display(), dir.display()))
+    vfs::fs::rename(legacy, dir).with_context(|| format!("moving {} to {}", legacy.display(), dir.display()))
 }
 
 #[test]
 fn the_vsrustium_data_folder_moves_once_and_never_over_rscode_data() {
     let home = std::env::temp_dir().join(format!("rscode-legacy-data-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&home);
+    let _ = vfs::fs::remove_dir_all(&home);
     let (legacy, dir) = (home.join(".vsrustium"), home.join(".rscode"));
-    std::fs::create_dir_all(legacy.join("User")).unwrap();
-    std::fs::write(legacy.join("User/settings.json"), "{}").unwrap();
+    vfs::fs::create_dir_all(legacy.join("User")).unwrap();
+    vfs::fs::write(legacy.join("User/settings.json"), "{}").unwrap();
     move_legacy_user_data(&legacy, &dir).unwrap();
-    assert!(dir.join("User/settings.json").is_file() && !legacy.exists());
-    std::fs::create_dir_all(&legacy).unwrap();
+    assert!(vfs::is_file(dir.join("User/settings.json")) && !vfs::exists(&legacy));
+    vfs::fs::create_dir_all(&legacy).unwrap();
     move_legacy_user_data(&legacy, &dir).unwrap();
-    assert!(legacy.is_dir() && dir.join("User/settings.json").is_file());
-    std::fs::remove_dir_all(&home).unwrap();
+    assert!(vfs::is_dir(&legacy) && vfs::is_file(dir.join("User/settings.json")));
+    vfs::fs::remove_dir_all(&home).unwrap();
 }

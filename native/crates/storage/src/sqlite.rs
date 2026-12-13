@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 use std::error::Error;
-use std::fs;
+use vfs::fs;
 use std::path::{Path, PathBuf};
 
 use rusqlite::types::{ToSql, ValueRef};
@@ -313,7 +313,7 @@ mod tests {
         let dir = test_dir("runtime-corrupt");
         let path = dir.join("storage.db");
         insert(&mut Storage::open(&path), &sample_items());
-        assert!(backup_path(&path).exists());
+        assert!(vfs::exists(backup_path(&path)));
 
         let mut storage = Storage::open(&path);
         fs::write(&path, "This is now a broken DB").unwrap();
@@ -321,7 +321,7 @@ mod tests {
         assert!(storage.erroneous);
         fs::remove_file(backup_path(&path)).unwrap();
         drop(storage);
-        assert!(backup_path(&path).exists());
+        assert!(vfs::exists(backup_path(&path)));
 
         let mut storage = Storage::open(&path);
         let stored = storage.stored_items();

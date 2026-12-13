@@ -29,11 +29,11 @@ fn registry() -> Registry {
 /// Writes the policy file and reads it back as FilePolicyService does, then builds the policy layer.
 fn model_for_file(registry: &Registry, content: Value) -> ConfigurationModel {
     let dir = std::env::temp_dir().join(format!("config-policy-{}-{:?}", std::process::id(), std::thread::current().id()));
-    std::fs::create_dir_all(&dir).unwrap();
+    vfs::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("policy.json");
-    std::fs::write(&file, content.to_string()).unwrap();
+    vfs::fs::write(&file, content.to_string()).unwrap();
     let values = read_policy_file(&file, registry).unwrap();
-    std::fs::remove_dir_all(dir).unwrap();
+    vfs::fs::remove_dir_all(dir).unwrap();
     policy_model(registry, &values)
 }
 
@@ -138,8 +138,8 @@ fn internal_policies_apply() {
 fn a_policy_file_that_is_not_an_object_is_an_error() {
     let registry = registry();
     let dir = std::env::temp_dir().join(format!("config-policy-array-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("policy.json"), "[]").unwrap();
+    vfs::fs::create_dir_all(&dir).unwrap();
+    vfs::fs::write(dir.join("policy.json"), "[]").unwrap();
     assert_eq!(read_policy_file(&dir.join("policy.json"), &registry), Err("Policy file isn't a JSON object".to_string()));
-    std::fs::remove_dir_all(dir).unwrap();
+    vfs::fs::remove_dir_all(dir).unwrap();
 }

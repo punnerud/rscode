@@ -36,16 +36,16 @@ fn fixture(name: &str, user_settings: &str) -> Fixture {
     let theme = load_theme(&extensions, "Dark Modern").unwrap();
     let described: Vec<(&str, &Value)> = extensions.iter().map(|extension| (extension.id.as_str(), &*extension.description)).collect();
     let dir = std::env::temp_dir().join(format!("code-gpui-scroll-{name}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
+    let _ = vfs::fs::remove_dir_all(&dir);
     let folder = dir.join("folder");
-    std::fs::create_dir_all(&folder).unwrap();
-    std::fs::create_dir_all(dir.join("User")).unwrap();
-    std::fs::write(dir.join("User/settings.json"), user_settings).unwrap();
+    vfs::fs::create_dir_all(&folder).unwrap();
+    vfs::fs::create_dir_all(dir.join("User")).unwrap();
+    vfs::fs::write(dir.join("User/settings.json"), user_settings).unwrap();
     for index in 0..800 {
-        std::fs::write(folder.join(format!("file{index:03}.ts")), "").unwrap();
+        vfs::fs::write(folder.join(format!("file{index:03}.ts")), "").unwrap();
     }
     let source: String = (0..20000).map(|line| format!("export function f{line}(value: number): string {{ return `${{value + {line}}}`; }}\n")).collect();
-    std::fs::write(folder.join("large.ts"), source).unwrap();
+    vfs::fs::write(folder.join("large.ts"), source).unwrap();
     let settings = Arc::new(Mutex::new(Settings::load(Registry::with_extensions(&described), dir.join("User"), Some(Workspace::folder(folder.clone())))));
     let languages = Languages::new(&extensions);
     let mut cx = HeadlessAppContext::new(Arc::new(gpui::NoopTextSystem));
@@ -93,7 +93,7 @@ impl Fixture {
         self.frame(None);
         let mut times: Vec<f64> = (0..FRAMES).map(|_| self.frame(Some(position))).collect();
         let moved = self.window.update(&mut self.cx, |workbench, _, _| scrolled(workbench)).unwrap();
-        std::fs::remove_dir_all(&self.dir).unwrap();
+        vfs::fs::remove_dir_all(&self.dir).unwrap();
         assert!(moved > min_scrolled, "{surface} scrolled {moved}");
         times.sort_by(f64::total_cmp);
         let (median, p95, max) = (times[times.len() / 2], times[times.len() * 95 / 100], times[times.len() - 1]);
@@ -256,7 +256,7 @@ fn terminal_typing_frame_time() {
         output(&mut fixture, if index % 80 == 79 { b"\r\n$ " } else { b"x" });
         times.push(start.elapsed().as_secs_f64() * 1000. + fixture.frame(None));
     }
-    std::fs::remove_dir_all(&fixture.dir).unwrap();
+    vfs::fs::remove_dir_all(&fixture.dir).unwrap();
     times.sort_by(f64::total_cmp);
     let (median, p95, max) = (times[times.len() / 2], times[times.len() * 95 / 100], times[times.len() - 1]);
     eprintln!("Terminal typing: median {median:.2} ms, p95 {p95:.2} ms, max {max:.2} ms");

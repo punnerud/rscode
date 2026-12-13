@@ -1101,9 +1101,9 @@ mod tests {
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
         let dir = std::env::temp_dir().join(format!("code-gpui-accessible-view-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.txt");
-        std::fs::write(&file, "ab").unwrap();
+        vfs::fs::write(&file, "ab").unwrap();
         let (workbench, cx) = cx.add_window_view(|window, cx| {
             let mut workbench = Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), crate::default_settings(), crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx);
             workbench.load_keybindings(crate::keybindings::default_keybindings(&[]), dir.join("keybindings.json"));
@@ -1160,7 +1160,7 @@ mod tests {
         cx.simulate_keystrokes("escape");
         let notifications_focused = workbench.update_in(cx, |workbench, window, _| workbench.notifications.focus.is_focused(window));
         assert_eq!((state(cx).0.is_none(), notifications_focused), (true, true));
-        std::fs::remove_dir_all(dir).unwrap();
+        vfs::fs::remove_dir_all(dir).unwrap();
     }
 
     /// customEditorResolverContribution.test.ts "Registers the accessibility help of custom editors for when they have

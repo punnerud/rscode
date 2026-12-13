@@ -23,7 +23,7 @@ static CONTENTS: OnceLock<Value> = OnceLock::new();
 /// The window's translations: the language pack's main translation file read through the index.
 pub fn init(nls: &Nls) {
     let main = nls.translations.get("vscode").and_then(Value::as_str);
-    let Some(text) = main.and_then(|path| std::fs::read_to_string(path).ok()) else { return };
+    let Some(text) = main.and_then(|path| vfs::fs::read_to_string(path).ok()) else { return };
     let Ok(pack) = serde_json::from_str::<Value>(&text) else { return };
     let _ = TRANSLATIONS.set(translations_from(INDEX, &pack["contents"]));
     let _ = CONTENTS.set(pack["contents"].clone());
@@ -206,7 +206,7 @@ fn localize(english: &str) -> Cow<'_, str> {
 /// language, lowercased; Chinese becomes zh-cn or zh-tw (`processZhLocale`).
 pub fn user_locale(locale_flag: Option<&str>, argv_file: &Path) -> String {
     let argv_locale = || {
-        let content = std::fs::read_to_string(argv_file).ok()?;
+        let content = vfs::fs::read_to_string(argv_file).ok()?;
         let argv = json::parse(&content, &mut Vec::new(), ParseOptions::default())?;
         argv["locale"].as_str().map(str::to_owned)
     };
@@ -269,13 +269,13 @@ pub fn process_zh_locale(locale: &str) -> String {
 
 /// localeService.ts `writeLocaleValue`: argv.json `locale` set, or removed for `None`.
 pub fn write_argv_locale(argv_file: &Path, locale: Option<&str>, options: impl FnOnce(&str) -> FormattingOptions) -> std::io::Result<()> {
-    let content = std::fs::read_to_string(argv_file).unwrap_or_default();
+    let content = vfs::fs::read_to_string(argv_file).unwrap_or_default();
     let value = locale.map(Value::from);
     let edits = set_property(&content, &[Segment::Key("locale".into())], value.as_ref(), &options(&content));
     if let Some(folder) = argv_file.parent() {
-        std::fs::create_dir_all(folder)?;
+        vfs::fs::create_dir_all(folder)?;
     }
-    std::fs::write(argv_file, apply_edits(&content, &edits))
+    vfs::fs::write(argv_file, apply_edits(&content, &edits))
 }
 
 /// A language pack for tests: the window's pack is a process-wide `OnceLock`, set once at startup.

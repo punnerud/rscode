@@ -988,7 +988,7 @@ pub fn download_location(extension: &GalleryExtension, folder: &Path) -> anyhow:
         bail!("The store '{}' sent an invalid extension id or version: '{key}'.", extension.store);
     }
     let folder = folder.join(&extension.store);
-    std::fs::create_dir_all(&folder)?;
+    vfs::fs::create_dir_all(&folder)?;
     Ok(folder.join(key))
 }
 

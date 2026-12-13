@@ -108,7 +108,7 @@ impl Workbench {
             let _ = workbench.update_in(cx, |workbench, window, cx| {
                 let text = workbench.output_text(&ids, window, cx);
                 let Some(path) = path else { return };
-                if let Err(error) = std::fs::write(&path, text) {
+                if let Err(error) = vfs::fs::write(&path, text) {
                     workbench.notify_error(format!("Unable to write file '{}' ({error})", path.display()));
                     cx.notify();
                 }

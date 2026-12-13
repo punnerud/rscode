@@ -779,9 +779,9 @@ mod tests {
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
         let dir = std::env::temp_dir().join(format!("code-gpui-line-signals-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.txt");
-        std::fs::write(&file, "let x\nlet y").unwrap();
+        vfs::fs::write(&file, "let x\nlet y").unwrap();
         let settings = config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("user"), None);
         let (workbench, cx) = cx.add_window_view(|window, cx| {
             let mut workbench = Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), std::sync::Arc::new(std::sync::Mutex::new(settings)), crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx);
@@ -847,7 +847,7 @@ mod tests {
             (focused, workbench.unfocused_editor_opacity(window))
         });
         assert_eq!(opacities, (1., 0.75));
-        std::fs::remove_dir_all(dir).unwrap();
+        vfs::fs::remove_dir_all(dir).unwrap();
     }
 
     /// commands.ts `ShowSignalSoundHelp` (`canSelectMany`): the signals are pickable, so toggling the first one in the
@@ -858,7 +858,7 @@ mod tests {
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
         let dir = std::env::temp_dir().join(format!("code-gpui-sound-help-pick-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        vfs::fs::create_dir_all(&dir).unwrap();
         let settings = config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("user"), None);
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), std::sync::Arc::new(std::sync::Mutex::new(settings)), crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx));
         workbench.update_in(cx, |workbench, window, cx| drop(workbench.execute_command("signals.sounds.help", vec![], window, cx)));
@@ -874,7 +874,7 @@ mod tests {
             cx.run_until_parked();
         }
         assert_eq!(workbench.read_with(cx, |workbench, _| workbench.signal_enabled(key, Modality::Sound)), !enabled, "{key}");
-        std::fs::remove_dir_all(dir).unwrap();
+        vfs::fs::remove_dir_all(dir).unwrap();
     }
 
     /// multicursor.ts `announceCursorChange`: a multi-cursor command reads out the cursors it added through `status`.
@@ -884,9 +884,9 @@ mod tests {
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
         let dir = std::env::temp_dir().join(format!("code-gpui-cursor-announcement-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.txt");
-        std::fs::write(&file, "the cat\nthe dog\nthe end").unwrap();
+        vfs::fs::write(&file, "the cat\nthe dog\nthe end").unwrap();
         let (workbench, cx) = cx.add_window_view(|window, cx| {
             let mut workbench = Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), crate::default_settings(), crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx);
             workbench.open_file(file.clone(), true, window, cx);
@@ -901,7 +901,7 @@ mod tests {
         assert_eq!(run("editor.action.insertCursorBelow", cx).as_deref(), Some("Cursor added: line 2 column 1"));
         assert_eq!(run("removeSecondaryCursors", cx).as_deref(), Some("Cursor added: line 2 column 1"), "other commands announce nothing");
         assert_eq!(run("editor.action.selectHighlights", cx).as_deref(), Some("Cursors added: line 1 column 4, line 2 column 4, line 3 column 4"));
-        std::fs::remove_dir_all(dir).unwrap();
+        vfs::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

@@ -45,7 +45,7 @@ fn windows_pipe_name(user_data: &Path, version: &str) -> PathBuf {
 pub fn send_to_running_instance(socket: &Path, args: &[String], cwd: &Path) -> bool {
     let Ok(mut stream) = Stream::connect(socket) else {
         #[cfg(unix)]
-        let _ = std::fs::remove_file(socket);
+        let _ = vfs::fs::remove_file(socket);
         return false;
     };
     // main.ts `windowsAllowSetForegroundWindow`: the running instance may bring its window to the front.
@@ -222,14 +222,14 @@ mod tests {
     #[test]
     fn a_second_instance_hands_its_arguments_to_the_first() {
         let dir = std::env::temp_dir().join(format!("rscode-launch-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        vfs::fs::create_dir_all(&dir).unwrap();
         let socket = socket_path(&dir);
         assert!(!send_to_running_instance(&socket, &[], &dir), "nothing listens yet");
         #[cfg(unix)]
         {
-            std::fs::write(&socket, "").unwrap();
+            vfs::fs::write(&socket, "").unwrap();
             assert!(!send_to_running_instance(&socket, &[], &dir));
-            assert!(!socket.exists(), "a stale socket file is removed");
+            assert!(!vfs::exists(&socket), "a stale socket file is removed");
         }
         let mut launches = listen(&socket).unwrap();
         let args = vec!["rscode".to_owned(), "folder".to_owned()];
@@ -243,7 +243,7 @@ mod tests {
         let Some(Launch::Status(reply)) = futures::executor::block_on(launches.next()) else { panic!("a status request") };
         reply.send(crate::diagnostics::MainDiagnostics { main_pid: 7, ..Default::default() }).unwrap();
         assert_eq!(request.join().unwrap().map(|info| info.main_pid), Some(7));
-        std::fs::remove_dir_all(&dir).unwrap();
+        vfs::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// diagnosticsMainService.ts `getMainDiagnostics`: each window with its title and folders.
@@ -252,12 +252,12 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let theme = crate::theme::load_theme(&[exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
         let folder = std::env::temp_dir().join(format!("rscode-launch-diagnostics-{}", std::process::id()));
-        std::fs::create_dir_all(&folder).unwrap();
+        vfs::fs::create_dir_all(&folder).unwrap();
         let workspace = config::workspace::Workspace::folder(folder.clone());
         let (workbench, cx) = cx.add_window_view(|_, cx| crate::workbench::Workbench::new(theme, app_root.clone(), Some(workspace), crate::languages::Languages::new(&[]), crate::default_settings(), crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx));
         let title = workbench.read_with(cx, |workbench, _| workbench.window_title());
         let windows: Vec<_> = cx.cx.update(main_diagnostics).windows.into_iter().map(|window| (window.pid, window.title, window.folders)).collect();
         assert_eq!(windows, [(std::process::id(), title, vec![crate::diagnostics::DiagnosticsFolder::Local(folder.clone())])]);
-        std::fs::remove_dir_all(folder).unwrap();
+        vfs::fs::remove_dir_all(folder).unwrap();
     }
 }

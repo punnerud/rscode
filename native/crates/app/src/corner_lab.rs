@@ -112,7 +112,7 @@ const MAX_BACKDROP_INSIDE_DIFFERENCE: u8 = 1;
 #[test]
 fn rounded_quads_match_chromium() {
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../port/fixtures/corners");
-    let lab: Value = serde_json::from_str(&std::fs::read_to_string(fixtures.join("lab.json")).unwrap()).unwrap();
+    let lab: Value = serde_json::from_str(&vfs::fs::read_to_string(fixtures.join("lab.json")).unwrap()).unwrap();
     let chromium = image::open(fixtures.join("chromium.png")).unwrap().to_rgba8();
     let cases = lab["cases"].as_array().unwrap().clone();
     let rows = cases.len().div_ceil(COLUMNS);

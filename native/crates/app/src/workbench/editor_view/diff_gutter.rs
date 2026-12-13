@@ -461,11 +461,11 @@ mod tests {
         let app_root = std::path::Path::new(env!("VSCODE_SRC")).to_path_buf();
         let theme = crate::theme::load_theme(&[exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
         let dir = std::env::temp_dir().join(format!("code-gpui-diff-selection-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
+        let _ = vfs::fs::remove_dir_all(&dir);
+        vfs::fs::create_dir_all(&dir).unwrap();
         let (a, b) = (dir.join("a.txt"), dir.join("b.txt"));
-        std::fs::write(&a, "one\nalpha beta gamma delta\nfour\nfive\n").unwrap();
-        std::fs::write(&b, "one\nALPHA beta gamma DELTA\nfour\nFIVE\n").unwrap();
+        vfs::fs::write(&a, "one\nalpha beta gamma delta\nfour\nfive\n").unwrap();
+        vfs::fs::write(&b, "one\nALPHA beta gamma DELTA\nfour\nFIVE\n").unwrap();
         let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), settings, crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx));
         cx.simulate_resize(gpui::size(px(1600.), px(900.)));
@@ -502,6 +502,6 @@ mod tests {
         cx.simulate_click(revert.center(), gpui::Modifiers::default());
         let text = workbench.read_with(cx, |workbench, _| workbench.editors.active().unwrap().document().lines.join("\n"));
         assert_eq!(text, "one\nalpha beta gamma DELTA\nfour\nFIVE\n");
-        std::fs::remove_dir_all(dir).unwrap();
+        vfs::fs::remove_dir_all(dir).unwrap();
     }
 }

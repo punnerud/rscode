@@ -27,10 +27,10 @@ pub(in crate::workbench) fn workbench_with_tests<'a>(name: &str, tests: &[(&str,
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = crate::theme::load_theme(&[exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
     let dir = std::env::temp_dir().join(format!("code-gpui-{name}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
+    let _ = vfs::fs::remove_dir_all(&dir);
+    vfs::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("test.js");
-    std::fs::write(&file, "test('t', () => {});\n\ntest('u', () => {});\n").unwrap();
+    vfs::fs::write(&file, "test('t', () => {});\n\ntest('u', () => {});\n").unwrap();
     let (sender, host) = std::sync::mpsc::channel();
     let tests: Vec<(String, String, u32)> = tests.iter().map(|(id, label, line)| (id.to_string(), label.to_string(), *line)).collect();
     let (workbench, cx) = cx.add_window_view(|window, cx| {
@@ -51,7 +51,7 @@ pub(in crate::workbench) fn workbench_with_tests<'a>(name: &str, tests: &[(&str,
         workbench
     });
     cx.run_until_parked();
-    std::fs::remove_dir_all(dir).unwrap();
+    vfs::fs::remove_dir_all(dir).unwrap();
     (workbench, cx, host)
 }
 

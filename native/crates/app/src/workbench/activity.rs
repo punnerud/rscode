@@ -27,7 +27,7 @@ fn progress_icon_path() -> &'static str {
     static PATH: OnceLock<String> = OnceLock::new();
     PATH.get_or_init(|| {
         let path = std::env::temp_dir().join(format!("rscode-progress-badge-{}.svg", std::process::id()));
-        std::fs::write(&path, PROGRESS_ICON).expect("the temporary folder is writable");
+        vfs::fs::write(&path, PROGRESS_ICON).expect("the temporary folder is writable");
         path.to_string_lossy().into_owned()
     })
 }

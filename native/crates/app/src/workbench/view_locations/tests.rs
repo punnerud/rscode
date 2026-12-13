@@ -483,7 +483,7 @@ fn an_activity_item_drags_as_its_icon(cx: &mut TestAppContext) {
     cx.update(|window, cx| drop(window.draw(cx)));
     assert_eq!(cx.debug_bounds("dragged-composite-icon").map(|bounds| bounds.size), Some(gpui::size(gpui::px(36.), gpui::px(36.))));
     let icon = workbench.read_with(cx, |workbench, _| workbench.codicon_svg("explorer-view-icon"));
-    assert!(Path::new(icon.as_ref()).exists(), "{icon} is the registered icon's codicon");
+    assert!(vfs::exists(Path::new(icon.as_ref())), "{icon} is the registered icon's codicon");
 }
 
 /// paneCompositePart.ts: with `workbench.activityBar.location` `top`, the side bar's compact composite bar is the
@@ -521,7 +521,7 @@ fn the_compact_activity_bar_tabs_have_the_item_menu_and_drag(cx: &mut TestAppCon
     drag(search.center(), explorer.left_center() + gpui::point(gpui::px(3.), gpui::px(0.)), cx);
     let bar: Vec<_> = workbench.read_with(cx, |workbench, _| workbench.activity_bar_containers().into_iter().map(|(id, _)| id).collect());
     assert_eq!(bar[..2], [SEARCH_CONTAINER, EXPLORER_CONTAINER]);
-    let _ = std::fs::remove_dir_all(dir);
+    let _ = vfs::fs::remove_dir_all(dir);
 }
 
 /// extensions.contribution.ts and testing.contribution.ts register their containers without a fixed location: Move

@@ -18,7 +18,7 @@ const VSCODE_WASM: &str = concat!(
 const VSCODE_QUERIES: &str = concat!(env!("VSCODE_SRC"), "/src/vs/editor/common/languages");
 
 fn read(path: String) -> Vec<u8> {
-    std::fs::read(&path).unwrap_or_else(|error| panic!("{path}: {error}"))
+    vfs::fs::read(&path).unwrap_or_else(|error| panic!("{path}: {error}"))
 }
 
 fn read_string(path: String) -> String {

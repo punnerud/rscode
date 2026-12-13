@@ -225,7 +225,7 @@ fn escape_aware_split(pattern: &str) -> Split {
 pub(crate) fn rg_with_symlink_loops(name: &str, followed: &[String], unfollowed: &[String]) -> PathBuf {
     use std::os::unix::fs::PermissionsExt;
     let folder = std::env::temp_dir().join(format!("search-{name}-{}", std::process::id()));
-    std::fs::create_dir_all(&folder).unwrap();
+    vfs::fs::create_dir_all(&folder).unwrap();
     let print = |lines: &[String]| lines.iter().map(|line| format!("printf '%s\\n' '{line}'\n")).collect::<String>();
     let script = format!(
         "#!/bin/sh\ncase \" $* \" in\n*\" --follow \"*)\n{}i=0\nwhile [ $i -le {MAX_SYMLINK_LOOPS} ]; do echo 'rg: File system loop found: a/b points to an ancestor a' >&2; i=$((i+1)); done\nexec sleep 30;;\n*)\n{};;\nesac\n",
@@ -233,8 +233,8 @@ pub(crate) fn rg_with_symlink_loops(name: &str, followed: &[String], unfollowed:
         print(unfollowed)
     );
     let rg = folder.join("rg");
-    std::fs::write(&rg, script).unwrap();
-    std::fs::set_permissions(&rg, std::fs::Permissions::from_mode(0o755)).unwrap();
+    vfs::fs::write(&rg, script).unwrap();
+    vfs::fs::set_permissions(&rg, vfs::fs::Permissions::from_mode(0o755)).unwrap();
     folder
 }
 

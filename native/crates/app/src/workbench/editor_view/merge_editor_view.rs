@@ -137,7 +137,7 @@ impl Workbench {
             cx.spawn_in(window, async move |workbench, cx| {
                 let Ok(paths) = picked.await else { return };
                 let Some(folder) = paths.first() else { return };
-                let written: std::io::Result<()> = ["base", "input1", "input2", "result", "initialResult"].into_iter().try_for_each(|name| std::fs::write(folder.join(format!("{name}{extension}")), contents[name].as_str().unwrap_or_default()));
+                let written: std::io::Result<()> = ["base", "input1", "input2", "result", "initialResult"].into_iter().try_for_each(|name| vfs::fs::write(folder.join(format!("{name}{extension}")), contents[name].as_str().unwrap_or_default()));
                 drop(workbench.update(cx, |workbench, cx| {
                     match written {
                         Ok(()) => drop(workbench.merge_info("Successfully saved merge editor state to folder")),
@@ -162,7 +162,7 @@ impl Workbench {
                     },
                     (None, None) => return,
                 };
-                let Ok(entries) = std::fs::read_dir(&folder) else { return };
+                let Ok(entries) = vfs::fs::read_dir(&folder) else { return };
                 let names: Vec<String> = entries.flatten().map(|entry| entry.file_name().to_string_lossy().into_owned()).collect();
                 let open_initial = open_initial_result(&workbench, cx, options["resultState"].as_str()).await;
                 let find = |prefix: &str| names.iter().find(|name| name.starts_with(prefix)).map(|name| file_uri(&folder.join(name)));
@@ -260,7 +260,7 @@ impl Workbench {
             let open_initial = open_initial_result(&workbench, cx, result_state.as_deref()).await;
             let text = |key: &str| data[key].as_str().unwrap_or_default().to_string();
             let files = [("base", text("base")), ("input1", text("input1")), ("input2", text("input2")), ("result", if open_initial { text("initialResult") } else { text("result") }), ("initialResult", text("initialResult"))];
-            let written = std::fs::create_dir_all(&folder).and_then(|()| files.iter().try_for_each(|(name, text)| std::fs::write(folder.join(format!("{name}{extension}")), text)));
+            let written = vfs::fs::create_dir_all(&folder).and_then(|()| files.iter().try_for_each(|(name, text)| vfs::fs::write(folder.join(format!("{name}{extension}")), text)));
             drop(workbench.update_in(cx, |workbench, window, cx| match written {
                 Ok(()) => {
                     let uri = |name: &str| file_uri(&folder.join(format!("{name}{extension}")));

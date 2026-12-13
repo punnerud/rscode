@@ -29,7 +29,7 @@ fn trusting_the_window_starts_the_extensions_it_enables_without_a_reload(cx: &mu
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
     let dir = std::env::temp_dir().join(format!("code-gpui-trust-change-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
+    vfs::fs::create_dir_all(&dir).unwrap();
     let settings = Arc::new(Mutex::new(Settings::load(Registry::with_extensions(&[]), dir.join("User"), None)));
     let (sender, messages) = std::sync::mpsc::channel();
     let untrusting = ScannedExtension { id: "port.untrusting".into(), location: PathBuf::from("/extensions/untrusting"), description: json!({ "main": "./extension.js" }).into() };
@@ -54,7 +54,7 @@ fn trusting_the_window_starts_the_extensions_it_enables_without_a_reload(cx: &mu
     let methods: Vec<&str> = sent.iter().map(|message| message.method).collect();
     assert!(methods.contains(&"$onDidGrantWorkspaceTrust"), "{methods:?}");
     assert!(workbench.read_with(cx, |workbench, _| workbench.workspace_trust.is_trusted()));
-    std::fs::remove_dir_all(dir).unwrap();
+    vfs::fs::remove_dir_all(dir).unwrap();
 }
 
 /// A window on `folder` with workspace trust on and one stored entry, the shared storage and what the host is sent.
@@ -152,8 +152,8 @@ fn trusting_the_window_s_folder_in_the_trust_editor_grants_trust(cx: &mut TestAp
 fn the_startup_prompt_skips_a_virtual_workspace_but_not_a_network_one(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let dir = std::env::temp_dir().join(format!("code-gpui-trust-startup-virtual-{}", std::process::id()));
-    std::fs::create_dir_all(dir.join("User")).unwrap();
-    std::fs::write(dir.join("User").join("settings.json"), json!({ "security.workspace.trust.startupPrompt": "always" }).to_string()).unwrap();
+    vfs::fs::create_dir_all(dir.join("User")).unwrap();
+    vfs::fs::write(dir.join("User").join("settings.json"), json!({ "security.workspace.trust.startupPrompt": "always" }).to_string()).unwrap();
     let folder = |uri: &str| WorkspaceFolder::new(Uri::parse(uri).unwrap(), "project".into());
     let vfs = "vscode-vfs://github/microsoft/vscode";
     let workspaces = [vec![folder(vfs)], vec![folder(vfs), folder("HTTPS://example.com/folder")], vec![folder(vfs), WorkspaceFolder::file(dir.clone(), "local".into())], Vec::new()];
@@ -170,7 +170,7 @@ fn the_startup_prompt_skips_a_virtual_workspace_but_not_a_network_one(cx: &mut T
         shown.push(workbench.read_with(cx, |workbench, _| workbench.dialogs.len()));
     }
     assert_eq!(shown, [0, 1, 1, 1]);
-    std::fs::remove_dir_all(dir).unwrap();
+    vfs::fs::remove_dir_all(dir).unwrap();
 }
 
 /// Trusting a folder from the trust editor of an empty window recalculates its trust from the stored memento, never

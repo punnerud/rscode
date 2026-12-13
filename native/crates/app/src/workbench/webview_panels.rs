@@ -712,7 +712,7 @@ impl Workbench {
     pub(super) fn register_webview_actions(&mut self) {
         self.commands.register("editor.action.webvieweditor.showFind", |workbench, _, _, _| {
             let styles = workbench.webview_styles();
-            let icon = |name: &str| std::fs::read_to_string(crate::codicons::svg_path(&workbench.app_root, name)).unwrap_or_default();
+            let icon = |name: &str| vfs::fs::read_to_string(crate::codicons::svg_path(&workbench.app_root, name)).unwrap_or_default();
             let icons = [icon("arrow-up"), icon("arrow-down"), icon("close")];
             if let Some(panel) = workbench.active_webview_panel_mut().filter(|panel| panel.find_enabled) {
                 panel.find_visible = true;
@@ -1028,8 +1028,8 @@ mod tests {
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
         let dir = std::env::temp_dir().join(format!("code-gpui-webview-columns-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("a.md"), "# a").unwrap();
+        vfs::fs::create_dir_all(&dir).unwrap();
+        vfs::fs::write(dir.join("a.md"), "# a").unwrap();
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), crate::default_settings(), crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx));
         let file = json!({ "scheme": "file", "path": dir.join("a.md").to_string_lossy() });
         workbench.update_in(cx, |workbench, window, cx| workbench.api_open_editor(&[file], window, cx)).unwrap();
@@ -1060,7 +1060,7 @@ mod tests {
 
         request("$disposeWebview", vec![json!("h1")], cx);
         assert!(workbench.read_with(cx, |workbench, _| workbench.webview_panels.panels.is_empty()));
-        std::fs::remove_dir_all(dir).unwrap();
+        vfs::fs::remove_dir_all(dir).unwrap();
     }
 
     /// A custom dialog covers the webviews: their native views would draw over its modal block (rscode#135).
@@ -1147,8 +1147,8 @@ mod tests {
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
         let dir = std::env::temp_dir().join(format!("code-gpui-webview-read-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("a.css"), "body {}").unwrap();
+        vfs::fs::create_dir_all(&dir).unwrap();
+        vfs::fs::write(dir.join("a.css"), "body {}").unwrap();
         // With no extension host the file service's reads run on the disk.
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), crate::default_settings(), crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx));
         let read = |name: &str, cx: &mut gpui::VisualTestContext| {
@@ -1165,7 +1165,7 @@ mod tests {
         };
         assert_eq!(read("a.css", cx), Some(Some(b"body {}".to_vec())));
         assert_eq!(read("missing.css", cx), Some(None), "a failed read answers, so the load gets its 404");
-        std::fs::remove_dir_all(dir).unwrap();
+        vfs::fs::remove_dir_all(dir).unwrap();
     }
 
     #[gpui::test]

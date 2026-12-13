@@ -12,8 +12,8 @@ fn workbench_in<'a>(name: &str, cx: &'a mut TestAppContext) -> (gpui::Entity<Wor
     let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
     let dir = std::env::temp_dir().join(format!("code-gpui-{name}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
+    let _ = vfs::fs::remove_dir_all(&dir);
+    vfs::fs::create_dir_all(&dir).unwrap();
     let (sender, receiver) = std::sync::mpsc::channel();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
     let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), settings, HostSync::new(sender), cx));
@@ -489,10 +489,10 @@ fn the_count_badge_all_sums_every_repository(cx: &mut TestAppContext) {
 fn the_active_editor_reveals_its_scm_resource(cx: &mut TestAppContext) {
     let (workbench, _receiver, cx) = workbench_in("scm-auto-reveal", cx);
     let root = std::env::temp_dir().join(format!("rscode-scm-auto-reveal-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
-    std::fs::create_dir_all(&root).unwrap();
+    let _ = vfs::fs::remove_dir_all(&root);
+    vfs::fs::create_dir_all(&root).unwrap();
     for name in ["a.txt", "b.txt", "staged.txt"] {
-        std::fs::write(root.join(name), name).unwrap();
+        vfs::fs::write(root.join(name), name).unwrap();
     }
     let uri = |name: &str| json!({ "scheme": "file", "path": root.join(name).to_string_lossy() });
     let raw = |handle: u64, name: &str, modified: Value| json!([handle, uri(name), [null, null], "Modified", false, false, "", null, null, modified]);
@@ -530,7 +530,7 @@ fn the_active_editor_reveals_its_scm_resource(cx: &mut TestAppContext) {
     run(cx, "workbench.view.scm", Vec::new());
     draw(cx);
     assert_eq!(state(cx), (None, true), "shown again, the collapsed group stays collapsed");
-    std::fs::remove_dir_all(root).unwrap();
+    vfs::fs::remove_dir_all(root).unwrap();
 }
 
 /// listView.ts renders only the rows in view: of 600 changes the first screen draws the first rows, a scroll to the

@@ -138,7 +138,7 @@ fn collect(root: &Path, dir: &Path, file_types: &mut HashMap<String, usize>, con
         *max_reached = true;
         return;
     }
-    let Ok(entries) = std::fs::read_dir(dir) else { return };
+    let Ok(entries) = vfs::fs::read_dir(dir) else { return };
     let relative = dir.strip_prefix(root).unwrap_or(dir).to_string_lossy().into_owned();
     for entry in entries.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
@@ -173,7 +173,7 @@ fn sorted(items: HashMap<String, usize>) -> Vec<(String, usize)> {
 
 /// `collectLaunchConfigs`: the `type` of each configuration in `.vscode/launch.json`.
 fn collect_launch_configs(folder: &Path) -> Vec<(String, usize)> {
-    let Ok(text) = std::fs::read_to_string(folder.join(".vscode/launch.json")) else { return Vec::new() };
+    let Ok(text) = vfs::fs::read_to_string(folder.join(".vscode/launch.json")) else { return Vec::new() };
     let mut errors = Vec::new();
     let json = config::json::parse(&text, &mut errors, Default::default());
     if !errors.is_empty() {
@@ -353,7 +353,7 @@ pub fn machine() -> Machine {
 /// (`MemAvailable` is the free memory) and cpufreq's `scaling_cur_freq`.
 #[cfg(target_os = "linux")]
 pub fn machine() -> Machine {
-    let read = |path: &str| std::fs::read_to_string(path).unwrap_or_default();
+    let read = |path: &str| vfs::fs::read_to_string(path).unwrap_or_default();
     let cpuinfo = read("/proc/cpuinfo");
     let meminfo = read("/proc/meminfo");
     Machine {

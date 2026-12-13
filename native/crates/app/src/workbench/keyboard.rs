@@ -759,9 +759,9 @@ impl Workbench {
     /// keybindings.json opens in a group added to its right.
     pub(super) fn open_keybindings_file(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Outcome {
         let Some(file) = self.keybindings.user_file.clone() else { return Outcome::error("no keybindings.json") };
-        if !file.exists() {
-            let created = file.parent().map_or(Ok(()), std::fs::create_dir_all);
-            if let Err(error) = created.and_then(|_| std::fs::write(&file, "// Place your key bindings in this file to override the defaults\n[\n]")) {
+        if !vfs::exists(&file) {
+            let created = file.parent().map_or(Ok(()), vfs::fs::create_dir_all);
+            if let Err(error) = created.and_then(|_| vfs::fs::write(&file, "// Place your key bindings in this file to override the defaults\n[\n]")) {
                 return Outcome::error(format!("writing {}: {error}", file.display()));
             }
         }

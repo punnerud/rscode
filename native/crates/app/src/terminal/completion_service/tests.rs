@@ -1,4 +1,4 @@
-use std::fs;
+use vfs::fs;
 use std::path::PathBuf;
 
 use serde_json::json;

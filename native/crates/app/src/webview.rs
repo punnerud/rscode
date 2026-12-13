@@ -267,7 +267,7 @@ impl Resources {
             // `join` puts a drive (`C:/`) or UNC path in place of pre_dir: only plain names stay inside it.
             let inside = Path::new(name).components().all(|component| matches!(component, Component::Normal(_)));
             let file = self.pre_dir.join(name);
-            respond(match inside.then(|| std::fs::read(&file)) {
+            respond(match inside.then(|| vfs::fs::read(&file)) {
                 Some(Ok(bytes)) => (200, vec![("Content-Type", mime_type(&file).to_string())], bytes),
                 _ => (404, Vec::new(), Vec::new()),
             });
@@ -285,7 +285,7 @@ impl Resources {
             return true;
         }
         if resource.scheme == "file" {
-            let bytes = std::fs::read(crate::uri::fs_path(&resource.scheme, &resource.authority, &resource.path)).ok();
+            let bytes = vfs::fs::read(crate::uri::fs_path(&resource.scheme, &resource.authority, &resource.path)).ok();
             respond(resource_response(&resource.path, bytes, range.as_deref()));
             return true;
         }
@@ -425,7 +425,7 @@ fn is_contained_on(resource: &files::Resource, roots: &[files::Resource], window
     if files::unc::check_unc_access(Path::new(&path)).is_err() {
         return false;
     }
-    match (std::fs::canonicalize(&path), std::fs::canonicalize(fs_path(root))) {
+    match (vfs::fs::canonicalize(&path), vfs::fs::canonicalize(fs_path(root))) {
         (Ok(real), Ok(real_root)) => real.starts_with(real_root),
         _ => true,
     }
@@ -923,12 +923,12 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("rscode-webview-serve-{}", std::process::id()));
         let (pre_dir, root, outside) = (dir.join("pre"), dir.join("root"), dir.join("outside"));
         for folder in [&pre_dir, &root, &outside] {
-            std::fs::create_dir_all(folder).unwrap();
+            vfs::fs::create_dir_all(folder).unwrap();
         }
-        std::fs::write(pre_dir.join("index.html"), "host").unwrap();
-        std::fs::write(pre_dir.join("a..b.js"), "dots").unwrap();
-        std::fs::write(root.join("a.png"), "inside").unwrap();
-        std::fs::write(outside.join("secret"), "secret").unwrap();
+        vfs::fs::write(pre_dir.join("index.html"), "host").unwrap();
+        vfs::fs::write(pre_dir.join("a..b.js"), "dots").unwrap();
+        vfs::fs::write(root.join("a.png"), "inside").unwrap();
+        vfs::fs::write(outside.join("secret"), "secret").unwrap();
         #[cfg(unix)]
         std::os::unix::fs::symlink(outside.join("secret"), root.join("link")).unwrap();
         let (events, _receiver) = futures::channel::mpsc::unbounded();
@@ -953,7 +953,7 @@ mod tests {
         #[cfg(unix)]
         assert_eq!(status(&resource_host, &format!("/{}/link", root_path.trim_start_matches('/'))).map(|(status, _)| status), Some(401), "a link out of the root resolves outside it");
         assert_eq!(status("example.com", "/a"), None, "another host goes to the network");
-        std::fs::remove_dir_all(&dir).unwrap();
+        vfs::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

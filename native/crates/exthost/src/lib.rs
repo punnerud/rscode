@@ -86,7 +86,7 @@ impl Runtime {
             Runtime::Node => "node",
         };
         let file = format!("{name}{}", std::env::consts::EXE_SUFFIX);
-        let bundled = std::env::current_exe().ok().and_then(|exe| exe.parent().map(|dir| dir.join(file))).filter(|path| path.is_file());
+        let bundled = std::env::current_exe().ok().and_then(|exe| exe.parent().map(|dir| dir.join(file))).filter(|path| vfs::is_file(&path));
         bundled.unwrap_or_else(|| PathBuf::from(name))
     }
 
@@ -213,7 +213,7 @@ impl ExtensionHost {
         let socket_path = std::env::temp_dir().join(format!("vscode-gpui-exthost-{}-{}.sock", std::process::id(), unique()));
         // A killed earlier process with the same (reused) pid leaves its socket file; bind fails with EADDRINUSE.
         #[cfg(unix)]
-        let _ = std::fs::remove_file(&socket_path);
+        let _ = vfs::fs::remove_file(&socket_path);
         #[cfg(windows)]
         let socket_path = PathBuf::from(pipe::random_ipc_handle());
         #[cfg(target_family = "wasm")]
@@ -300,7 +300,7 @@ impl Drop for ExtensionHost {
         self.terminate();
         let _ = self.child.kill();
         let _ = self.child.wait();
-        let _ = std::fs::remove_file(&self.socket_path);
+        let _ = vfs::fs::remove_file(&self.socket_path);
     }
 }
 

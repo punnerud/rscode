@@ -159,7 +159,7 @@ fn config(update_url: String, bundle: &std::path::Path) -> Config {
 
 fn writable_bundle(name: &str) -> PathBuf {
     let bundle = std::env::temp_dir().join(format!("rscode-service-{name}-{}/RSCode.app", std::process::id()));
-    std::fs::create_dir_all(&bundle).unwrap();
+    vfs::fs::create_dir_all(&bundle).unwrap();
     bundle
 }
 
@@ -358,7 +358,7 @@ fn a_user_setup_install_downloads_the_setup_of_its_feed(cx: &mut gpui::TestAppCo
     }
     let State::Ready { app, .. } = service.read_with(cx, |service, _| service.state().clone()) else { panic!("not ready") };
     assert_eq!(app, bundle.with_file_name("staging").join("RSCodeSetup-bbbb.exe"));
-    assert_eq!(std::fs::read_to_string(&app).unwrap(), setup);
+    assert_eq!(vfs::fs::read_to_string(&app).unwrap(), setup);
     assert_eq!(paths.try_iter().collect::<Vec<_>>(), [format!("/latest/download/{platform}.json"), "/latest/download/RSCodeUserSetup.exe".to_owned()]);
 }
 

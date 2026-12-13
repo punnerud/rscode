@@ -128,7 +128,7 @@ impl Drop for FileDialogLock {
 /// A directory opens the panel in it; another path opens in its parent with its name filled in.
 fn default_location(path: Option<&Path>) -> (Option<PathBuf>, Option<String>) {
     let Some(path) = path else { return (None, None) };
-    if path.is_dir() {
+    if vfs::is_dir(&path) {
         return (Some(path.to_path_buf()), None);
     }
     let directory = path.is_absolute().then(|| path.parent().map(Path::to_path_buf)).flatten();

@@ -792,7 +792,7 @@ impl Workbench {
         if model_open == Some(true) {
             return Err(DIRTY_FILE_ERROR.into());
         }
-        let content = std::fs::read_to_string(&file).ok();
+        let content = vfs::fs::read_to_string(&file).ok();
         let options = config::service::formatting_options(content.as_deref().unwrap_or_default(), &self.settings.lock().unwrap().configuration, &file);
         let edited = keybinding_editing::apply(content.as_deref(), &entry.row, change, &options)?;
         let written = config::service::write_user_data_file(&file, edited.as_bytes());

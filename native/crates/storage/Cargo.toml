@@ -8,6 +8,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+vfs = { path = "../vfs" }
 getrandom = "0.3"
 # SQLite as macOS ships it, like upstream's @vscode/sqlite3 behind base/parts/storage.
 serde.workspace = true

@@ -779,7 +779,7 @@ impl Workbench {
             let wsl = if self.setting("terminal.integrated.useWslProfiles") == false { Vec::new() } else { profiles::wsl_distros() };
             return profiles::detect_windows(&configured, &std::env::vars().collect(), &wsl);
         }
-        let shells = std::fs::read_to_string("/etc/shells").unwrap_or_default();
+        let shells = vfs::fs::read_to_string("/etc/shells").unwrap_or_default();
         profiles::detect(&configured, &shells, std::env::var("PATH").ok().as_deref())
     }
 
@@ -1136,7 +1136,7 @@ impl Workbench {
                     // `ThemeIcon.fromString` for `$(id)`, else `fromId`; an id with no icon falls back to `terminal`.
                     ProfilePick::Contributed(profile) => {
                         let icon = profile.icon.as_deref().map(|icon| icon.strip_prefix("$(").and_then(|icon| icon.strip_suffix(')')).unwrap_or(icon));
-                        let icon = icon.filter(|icon| crate::codicons::svg_path(&self.app_root, icon).exists()).unwrap_or("terminal");
+                        let icon = icon.filter(|icon| vfs::exists(crate::codicons::svg_path(&self.app_root, icon))).unwrap_or("terminal");
                         Item { handle, label: format!("$({icon}) {}", profile.title), ..Item::default() }
                     }
                 }));

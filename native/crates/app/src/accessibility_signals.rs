@@ -225,7 +225,7 @@ mod tests {
         let media = Path::new(env!("VSCODE_SRC")).join("src/vs/platform/accessibilitySignal/browser/media");
         for signal in SIGNALS {
             for sound in signal.sounds {
-                assert!(media.join(sound).is_file(), "{sound}");
+                assert!(vfs::is_file(media.join(sound)), "{sound}");
             }
         }
     }

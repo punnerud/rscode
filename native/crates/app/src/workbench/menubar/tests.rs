@@ -19,9 +19,9 @@ fn workbench_with_settings<'a>(file: Option<&Path>, settings_json: &str, cx: &'a
     let keybindings = std::env::temp_dir().join(format!("code-gpui-menubar-{}.json", std::process::id()));
     // A fresh writable User folder, so commands that toggle a setting can write it.
     let user = std::env::temp_dir().join(format!("code-gpui-menubar-user-{}-{:?}", std::process::id(), std::thread::current().id()));
-    let _ = std::fs::remove_dir_all(&user);
-    std::fs::create_dir_all(&user).unwrap();
-    std::fs::write(user.join("settings.json"), settings_json).unwrap();
+    let _ = vfs::fs::remove_dir_all(&user);
+    vfs::fs::create_dir_all(&user).unwrap();
+    vfs::fs::write(user.join("settings.json"), settings_json).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), user, None)));
     cx.add_window_view(|window, cx| {
         let mut workbench = Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), settings, HostSync::new(std::sync::mpsc::channel().0), cx);
@@ -87,13 +87,13 @@ fn menus_follow_the_reference_order_and_enablement(cx: &mut TestAppContext) {
 #[gpui::test]
 fn an_open_file_enables_save_and_revert(cx: &mut TestAppContext) {
     let file = std::env::temp_dir().join(format!("code-gpui-menubar-{}.txt", std::process::id()));
-    std::fs::write(&file, "a").unwrap();
+    vfs::fs::write(&file, "a").unwrap();
     let (workbench, cx) = workbench(Some(&file), cx);
     let menubar = cx.update(|window, cx| workbench.read(cx).menubar(window));
     assert!(enabled(command(&menubar, "File", "workbench.action.files.save")));
     assert!(enabled(command(&menubar, "File", "workbench.action.files.revert")));
     assert!(!enabled(command(&menubar, "File", "saveAll")));
-    std::fs::remove_file(&file).unwrap();
+    vfs::fs::remove_file(&file).unwrap();
 }
 
 #[gpui::test]
@@ -276,8 +276,8 @@ fn assert_menubar_matches_the_reference(reference: &str, folder: Option<&Path>, 
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
     let user = std::env::temp_dir().join(format!("code-gpui-menubar-reference-{}-{:?}", std::process::id(), std::thread::current().id()));
-    let _ = std::fs::remove_dir_all(&user);
-    std::fs::create_dir_all(&user).unwrap();
+    let _ = vfs::fs::remove_dir_all(&user);
+    vfs::fs::create_dir_all(&user).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), user.clone(), None)));
     let workspace = folder.map(|folder| config::workspace::Workspace::folder(folder.to_path_buf()));
     let (workbench, cx) = cx.add_window_view(|window, cx| {
@@ -320,7 +320,7 @@ fn assert_menubar_matches_the_reference(reference: &str, folder: Option<&Path>, 
         };
         assert_eq!(Some(label), labels(id), "{id}");
     }
-    std::fs::remove_dir_all(user).unwrap();
+    vfs::fs::remove_dir_all(user).unwrap();
 }
 
 #[cfg(target_os = "macos")]
@@ -398,11 +398,11 @@ fn the_empty_window_menu_bar_matches_the_reference(cx: &mut TestAppContext) {
 #[gpui::test]
 fn the_folder_and_file_menu_bar_matches_the_reference(cx: &mut TestAppContext) {
     let folder = std::env::temp_dir().join(format!("code-gpui-menubar-folder-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&folder);
-    std::fs::create_dir_all(&folder).unwrap();
-    std::fs::write(folder.join("notes.txt"), "notes\n").unwrap();
+    let _ = vfs::fs::remove_dir_all(&folder);
+    vfs::fs::create_dir_all(&folder).unwrap();
+    vfs::fs::write(folder.join("notes.txt"), "notes\n").unwrap();
     assert_menubar_matches_the_reference(include_str!("reference-file.json"), Some(&folder), Some(&folder.join("notes.txt")), cx);
-    std::fs::remove_dir_all(folder).unwrap();
+    vfs::fs::remove_dir_all(folder).unwrap();
 }
 
 #[gpui::test]

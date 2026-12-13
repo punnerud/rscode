@@ -99,7 +99,7 @@ impl Workbench {
     /// workingCopyHistoryTracker.ts `onDidSave`: the saved file goes into the local history with its modification
     /// time, its source from the undo stack (`resolveSourceFromUndoRedo`).
     pub(super) fn add_local_history_entry(&self, scheme: &str, path: &Path, cx: &mut Context<Self>) {
-        let Ok(metadata) = std::fs::metadata(path) else { return };
+        let Ok(metadata) = vfs::fs::metadata(path) else { return };
         let source = self.editors.model(scheme, path).and_then(|model| {
             let undo_redo = model.text_model().undo_redo.clone();
             let undo_redo = undo_redo.borrow();

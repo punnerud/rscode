@@ -784,7 +784,7 @@ impl QueryGlobTester {
         let siblings: Option<HashSet<String>> = self.needs_siblings.then(|| {
             let directory = folder.join(relative_path);
             let directory = directory.parent().unwrap_or(folder);
-            std::fs::read_dir(directory).into_iter().flatten().flatten().map(|entry| entry.file_name().to_string_lossy().into_owned()).collect()
+            vfs::fs::read_dir(directory).into_iter().flatten().flatten().map(|entry| entry.file_name().to_string_lossy().into_owned()).collect()
         });
         let has_sibling = |name: &str| siblings.as_ref().is_some_and(|siblings| siblings.contains(name));
         let has_sibling = siblings.as_ref().map(|_| &has_sibling as &dyn Fn(&str) -> bool);

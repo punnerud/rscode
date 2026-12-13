@@ -1,7 +1,7 @@
 //! terminalCompletionService.ts without the extension host round trip: the provider registry and its selection,
 //! file and folder completions read with `std::fs`, and the merge of a provider's items with them.
 
-use std::fs;
+use vfs::fs;
 
 use serde_json::Value;
 

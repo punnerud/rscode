@@ -282,11 +282,11 @@ mod tests {
     #[cfg(target_os = "macos")]
     fn secrets_in_a_keychain() {
         let dir = std::env::temp_dir().join(format!("code-gpui-keychain-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
+        let _ = vfs::fs::remove_dir_all(&dir);
+        vfs::fs::create_dir_all(&dir).unwrap();
         let keychain = CreateOptions::new().password("test").create(dir.join("test.keychain")).unwrap();
         check_flow(&mut MainThreadSecretState { secrets: Secrets::Keychain(keychain) });
-        std::fs::remove_dir_all(&dir).unwrap();
+        vfs::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// oo7's file backend, the one it uses inside a Flatpak, stands in for the Secret Service.

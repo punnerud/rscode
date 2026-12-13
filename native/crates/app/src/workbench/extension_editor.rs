@@ -655,7 +655,7 @@ impl Workbench {
         static STYLES: std::sync::OnceLock<String> = std::sync::OnceLock::new();
         STYLES
             .get_or_init(|| {
-                let source = std::fs::read_to_string(self.app_root.join("src/vs/workbench/contrib/markdown/browser/markdownDocumentRenderer.ts")).unwrap_or_default();
+                let source = vfs::fs::read_to_string(self.app_root.join("src/vs/workbench/contrib/markdown/browser/markdownDocumentRenderer.ts")).unwrap_or_default();
                 let start = source.find("DEFAULT_MARKDOWN_STYLES = `").map(|start| start + "DEFAULT_MARKDOWN_STYLES = `".len());
                 start.and_then(|start| source[start..].find('`').map(|end| source[start..start + end].to_owned())).unwrap_or_default()
             })
@@ -684,12 +684,12 @@ fn is_builtin(installed: &[exthost::scan::ScannedExtension], id: &str) -> bool {
 
 /// The extension's README or CHANGELOG file, matched case-insensitively as the scanner does (`readme.md`, `README`).
 fn local_markdown_path(folder: &Path, name: &str) -> Option<PathBuf> {
-    let entries = std::fs::read_dir(folder).ok()?;
-    entries.flatten().map(|entry| entry.path()).find(|path| path.file_stem().is_some_and(|stem| stem.to_string_lossy().eq_ignore_ascii_case(name)) && path.is_file())
+    let entries = vfs::fs::read_dir(folder).ok()?;
+    entries.flatten().map(|entry| entry.path()).find(|path| path.file_stem().is_some_and(|stem| stem.to_string_lossy().eq_ignore_ascii_case(name)) && vfs::is_file(&path))
 }
 
 fn local_markdown(folder: &Path, name: &str) -> Option<String> {
-    std::fs::read_to_string(local_markdown_path(folder, name)?).ok()
+    vfs::fs::read_to_string(local_markdown_path(folder, name)?).ok()
 }
 
 /// extensionEditor.ts `renderBody`: the document styles and the token colors under a CSP without scripts.

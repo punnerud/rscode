@@ -21,7 +21,7 @@ struct Window {
 
 impl Drop for Window {
     fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.dir);
+        let _ = vfs::fs::remove_dir_all(&self.dir);
     }
 }
 
@@ -35,8 +35,8 @@ fn window<'a>(name: &str, stored: &[(&str, &str)], cx: &'a mut TestAppContext) -
         storage.lock().unwrap().set(key, (*value).to_owned());
     }
     let dir = std::env::temp_dir().join(format!("code-gpui-named-layouts-{name}-{}", std::process::id()));
-    std::fs::create_dir_all(dir.join("User")).unwrap();
-    std::fs::write(dir.join("User/settings.json"), json!({ ENABLED_SETTING: true }).to_string()).unwrap();
+    vfs::fs::create_dir_all(dir.join("User")).unwrap();
+    vfs::fs::write(dir.join("User/settings.json"), json!({ ENABLED_SETTING: true }).to_string()).unwrap();
     let settings = config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None);
     let (workbench, cx) = open(Some(dir.clone()), &stores, cx);
     workbench.update(cx, |workbench, _| *workbench.settings.lock().unwrap() = settings);

@@ -183,7 +183,7 @@ fn the_minimap_marks_covered_and_missed_lines_until_the_setting_turns_off(cx: &m
         let off = workbench.coverage_minimap_lines(&uri, 3, cx);
         (lines, off, (workbench.color("testing.coveredMinimapBackground"), workbench.color("testing.uncoveredMinimapBackground")))
     });
-    std::fs::remove_dir_all(user).unwrap();
+    vfs::fs::remove_dir_all(user).unwrap();
     assert_eq!(lines, vec![(0, 0, colors.0), (2, 2, colors.1)]);
     assert!(off.is_empty(), "the setting turns the marks off");
 }
@@ -331,5 +331,5 @@ fn a_file_with_coverage_in_another_group_gets_its_inline_ranges_and_toolbar(cx: 
         (workbench.testing.coverage.inline.get(&moved).map_or(0, Vec::len), workbench.testing.coverage.toolbar_zones.contains_key(&moved))
     });
     assert_eq!((ranges, zone), (2, true));
-    std::fs::remove_dir_all(user).unwrap();
+    vfs::fs::remove_dir_all(user).unwrap();
 }
