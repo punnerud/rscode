@@ -2199,7 +2199,7 @@ mod tests {
             workbench.skip_dialogs = true;
             workbench
         });
-        let dir = std::env::temp_dir().join(format!("code-gpui-guess-debugger-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-guess-debugger-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         vfs::fs::write(dir.join("notes.txt"), "notes").unwrap();
         workbench.update_in(cx, |workbench, window, cx| workbench.open_file(dir.join("notes.txt"), true, window, cx));

@@ -27,7 +27,7 @@ fn open_in(cx: &mut TestAppContext, as_folder: bool) -> (gpui::Entity<Workbench>
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
     static OPENED: AtomicUsize = AtomicUsize::new(0);
-    let dir = std::env::temp_dir().join(format!("code-gpui-output-{}-{}", std::process::id(), OPENED.fetch_add(1, Ordering::Relaxed)));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-output-{}-{}", vfs::process::id(), OPENED.fetch_add(1, Ordering::Relaxed)));
     vfs::fs::create_dir_all(&dir).unwrap();
     let settings = Arc::new(Mutex::new(Settings::load(Registry::with_extensions(&[]), dir.join("User"), None)));
     let (sender, receiver) = std::sync::mpsc::channel();

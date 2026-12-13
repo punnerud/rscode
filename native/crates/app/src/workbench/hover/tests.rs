@@ -135,7 +135,7 @@ fn open_workbench<'a>(name: &str, cx: &'a mut TestAppContext) -> (gpui::Entity<W
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-{name}-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     let (workbench, cx) = cx.add_window_view(|_, cx| {
         let mut workbench = Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), crate::default_settings(), HostSync::new(std::sync::mpsc::channel().0), cx);
@@ -717,7 +717,7 @@ fn a_merged_view_title_is_the_tab_stop_before_its_body(cx: &mut TestAppContext) 
 #[gpui::test]
 fn the_active_editor_tab_takes_the_keyboard_focus_with_its_hover(cx: &mut TestAppContext) {
     let (workbench, cx) = open_workbench("hover-editor-tab", cx);
-    let dir = std::env::temp_dir().join(format!("code-gpui-hover-editor-tab-files-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-hover-editor-tab-files-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     for name in ["a.txt", "b.txt", "c.txt"] {
         vfs::fs::write(dir.join(name), name).unwrap();
@@ -778,7 +778,7 @@ fn the_active_editor_tab_takes_the_keyboard_focus_with_its_hover(cx: &mut TestAp
 fn the_tab_close_actions_and_the_editor_actions_toolbar_are_tab_stops(cx: &mut TestAppContext) {
     use super::super::editor_view::{EDITOR_ACTIONS, TAB_ACTIONS};
     let (workbench, cx) = open_workbench("hover-tab-stops", cx);
-    let dir = std::env::temp_dir().join(format!("code-gpui-hover-tab-stops-files-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-hover-tab-stops-files-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     for name in ["a.txt", "b.txt", "c.txt"] {
         vfs::fs::write(dir.join(name), name).unwrap();

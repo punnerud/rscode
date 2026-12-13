@@ -572,7 +572,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-run-to-cursor-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-run-to-cursor-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.js");
         vfs::fs::write(&file, "1\n2\n3\n4\n5\n6\n7\n8\n").unwrap();
@@ -621,7 +621,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-save-before-start-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-save-before-start-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.js");
         vfs::fs::write(&file, "").unwrap();
@@ -749,7 +749,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-stop-scroll-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-stop-scroll-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.js");
         vfs::fs::write(&file, "x\n".repeat(100)).unwrap();

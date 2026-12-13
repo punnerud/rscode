@@ -67,7 +67,7 @@ fn a_trailing_separator_opens_the_file_at_its_start() {
 #[cfg(unix)]
 #[test]
 fn an_absolute_path_on_a_refused_unc_host_is_not_probed() {
-    let dir = std::env::temp_dir().join(format!("quick-access-unc-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("quick-access-unc-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("a.ts"), "").unwrap();
     let query = prepare_query(&format!("/{}", dir.join("a.ts").display()));

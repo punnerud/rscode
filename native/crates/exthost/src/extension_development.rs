@@ -91,7 +91,7 @@ mod tests {
 
     #[test]
     fn reads_equals_form_flags() {
-        let dir = std::env::temp_dir();
+        let dir = vfs::env::temp_dir();
         let args = |list: &[&str]| list.iter().map(|arg| arg.to_string()).collect::<Vec<_>>();
         let development = ExtensionDevelopment::from_args(&args(&["code-gpui", &format!("--extensionDevelopmentPath={}", dir.display()), &format!("--extensionTestsPath={}", dir.display())]))
             .unwrap()
@@ -114,7 +114,7 @@ mod tests {
 
     #[test]
     fn replaces_the_builtin_with_the_development_copy() {
-        let dir = std::env::temp_dir().join(format!("extension-development-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("extension-development-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         vfs::fs::write(dir.join("package.json"), r#"{"name":"vscode-api-tests","publisher":"vscode"}"#).unwrap();
         let mut extensions = vec![scan_extension(&dir, true).unwrap()];

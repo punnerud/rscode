@@ -13,7 +13,7 @@ use crate::workbench::Workbench;
 fn the_compare_commands_open_diff_editors(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-file-compare-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-file-compare-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let (a, b) = (dir.join("a.txt"), dir.join("b.txt"));

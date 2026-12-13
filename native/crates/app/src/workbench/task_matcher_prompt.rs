@@ -150,7 +150,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-        let folder = std::env::temp_dir().join(format!("code-gpui-run-task-{}", std::process::id()));
+        let folder = vfs::env::temp_dir().join(format!("code-gpui-run-task-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&folder).unwrap();
         let workspace = config::workspace::Workspace::folder(folder.clone());
         let (sender, receiver) = std::sync::mpsc::channel();

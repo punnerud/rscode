@@ -519,7 +519,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     fn scratch(name: &str) -> Resource {
-        let dir = std::env::temp_dir().join(format!("files-test-{name}-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("files-test-{name}-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&dir);
         vfs::fs::create_dir_all(&dir).unwrap();
         Resource::file(dir.to_string_lossy())

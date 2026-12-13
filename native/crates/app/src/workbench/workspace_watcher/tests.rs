@@ -46,7 +46,7 @@ fn prompts(workbench: &gpui::Entity<Workbench>, cx: &mut VisualTestContext) -> V
 /// `enospcErrorLogged`), whose Instructions open the fwlink through the opener.
 #[gpui::test]
 fn the_watch_limit_prompts_once_with_instructions(cx: &mut TestAppContext) {
-    let folder = std::env::temp_dir().join(format!("code-gpui-enospc-{}", std::process::id()));
+    let folder = vfs::env::temp_dir().join(format!("code-gpui-enospc-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&folder).unwrap();
     let (workbench, cx) = open(&folder, cx);
     workbench.read_with(cx, |workbench, _| (workbench.watch_errors)(&WatchError::path_not_found()));
@@ -84,7 +84,7 @@ fn the_watch_limit_prompts_once_with_instructions(cx: &mut TestAppContext) {
 /// is closed, also after the recursive watcher's one.
 #[gpui::test]
 fn a_flat_watch_at_the_watch_limit_prompts_again_after_the_warning_closes(cx: &mut TestAppContext) {
-    let folder = std::env::temp_dir().join(format!("code-gpui-enospc-flat-{}", std::process::id()));
+    let folder = vfs::env::temp_dir().join(format!("code-gpui-enospc-flat-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&folder).unwrap();
     let (workbench, cx) = open(&folder, cx);
     let flat = |cx: &mut VisualTestContext| workbench.read_with(cx, |workbench, _| (workbench.watch_errors)(&WatchError::new(WatchErrorKind::MaxFilesWatch)));
@@ -105,7 +105,7 @@ fn a_flat_watch_at_the_watch_limit_prompts_again_after_the_warning_closes(cx: &m
 /// workspace storage.
 #[gpui::test]
 fn dont_show_again_closes_the_warning_and_is_kept_for_the_workspace(cx: &mut TestAppContext) {
-    let folder = std::env::temp_dir().join(format!("code-gpui-enospc-never-{}", std::process::id()));
+    let folder = vfs::env::temp_dir().join(format!("code-gpui-enospc-never-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&folder).unwrap();
     let (workbench, cx) = open(&folder, cx);
     hit_the_watch_limit(&workbench, cx);
@@ -145,7 +145,7 @@ fn a_watch_that_failed_at_startup_prompts() {
 fn a_watch_that_failed_at_startup_prompts_in_a_user_namespace(cx: &mut TestAppContext) {
     assert!(std::env::var_os(UNSHARED).is_some(), "run only by the test above: it would lower the limit of this user namespace");
     vfs::fs::write("/proc/sys/user/max_inotify_watches", "0").unwrap();
-    let folder = std::env::temp_dir().join(format!("code-gpui-enospc-fresh-{}", std::process::id()));
+    let folder = vfs::env::temp_dir().join(format!("code-gpui-enospc-fresh-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&folder).unwrap();
     let (workbench, cx) = open(&folder, cx);
     workbench.update(cx, |workbench, _| workbench.restore_workspace_state(Arc::new(Mutex::new(storage::Storage::in_memory()))));
@@ -161,7 +161,7 @@ fn a_watch_that_failed_at_startup_prompts_in_a_user_namespace(cx: &mut TestAppCo
 fn dont_show_again_of_an_earlier_session_holds_for_a_watch_that_failed_at_startup(cx: &mut TestAppContext) {
     let mut restored = storage::Storage::in_memory();
     restored.set(IGNORE_ENOSPC_KEY, "true".into());
-    let folder = std::env::temp_dir().join(format!("code-gpui-enospc-restored-{}", std::process::id()));
+    let folder = vfs::env::temp_dir().join(format!("code-gpui-enospc-restored-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&folder).unwrap();
     let (workbench, cx) = open(&folder, cx);
     hit_the_watch_limit(&workbench, cx);
@@ -176,7 +176,7 @@ fn dont_show_again_of_an_earlier_session_holds_for_a_watch_that_failed_at_startu
 /// warning with Reload.
 #[gpui::test]
 fn an_unexpected_watcher_error_offers_a_reload(cx: &mut TestAppContext) {
-    let folder = std::env::temp_dir().join(format!("code-gpui-eunknown-{}", std::process::id()));
+    let folder = vfs::env::temp_dir().join(format!("code-gpui-eunknown-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&folder).unwrap();
     let (workbench, cx) = open(&folder, cx);
     let on_error = workbench.read_with(cx, |workbench, _| workbench.text_files.watcher.as_ref().unwrap().error_handler().unwrap());

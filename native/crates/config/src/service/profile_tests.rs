@@ -48,7 +48,7 @@ fn profile_files(user_home: &Path, id: &str) -> UserFiles {
 impl Fixture {
     /// The setup: the default profile and the current `temp` profile each set `applicationSetting2` and `testSetting2`.
     fn new(name: &str) -> Fixture {
-        let root = std::env::temp_dir().join(format!("config-profiles-{name}-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("config-profiles-{name}-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&root);
         let user_home = root.join("User");
         let fixture_files = profile_files(&user_home, "temp");

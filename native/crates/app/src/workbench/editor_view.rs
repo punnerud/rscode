@@ -3875,7 +3875,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("rscode-editor-view-{name}-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("rscode-editor-view-{name}-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&dir);
         vfs::fs::create_dir_all(dir.join("User")).unwrap();
         vfs::fs::write(dir.join("User/settings.json"), user_settings).unwrap();

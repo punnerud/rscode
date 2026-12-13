@@ -1087,7 +1087,7 @@ mod tests {
         while text.lines().count() < 50_000 {
             text.push_str(&source);
         }
-        let path = std::env::temp_dir().join(format!("code-gpui-latency-{}.ts", std::process::id()));
+        let path = vfs::env::temp_dir().join(format!("code-gpui-latency-{}.ts", vfs::process::id()));
         vfs::fs::write(&path, &text).unwrap();
         let document = crate::editor::TextDocument::read(&path, &languages, &crate::default_settings().lock().unwrap()).unwrap();
         vfs::fs::remove_file(&path).unwrap();
@@ -1226,7 +1226,7 @@ mod tests {
         while text.lines().count() < 50_000 {
             text.push_str(&source);
         }
-        let dir = std::env::temp_dir().join(format!("code-gpui-latency-tree-sitter-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-latency-tree-sitter-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         vfs::fs::write(dir.join("settings.json"), r#"{ "editor.experimental.preferTreeSitter.typescript": true }"#).unwrap();
         let settings = config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.clone(), None);
@@ -1366,7 +1366,7 @@ mod tests {
         let extensions = exthost::scan::scan_builtin_extensions(&app_root.join("extensions")).unwrap();
         let languages = Languages::new(&extensions);
         let theme = load_theme(&extensions, "Dark Modern").unwrap();
-        let path = std::env::temp_dir().join(format!("code-gpui-tokens-{}.ts", std::process::id()));
+        let path = vfs::env::temp_dir().join(format!("code-gpui-tokens-{}.ts", vfs::process::id()));
         vfs::fs::write(&path, "let a = (1);\nlet b = 2;\n").unwrap();
         let document = crate::editor::TextDocument::read(&path, &languages, &crate::default_settings().lock().unwrap()).unwrap();
         vfs::fs::remove_file(&path).unwrap();

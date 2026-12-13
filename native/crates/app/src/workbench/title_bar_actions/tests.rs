@@ -46,7 +46,7 @@ fn the_title_bar_menus_toggle_the_command_center_and_the_layout_controls(cx: &mu
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-title-bar-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-title-bar-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let file = dir.join("notes.txt");
@@ -156,7 +156,7 @@ fn title_bar_drag_region<'a>(dir: &str, frameless: bool, cx: &'a mut TestAppCont
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let user = std::env::temp_dir().join(format!("{dir}-{}", std::process::id())).join("User");
+    let user = vfs::env::temp_dir().join(format!("{dir}-{}", vfs::process::id())).join("User");
     let settings = Arc::new(Mutex::new(Settings::load(Registry::with_extensions(&[]), user, None)));
     let (workbench, cx) = cx.add_window_view(|_, cx| {
         Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), settings, HostSync::new(std::sync::mpsc::channel().0), cx)
@@ -281,7 +281,7 @@ fn the_title_bar_menu_shows_contributed_global_actions(cx: &mut TestAppContext) 
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-title-bar-global-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-title-bar-global-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     vfs::fs::write(dir.join("User/settings.json"), r#"{ "workbench.notifications.position": "top-right" }"#).unwrap();
@@ -323,7 +323,7 @@ fn the_editor_actions_toggle_restores_the_hidden_location(cx: &mut TestAppContex
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-title-bar-editor-actions-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-title-bar-editor-actions-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     vfs::fs::write(dir.join("User/settings.json"), r#"{ "workbench.editor.editorActionsLocation": "titleBar" }"#).unwrap();

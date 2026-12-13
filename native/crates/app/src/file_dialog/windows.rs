@@ -163,7 +163,7 @@ mod tests {
     /// file_dialog_win.cc `ApplySettings`: the title, the `&` button label and the default path's folder and name.
     #[test]
     fn the_dialogs_pick_the_default_path_under_the_button_label() {
-        let folder = std::env::temp_dir().join(format!("file-dialog-{}", std::process::id()));
+        let folder = vfs::env::temp_dir().join(format!("file-dialog-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&folder).unwrap();
         vfs::fs::write(folder.join("a.txt"), "").unwrap();
         let real = |path: &std::path::Path| vfs::fs::canonicalize(path).unwrap();

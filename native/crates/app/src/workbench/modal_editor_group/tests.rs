@@ -14,7 +14,7 @@ fn keybindings_json_opens_in_the_modal_group_and_escape_closes_it(cx: &mut TestA
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-modal-group-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-modal-group-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("a.txt");
@@ -50,7 +50,7 @@ fn use_modal_off_opens_keybindings_json_in_the_active_group(cx: &mut TestAppCont
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-modal-group-off-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-modal-group-off-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let keybindings = dir.join("keybindings.json");
@@ -87,7 +87,7 @@ fn open_default_keybindings_opens_keybindings_json_beside_the_defaults(cx: &mut 
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-default-keybindings-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-default-keybindings-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let keybindings = dir.join("keybindings.json");
@@ -113,7 +113,7 @@ fn preferences_window<'a>(cx: &'a mut TestAppContext, name: &str) -> (gpui::Enti
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-modal-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-modal-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let settings = config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.clone(), None);
@@ -226,7 +226,7 @@ fn workspace_settings_files_get_open_settings_ui(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-modal-workspace-settings-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-modal-workspace-settings-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     for folder in ["a", "b"] {
         vfs::fs::create_dir_all(dir.join(folder).join(".vscode")).unwrap();

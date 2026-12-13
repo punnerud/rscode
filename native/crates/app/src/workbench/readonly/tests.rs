@@ -24,7 +24,7 @@ fn open_with_host<'a>(cx: &'a mut TestAppContext, name: &str, text: &str, settin
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
     static OPENED: AtomicUsize = AtomicUsize::new(0);
-    let dir = std::env::temp_dir().join(format!("code-gpui-readonly-{}-{}", std::process::id(), OPENED.fetch_add(1, Ordering::Relaxed)));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-readonly-{}-{}", vfs::process::id(), OPENED.fetch_add(1, Ordering::Relaxed)));
     vfs::fs::create_dir_all(dir.join(".vscode")).unwrap();
     vfs::fs::write(dir.join(".vscode/settings.json"), settings_json).unwrap();
     let file = dir.join(name);

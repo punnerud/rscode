@@ -224,7 +224,7 @@ fn escape_aware_split(pattern: &str) -> Split {
 #[cfg(all(test, unix))]
 pub(crate) fn rg_with_symlink_loops(name: &str, followed: &[String], unfollowed: &[String]) -> PathBuf {
     use std::os::unix::fs::PermissionsExt;
-    let folder = std::env::temp_dir().join(format!("search-{name}-{}", std::process::id()));
+    let folder = vfs::env::temp_dir().join(format!("search-{name}-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&folder).unwrap();
     let print = |lines: &[String]| lines.iter().map(|line| format!("printf '%s\\n' '{line}'\n")).collect::<String>();
     let script = format!(

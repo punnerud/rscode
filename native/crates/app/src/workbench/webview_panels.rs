@@ -1027,7 +1027,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-webview-columns-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-webview-columns-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         vfs::fs::write(dir.join("a.md"), "# a").unwrap();
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), crate::default_settings(), crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx));
@@ -1146,7 +1146,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-webview-read-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-webview-read-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         vfs::fs::write(dir.join("a.css"), "body {}").unwrap();
         // With no extension host the file service's reads run on the disk.

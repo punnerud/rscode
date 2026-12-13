@@ -122,7 +122,7 @@ fn unable_to_resolve(message: &str) -> String {
 fn generate_mark() -> String {
     use std::hash::{BuildHasher, Hasher};
     let mut hasher = std::collections::hash_map::RandomState::new().build_hasher();
-    hasher.write_u128(Instant::now().elapsed().as_nanos() ^ u128::from(std::process::id()));
+    hasher.write_u128(Instant::now().elapsed().as_nanos() ^ u128::from(vfs::process::id()));
     format!("{:012x}", hasher.finish() & 0xffff_ffff_ffff)
 }
 
@@ -201,7 +201,7 @@ mod tests {
 
     fn script_shell(name: &str, body: &str) -> String {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("shell_env_test_{}_{name}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("shell_env_test_{}_{name}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(name);
         vfs::fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();

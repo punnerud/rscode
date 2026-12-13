@@ -19,7 +19,7 @@ use crate::workbench::Workbench;
 fn open<'a>(text: &str, settings: Value, registrations: &[(&str, Value)], cx: &'a mut TestAppContext) -> (gpui::Entity<Workbench>, &'a mut VisualTestContext, Receiver<HostMessage>, PathBuf) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-model-events-{}-{}", std::process::id(), crate::test_name()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-model-events-{}-{}", vfs::process::id(), crate::test_name()));
     vfs::fs::create_dir_all(dir.join(".vscode")).unwrap();
     vfs::fs::write(dir.join("a.ts"), text).unwrap();
     vfs::fs::write(dir.join(".vscode/settings.json"), settings.to_string()).unwrap();

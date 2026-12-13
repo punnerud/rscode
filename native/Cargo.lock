@@ -259,6 +259,7 @@ dependencies = [
  "ttf-parser",
  "url",
  "vfs",
+ "wasm-bindgen",
  "web-time",
  "webkit2gtk",
  "webview2-com",

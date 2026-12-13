@@ -13,7 +13,7 @@ use crate::workbench::Workbench;
 fn one_undo_takes_back_a_workspace_edit_in_every_file(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-bulk-undo-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-bulk-undo-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
@@ -67,7 +67,7 @@ fn undo_runs_the_file_edits_of_the_same_workspace_edit(cx: &mut TestAppContext) 
 
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-group-undo-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-group-undo-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let (a, c) = (dir.join("a.txt"), dir.join("c.txt"));
@@ -113,7 +113,7 @@ fn a_text_element_between_two_file_elements_of_one_group(cx: &mut TestAppContext
 
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-mixed-group-undo-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-mixed-group-undo-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let (a, c, d) = (dir.join("a.txt"), dir.join("c.txt"), dir.join("d.txt"));
@@ -155,7 +155,7 @@ fn a_text_element_between_two_file_elements_of_one_group(cx: &mut TestAppContext
 fn undo_across_files_loads_the_closed_files_model_again(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-prepare-undo-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-prepare-undo-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
@@ -198,7 +198,7 @@ fn undo_across_files_loads_the_closed_files_model_again(cx: &mut TestAppContext)
 fn undo_across_files_loads_a_closed_user_data_model_again(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-prepare-undo-user-data-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-prepare-undo-user-data-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));

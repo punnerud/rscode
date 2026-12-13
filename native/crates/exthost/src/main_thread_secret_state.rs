@@ -281,7 +281,7 @@ mod tests {
     #[test]
     #[cfg(target_os = "macos")]
     fn secrets_in_a_keychain() {
-        let dir = std::env::temp_dir().join(format!("code-gpui-keychain-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-keychain-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&dir);
         vfs::fs::create_dir_all(&dir).unwrap();
         let keychain = CreateOptions::new().password("test").create(dir.join("test.keychain")).unwrap();
@@ -302,7 +302,7 @@ mod tests {
     #[test]
     #[cfg(target_os = "windows")]
     fn secrets_in_credential_manager() {
-        let service = format!("RSCode Test Secret Storage {}", std::process::id());
+        let service = format!("RSCode Test Secret Storage {}", vfs::process::id());
         let mut state = MainThreadSecretState { secrets: Secrets::CredentialManager { service } };
         check_flow(&mut state);
         call(&mut state, "$deletePassword", &["pub.ext", "other"]);

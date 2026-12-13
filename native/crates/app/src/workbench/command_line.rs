@@ -171,7 +171,7 @@ fn move_workspace_data(user_data: &Path, given: &Path, sanitized: &Path) {
 /// windowsMainService.ts `doResolveFilePath`: `sanitizeFilePath(normalize(path), cwd())`, as every path is taken that
 /// opens a window or a file.
 pub(crate) fn sanitized(path: &Path) -> PathBuf {
-    sanitize_file_path(path, &std::env::current_dir().unwrap_or_default())
+    sanitize_file_path(path, &vfs::env::current_dir().unwrap_or_default())
 }
 
 /// window.ts `trackClosedWaitFiles`: the marker is deleted once every waited path's editors closed and none is dirty.

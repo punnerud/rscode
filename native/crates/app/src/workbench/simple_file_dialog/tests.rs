@@ -49,7 +49,7 @@ fn accept(workbench: &gpui::Entity<Workbench>, cx: &mut gpui::VisualTestContext)
 
 #[gpui::test]
 fn the_simple_dialog_lists_a_folder_and_picks_a_typed_file(cx: &mut gpui::TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("code-gpui-simple-dialog-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-simple-dialog-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("sub")).unwrap();
     vfs::fs::write(dir.join("a.txt"), "").unwrap();
@@ -58,7 +58,7 @@ fn the_simple_dialog_lists_a_folder_and_picks_a_typed_file(cx: &mut gpui::TestAp
     // simpleFileDialog.ts `pathFromUri` shows the drive letter uppercase.
     let folder = crate::quick_input::normalize_drive_letter(&dir.to_string_lossy());
     let separator = std::path::MAIN_SEPARATOR;
-    let settings = std::env::temp_dir().join(format!("code-gpui-simple-dialog-settings-{}", std::process::id()));
+    let settings = vfs::env::temp_dir().join(format!("code-gpui-simple-dialog-settings-{}", vfs::process::id()));
     let (workbench, cx) = workbench(&settings, cx);
 
     let dialog = FileDialog { files: true, default_path: Some(dir.clone()), ..FileDialog::default() };
@@ -88,7 +88,7 @@ fn the_simple_dialog_lists_a_folder_and_picks_a_typed_file(cx: &mut gpui::TestAp
 #[gpui::test]
 #[cfg_attr(windows, ignore = "the simple dialog has no drive paths or `\\` separator yet (port/ledger.md M24)")]
 fn the_simple_dialog_folder_picker_stays_single_select_so_folder_rows_navigate(cx: &mut gpui::TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("code-gpui-simple-dialog-folders-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-simple-dialog-folders-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("child")).unwrap();
     vfs::fs::create_dir_all(dir.join("another")).unwrap();

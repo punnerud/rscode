@@ -1,7 +1,7 @@
 use super::*;
 
 fn temp_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("rscode-language-packs-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("rscode-language-packs-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     dir

@@ -25,7 +25,7 @@ fn item(workbench: &gpui::Entity<Workbench>, cx: &mut gpui::VisualTestContext) -
 /// window.ts: a folder inside the packaged app's installation folder shows the warning; the close button hides it.
 #[gpui::test]
 fn a_folder_in_the_installation_folder_shows_the_warning_until_closed(cx: &mut TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("rscode-banner-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("rscode-banner-{}", vfs::process::id()));
     let folder = dir.join("RSCode.app/folder");
     vfs::fs::create_dir_all(&folder).unwrap();
     let (workbench, cx) = workbench_on(config::workspace::Workspace::folder(folder), &dir, cx);
@@ -61,7 +61,7 @@ fn a_folder_in_the_installation_folder_shows_the_warning_until_closed(cx: &mut T
 /// another scheme at a path inside it shows no warning.
 #[gpui::test]
 fn a_folder_of_another_scheme_in_the_installation_folder_shows_no_warning(cx: &mut TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("rscode-banner-vfs-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("rscode-banner-vfs-{}", vfs::process::id()));
     let folder = dir.join("RSCode.app/folder");
     vfs::fs::create_dir_all(&folder).unwrap();
     let folders = vec![config::workspace::WorkspaceFolder::new(crate::vfs(&folder), "folder".into())];

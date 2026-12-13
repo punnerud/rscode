@@ -222,7 +222,7 @@ mod tests {
         let bytes = write_stored(&[("extension.vsixmanifest", b"<x/>"), ("extension/", b""), ("extension/package.json", b"{}"), ("extension/bin/", b""), ("extension/bin/tool", b"run")]);
         let archive = Archive::open(bytes).unwrap();
         assert_eq!(archive.read(archive.entry("extension/package.json").unwrap()).unwrap(), b"{}");
-        let dir = std::env::temp_dir().join(format!("zip-extract-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("zip-extract-{}", vfs::process::id()));
         archive.extract("extension", &dir).unwrap();
         #[cfg(unix)]
         let mode = std::os::unix::fs::PermissionsExt::mode(&vfs::fs::metadata(dir.join("bin/tool")).unwrap().permissions());
@@ -236,7 +236,7 @@ mod tests {
     #[test]
     fn refuses_entries_outside_the_target() {
         let archive = Archive::open(write_stored(&[("extension/../../escape", b"x")])).unwrap();
-        let target = std::env::temp_dir().join(format!("zip-escape-{}", std::process::id()));
+        let target = vfs::env::temp_dir().join(format!("zip-escape-{}", vfs::process::id()));
         let error = archive.extract("extension", &target).unwrap_err();
         vfs::fs::remove_dir_all(&target).unwrap();
         assert_eq!(error.to_string(), "Error extracting ../../escape. Invalid file.");
@@ -245,7 +245,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn writes_nothing_through_a_link_on_the_disk_that_leads_out() {
-        let root = std::env::temp_dir().join(format!("zip-link-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("zip-link-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&root);
         let (target, outside) = (root.join("target"), root.join("outside"));
         vfs::fs::create_dir_all(&target).unwrap();

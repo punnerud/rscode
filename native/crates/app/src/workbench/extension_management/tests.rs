@@ -30,7 +30,7 @@ impl Drop for Fixture {
 /// A workbench on a fake gallery of `entries` (id, dependencies, pack) with signature checks off; the downloads of
 /// `entries` are in the cache already, and the host is a channel the test reads its jobs from.
 fn workbench_on_gallery<'a>(name: &str, entries: &[(&str, &[&str], &[&str])], cx: &'a mut TestAppContext) -> (Fixture, gpui::Entity<Workbench>, &'a mut VisualTestContext) {
-    let dir = std::env::temp_dir().join(format!("code-gpui-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     let user = dir.join("data/User");
     vfs::fs::create_dir_all(&user).unwrap();

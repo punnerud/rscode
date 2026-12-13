@@ -266,11 +266,11 @@ fn relaunch(cx: &mut Context<Workbench>) {
     use std::os::unix::process::CommandExt as _;
     let script = r#"while kill -0 "$0" 2>/dev/null; do sleep 0.1; done; cd "$1"; shift; exec "$@""#;
     let exe = std::env::current_exe().expect("the running binary");
-    let cwd = std::env::current_dir().expect("the working folder");
+    let cwd = vfs::env::current_dir().expect("the working folder");
     let spawned = std::process::Command::new("/bin/sh")
         .arg("-c")
         .arg(script)
-        .arg(std::process::id().to_string())
+        .arg(vfs::process::id().to_string())
         .arg(cwd)
         .arg(exe)
         .args(std::env::args_os().skip(1))

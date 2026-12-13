@@ -184,7 +184,7 @@ impl Config {
         if cfg!(windows) && crate::product::get("target").as_str() == Some("user") {
             let quality = crate::product::quality().unwrap_or_default();
             // updateService.win32.ts `cachePath`.
-            let staging = std::env::temp_dir().join(format!("{}-{quality}-user-{platform}", crate::product::get("applicationName").as_str().unwrap_or_default()));
+            let staging = vfs::env::temp_dir().join(format!("{}-{quality}-user-{platform}", crate::product::get("applicationName").as_str().unwrap_or_default()));
             return Ok(Config { update_url: update_url.to_owned(), build, bundle, staging, platform: format!("{platform}-user"), in_place: true });
         }
         Ok(Config { update_url: update_url.to_owned(), build, bundle, staging: install::shipit_dir().join("update"), platform: platform.to_owned(), in_place: cfg!(target_os = "macos") })

@@ -134,7 +134,7 @@ mod tests {
 
     #[test]
     fn skips_removed_builtins() {
-        let dir = std::env::temp_dir().join(format!("scan-removed-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("scan-removed-{}", vfs::process::id()));
         for name in ["copilot", "git", "vscode-api-tests"] {
             vfs::fs::create_dir_all(dir.join(name)).unwrap();
             vfs::fs::write(dir.join(name).join("package.json"), format!(r#"{{"name":"{name}","publisher":"vscode"}}"#)).unwrap();
@@ -146,7 +146,7 @@ mod tests {
 
     #[test]
     fn keeps_the_name_of_a_versioned_proposal() {
-        let dir = std::env::temp_dir().join(format!("scan-proposals-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("scan-proposals-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         vfs::fs::write(dir.join("package.json"), r#"{"name":"a","publisher":"p","enabledApiProposals":["chatProvider@4","activeComment"]}"#).unwrap();
         let description = scan_extension(&dir, false).unwrap().description;

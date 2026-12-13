@@ -597,7 +597,7 @@ mod tests {
         let added = updated_folders(&configured[..1], file, std::slice::from_ref(&memfs), &[], Some(0));
         assert_eq!(added, Some(vec![json!({ "name": "MemFS", "uri": "memfs:/" }), json!({ "path": "a" })]), "a folder of another scheme is stored by its URI");
         assert_eq!(updated_folders(added.as_deref().unwrap(), file, &[memfs], &[], None), None, "and found there again");
-        let dir = std::env::temp_dir().join(format!("rscode-updated-folders-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("rscode-updated-folders-{}", vfs::process::id()));
         vfs::fs::create_dir_all(dir.join("folder")).unwrap();
         vfs::fs::write(dir.join("file.txt"), "").unwrap();
         let workspace_file = dir.join("w.code-workspace");
@@ -610,7 +610,7 @@ mod tests {
     /// URI and takes `basenameOrAuthority` as its name.
     #[test]
     fn a_folder_uri_opens_as_its_scheme_resolves_it() {
-        let path = PathBuf::from(Uri::file(&std::env::temp_dir().join("rscode-open-uri").to_string_lossy()).fs_path());
+        let path = PathBuf::from(Uri::file(&vfs::env::temp_dir().join("rscode-open-uri").to_string_lossy()).fs_path());
         let local = Uri::file(&path.to_string_lossy());
         assert_eq!(Workspace::open_uri(local), Workspace::folder(path.clone()));
         let vfs = Uri::new("vscode-vfs", "github", &Uri::file(&path.to_string_lossy()).path, "", "").unwrap();
@@ -622,7 +622,7 @@ mod tests {
     /// `unread` is `open` before the workspace file is read: the file without its folders, a folder as `open` has it.
     #[test]
     fn unread_leaves_the_workspace_file_to_read() {
-        let dir = std::env::temp_dir().join(format!("rscode-unread-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("rscode-unread-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.code-workspace");
         vfs::fs::write(&file, r#"{ "folders": [{ "path": "." }], "transient": true }"#).unwrap();

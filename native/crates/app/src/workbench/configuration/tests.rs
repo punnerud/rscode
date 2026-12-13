@@ -17,7 +17,7 @@ fn an_edit_of_settings_json_on_disk_reaches_the_host_the_theme_and_the_models(cx
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = ["theme-defaults", "theme-abyss"].map(|name| scan_extension(&app_root.join("extensions").join(name), true).unwrap());
     let theme = load_theme(&themes, "Dark 2026").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-configuration-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-configuration-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let user_settings = dir.join("User/settings.json");
@@ -71,7 +71,7 @@ fn installed_extensions_bring_the_themes_the_settings_name(cx: &mut TestAppConte
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let defaults = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(std::slice::from_ref(&defaults), "Dark 2026").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-configuration-install-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-configuration-install-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     vfs::fs::write(dir.join("User/settings.json"), r#"{ "workbench.colorTheme": "Abyss", "workbench.iconTheme": "vs-seti" }"#).unwrap();
@@ -93,7 +93,7 @@ fn the_app_icon_setting_swaps_the_dock_icon_and_follows_the_appearance(cx: &mut 
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = [scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()];
     let theme = load_theme(&themes, "Dark 2026").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-app-icon-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-app-icon-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let user_settings = dir.join("User/settings.json");
@@ -136,7 +136,7 @@ fn the_app_icon_setting_swaps_the_dock_icon_and_follows_the_appearance(cx: &mut 
 fn settings_files_edited_outside_the_app_reach_the_watcher(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark 2026").unwrap();
-    let dir = std::env::temp_dir().join(format!("rscode-settings-watch-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("rscode-settings-watch-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     let folder = dir.join("folder");
     vfs::fs::create_dir_all(dir.join("User")).unwrap();

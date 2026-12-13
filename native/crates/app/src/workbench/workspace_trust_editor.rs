@@ -612,7 +612,7 @@ fn trust_editor_window<'a>(name: &str, cx: &'a mut gpui::TestAppContext) -> (Pat
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("old")).unwrap();
     let host = crate::host_sync::HostSync::new(std::sync::mpsc::channel().0);

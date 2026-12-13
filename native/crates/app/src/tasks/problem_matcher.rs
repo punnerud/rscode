@@ -788,7 +788,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_search_or_autodetect_folder_on_a_refused_unc_host_is_not_probed() {
-        let dir = std::env::temp_dir().join(format!("problem-matcher-unc-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("problem-matcher-unc-{}", vfs::process::id()));
         vfs::fs::create_dir_all(dir.join("src")).unwrap();
         vfs::fs::write(dir.join("src/a.ts"), "").unwrap();
         let unc = format!("/{}", dir.display());

@@ -18,7 +18,7 @@ use crate::workbench::Workbench;
 fn string_arguments_resolve_against_the_active_file_and_its_folder(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark 2026").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-resolver-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-resolver-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("project/src")).unwrap();
     vfs::fs::write(dir.join("project/src/main.ts"), "let answer = 42;\n").unwrap();
@@ -69,7 +69,7 @@ fn accept_quick_input(workbench: &gpui::Entity<Workbench>, cx: &mut gpui::Visual
 fn interactive_variables_ask_in_order_and_remember_the_last_values(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark 2026").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-interactive-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-interactive-{}", vfs::process::id()));
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let settings = Arc::new(Mutex::new(Settings::load(Registry::core(), dir.join("User"), None)));
     let (sender, _messages) = std::sync::mpsc::channel();

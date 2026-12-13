@@ -55,7 +55,7 @@ pub fn init_data(paths: &SessionPaths, extensions: &[ScannedExtension], version:
     json!({
         "version": version,
         "quality": null,
-        "parentPid": std::process::id(),
+        "parentPid": vfs::process::id(),
         "environment": {
             "isExtensionDevelopmentDebug": false,
             "appName": crate::product_name(),
@@ -967,13 +967,13 @@ mod tests {
 
     #[test]
     fn workspace_data_lists_every_folder() {
-        let file = std::env::temp_dir().join(format!("session-test-{}.code-workspace", std::process::id()));
+        let file = vfs::env::temp_dir().join(format!("session-test-{}.code-workspace", vfs::process::id()));
         vfs::fs::write(&file, r#"{ "folders": [{ "path": "a" }, { "path": "b", "name": "Second" }] }"#).unwrap();
         let workspace = Workspace::from_file(file.clone());
         let paths = SessionPaths { app_root: Path::new("/app"), user_data: Path::new("/user"), workspace: Some(&workspace) };
         let init = init_data(&paths, &[], "1.147.0");
         assert_eq!(init["environment"]["appName"], "RSCode");
-        let name = format!("session-test-{} (Workspace)", std::process::id());
+        let name = format!("session-test-{} (Workspace)", vfs::process::id());
         assert_eq!(init["workspace"]["name"], name);
         assert_eq!(init["workspace"]["configuration"], file_uri(&file));
         let data = workspace_data(&init, &workspace);
@@ -1001,7 +1001,7 @@ mod tests {
     /// of a folder of another scheme.
     #[test]
     fn workspace_contains_looks_in_file_folders_only() {
-        let dir = std::env::temp_dir().join(format!("session-contains-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("session-contains-{}", vfs::process::id()));
         let (vfs_root, local_root) = (dir.join("vfs"), dir.join("local"));
         vfs::fs::create_dir_all(&vfs_root).unwrap();
         vfs::fs::create_dir_all(&local_root).unwrap();

@@ -619,7 +619,7 @@ fn now_millis() -> u64 {
 
 fn unique_suffix() -> String {
     let nanos = SystemTime::now().duration_since(UNIX_EPOCH).expect("clock after 1970").as_nanos();
-    format!("{:x}{:x}", std::process::id(), nanos)
+    format!("{:x}{:x}", vfs::process::id(), nanos)
 }
 
 #[cfg(test)]

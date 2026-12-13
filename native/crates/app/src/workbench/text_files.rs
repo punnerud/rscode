@@ -923,7 +923,7 @@ fn unlock(path: &Path) -> std::io::Result<()> {
 /// target (with `unlock`, after giving the owner write permission), behind the system's administrator prompt;
 /// sudo-prompt's macOS applet is the same prompt as AppleScript's `with administrator privileges`.
 fn write_elevated(path: &Path, bytes: &[u8], unlock: bool) -> Result<(), SaveError> {
-    let source = std::env::temp_dir().join(format!("code-elevated-{}-{}", std::process::id(), SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |since| since.as_nanos())));
+    let source = vfs::env::temp_dir().join(format!("code-elevated-{}-{}", vfs::process::id(), SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |since| since.as_nanos())));
     vfs::fs::write(&source, bytes).map_err(|error| SaveError::Other(error.to_string()))?;
     let command = match unlock {
         true => r#"do shell script "chmod u+w " & quoted form of item 2 of argv & "; cat " & quoted form of item 1 of argv & " > " & quoted form of item 2 of argv with administrator privileges"#,

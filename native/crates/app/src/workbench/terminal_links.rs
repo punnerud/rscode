@@ -350,7 +350,7 @@ mod tests {
 
     #[test]
     fn urls_and_existing_files_with_suffixes() {
-        let dir = std::env::temp_dir().join(format!("terminal-links-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("terminal-links-{}", vfs::process::id()));
         vfs::fs::create_dir_all(dir.join("src")).unwrap();
         vfs::fs::write(dir.join("src/main.rs"), "fn main() {}\n").unwrap();
         let text = "see https://example.com/a and src/main.rs:12:5 or missing.rs:3";
@@ -365,7 +365,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_file_on_a_refused_unc_host_is_not_probed() {
-        let dir = std::env::temp_dir().join(format!("terminal-links-unc-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("terminal-links-unc-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         vfs::fs::write(dir.join("main.rs"), "fn main() {}\n").unwrap();
         let text = format!("/{}", dir.join("main.rs").display());
@@ -383,7 +383,7 @@ mod tests {
         let app_root = std::path::Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let colors = crate::terminal::colors::TerminalColors::new(&crate::theme::load_theme(&[themes], "Dark Modern").unwrap());
-        let launch = crate::terminal::ShellLaunchConfig { extension_pty: true, cwd: std::env::temp_dir(), ..Default::default() };
+        let launch = crate::terminal::ShellLaunchConfig { extension_pty: true, cwd: vfs::env::temp_dir(), ..Default::default() };
         let (mut instance, _) = crate::terminal::TerminalInstance::new(1, launch, 20, 4, ghostty_vt::Config::default());
         instance.process(b"go https://example.com/abc/def ok", &colors);
         let (text, cells) = wrapped_line_text(&instance, 1);
@@ -404,7 +404,7 @@ mod tests {
         let (sender, messages) = std::sync::mpsc::channel();
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), crate::default_settings(), crate::host_sync::HostSync::new(sender), cx));
         let id = workbench.update_in(cx, |workbench, window, cx| {
-            let launch = crate::terminal::ShellLaunchConfig { extension_pty: true, cwd: std::env::temp_dir(), ..Default::default() };
+            let launch = crate::terminal::ShellLaunchConfig { extension_pty: true, cwd: vfs::env::temp_dir(), ..Default::default() };
             let id = workbench.add_terminal(launch, None, window, cx);
             // The hover anchors on the painted pane.
             workbench.terminal_view.pane_bounds.insert(id, Bounds::new(point(px(0.), px(0.)), size(px(400.), px(200.))));

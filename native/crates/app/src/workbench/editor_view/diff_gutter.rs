@@ -460,7 +460,7 @@ mod tests {
         use crate::menus::{Entry, MenuItem};
         let app_root = std::path::Path::new(env!("VSCODE_SRC")).to_path_buf();
         let theme = crate::theme::load_theme(&[exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-diff-selection-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-diff-selection-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&dir);
         vfs::fs::create_dir_all(&dir).unwrap();
         let (a, b) = (dir.join("a.txt"), dir.join("b.txt"));

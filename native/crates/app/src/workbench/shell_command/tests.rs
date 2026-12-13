@@ -4,7 +4,7 @@ use std::process::Command;
 use super::*;
 
 fn temp_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("code-gpui-shell-command-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-shell-command-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     dir

@@ -19,7 +19,7 @@ fn workbench<'a>(cx: &'a mut TestAppContext, name: &str) -> (gpui::Entity<Workbe
     let themes = [scan("theme-defaults")];
     let theme = load_theme(&themes, "Dark 2026").unwrap();
     let languages = Languages::new(&[scan("json")]);
-    let dir = std::env::temp_dir().join(format!("code-gpui-preferences-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-preferences-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let settings = Arc::new(Mutex::new(Settings::load(Registry::core(), dir.join("User"), None)));

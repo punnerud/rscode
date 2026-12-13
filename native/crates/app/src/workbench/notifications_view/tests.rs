@@ -19,7 +19,7 @@ fn workbench(cx: &mut TestAppContext) -> (gpui::Entity<Workbench>, &mut VisualTe
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
     static NEXT: AtomicUsize = AtomicUsize::new(0);
-    let dir = std::env::temp_dir().join(format!("code-gpui-notifications-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-notifications-{}-{}", vfs::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let settings = Arc::new(Mutex::new(Settings::load(Registry::with_extensions(&[]), dir.join("User"), None)));
     let host = HostSync::new(std::sync::mpsc::channel().0);

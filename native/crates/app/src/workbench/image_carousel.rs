@@ -193,7 +193,7 @@ mod tests {
 
     #[test]
     fn collects_a_folders_media_by_name() {
-        let dir = std::env::temp_dir().join(format!("code-gpui-carousel-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-carousel-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         for name in ["b.PNG", "a.mp4", "c.txt", "d.svg"] {
             vfs::fs::write(dir.join(name), "").unwrap();

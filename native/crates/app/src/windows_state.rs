@@ -261,7 +261,7 @@ mod tests {
     use super::*;
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("rscode-windows-state-{name}-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("rscode-windows-state-{name}-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&dir);
         vfs::fs::create_dir_all(dir.join("folder")).unwrap();
         vfs::fs::create_dir_all(dir.join("User/globalStorage")).unwrap();

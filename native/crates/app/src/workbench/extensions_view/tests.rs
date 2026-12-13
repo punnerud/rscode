@@ -131,7 +131,7 @@ fn an_arriving_icon_redraws_the_rows_view_alone(cx: &mut gpui::TestAppContext) {
 /// a language pack among them stays as it is.
 #[gpui::test]
 fn apply_to_all_profiles_toggles_the_pack_and_its_members(cx: &mut gpui::TestAppContext) {
-    let root = std::env::temp_dir().join(format!("apply-to-all-profiles-{}", std::process::id()));
+    let root = vfs::env::temp_dir().join(format!("apply-to-all-profiles-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&root);
     let user = UserExtensions::new(root.join("extensions"), "1.147.0");
     let manifests = [

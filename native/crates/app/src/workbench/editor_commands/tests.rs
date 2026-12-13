@@ -18,7 +18,7 @@ fn colorize_text_mate_tokens_times_a_file_and_fails_without_a_tokenizer(cx: &mut
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let extensions = exthost::scan::scan_builtin_extensions(&app_root.join("extensions")).unwrap();
     let theme = load_theme(&extensions, "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-colorize-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-colorize-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("a.ts"), "let a = 1;\nfunction f() {}\n").unwrap();

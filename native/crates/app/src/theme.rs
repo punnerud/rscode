@@ -1913,7 +1913,7 @@ mod tests {
     /// colorThemeData.ts `_loadSyntaxTokens`: a JSON theme's `tokenColors` path and a theme that is a .tmTheme file.
     #[test]
     fn tm_theme_settings_give_token_rules_and_editor_colors() {
-        let folder = std::env::temp_dir().join(format!("rscode-tm-theme-{}", std::process::id()));
+        let folder = vfs::env::temp_dir().join(format!("rscode-tm-theme-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&folder);
         vfs::fs::create_dir_all(folder.join("themes")).unwrap();
         let themes = r#"[{ "id": "Json", "label": "Json", "uiTheme": "vs-dark", "path": "./themes/json.json" }, { "id": "Tm", "label": "Tm", "uiTheme": "vs-dark", "path": "./themes/plain.tmTheme" }]"#;

@@ -312,7 +312,7 @@ impl ProcessExplorer {
     fn new(workbench: WeakEntity<Workbench>, storage: Arc<Mutex<Storage>>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
-        let pid = std::process::id();
+        let pid = vfs::process::id();
         #[cfg(target_os = "macos")]
         let total_memory = NSProcessInfo::processInfo().physicalMemory() as f64;
         #[cfg(target_os = "linux")]

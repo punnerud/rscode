@@ -61,7 +61,7 @@ fn dark_modern() -> Theme {
 #[gpui::test]
 fn the_delay_follows_the_providers_answer_time(cx: &mut TestAppContext) {
     let app_root = std::path::Path::new(env!("VSCODE_SRC")).to_path_buf();
-    let dir = std::env::temp_dir().join(format!("code-gpui-inlay-hints-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-inlay-hints-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("a.txt"), "let x = 1;\n").unwrap();
     let workspace = config::workspace::Workspace::folder(dir.clone());
@@ -117,7 +117,7 @@ fn the_delay_follows_the_providers_answer_time(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_scroll_redraws_the_editor_only(cx: &mut TestAppContext) {
     let app_root = std::path::Path::new(env!("VSCODE_SRC")).to_path_buf();
-    let dir = std::env::temp_dir().join(format!("code-gpui-inlay-hints-redraw-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-inlay-hints-redraw-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("a.txt"), "let x = 1;\n").unwrap();
     let workspace = config::workspace::Workspace::folder(dir.clone());
@@ -169,7 +169,7 @@ fn a_scroll_redraws_the_editor_only(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_scroll_asks_nothing_while_hints_are_off(cx: &mut TestAppContext) {
     let app_root = std::path::Path::new(env!("VSCODE_SRC")).to_path_buf();
-    let dir = std::env::temp_dir().join(format!("code-gpui-inlay-hints-off-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-inlay-hints-off-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("a.txt"), "let x = 1;\n").unwrap();
     let workspace = config::workspace::Workspace::folder(dir.clone());

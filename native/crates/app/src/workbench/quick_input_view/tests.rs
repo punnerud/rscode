@@ -15,7 +15,7 @@ fn dragging_the_header_moves_the_quick_input_and_a_double_click_puts_it_back(cx:
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-drag-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-drag-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     let storage = Arc::new(Mutex::new(Storage::in_memory()));
     let profile = storage.clone();
@@ -70,7 +70,7 @@ fn the_quick_input_stays_open_while_the_window_is_inactive(cx: &mut TestAppConte
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-deactivate-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-deactivate-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     let (workbench, cx) = cx.add_window_view(|_, cx| {
         let mut workbench = Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), crate::default_settings(), HostSync::new(std::sync::mpsc::channel().0), cx);
@@ -102,7 +102,7 @@ fn the_word_highlight_stops_while_the_quick_input_has_the_focus(cx: &mut TestApp
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-word-blur-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-word-blur-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("a.txt");
     vfs::fs::write(&file, "the cat\nthe dog").unwrap();
@@ -294,7 +294,7 @@ fn an_item_s_tooltip_is_its_row_s_hover_until_the_value_changes(cx: &mut TestApp
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-item-hover-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-item-hover-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     let (workbench, cx) = cx.add_window_view(|_, cx| {
         let mut workbench = Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), crate::default_settings(), HostSync::new(std::sync::mpsc::channel().0), cx);
@@ -347,7 +347,7 @@ fn space_checks_the_focused_item_once_an_arrow_key_moved_into_the_list(cx: &mut 
 
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-quick-pick-space-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-quick-pick-space-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     let (workbench, cx) = cx.add_window_view(|_, cx| {
         let mut workbench = Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), crate::default_settings(), HostSync::new(std::sync::mpsc::channel().0), cx);

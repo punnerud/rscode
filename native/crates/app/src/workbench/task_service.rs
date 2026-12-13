@@ -688,8 +688,8 @@ impl Workbench {
             column_number: cursor.map(|position| position.column as u32 + 1),
             selected_text: self.editors.active().map(|editor| crate::editor::text_between(&editor.document().lines, editor.selection().start(), editor.selection().end())),
             exec_path: std::env::current_exe().ok(),
-            cwd: std::env::current_dir().unwrap_or_default(),
-            env: std::env::vars().collect(),
+            cwd: vfs::env::current_dir().unwrap_or_default(),
+            env: vfs::env::vars().collect(),
             home: std::env::home_dir(),
         }
     }
@@ -1089,7 +1089,7 @@ mod tests {
     fn tasks_json_errors_go_to_the_tasks_output_channel(cx: &mut gpui::TestAppContext) {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let theme = crate::theme::load_theme(&[exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-task-output-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-task-output-{}", vfs::process::id()));
         let (sender, _host) = std::sync::mpsc::channel();
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), crate::default_settings(), crate::host_sync::HostSync::new(sender), cx));
         let text = workbench.update(cx, |workbench, _| {
@@ -1145,7 +1145,7 @@ mod tests {
     fn a_task_without_a_folder_resolves_its_matchers_file_prefix_against_the_first_folder(cx: &mut gpui::TestAppContext) {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let theme = crate::theme::load_theme(&[exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("rscode-folderless-matcher-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("rscode-folderless-matcher-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let workspace = config::workspace::Workspace { file: None, folders: vec![config::workspace::WorkspaceFolder::file(dir.clone(), "folder".into())], transient: false };
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), Some(workspace), crate::languages::Languages::new(&[]), crate::default_settings(), crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx));
@@ -1184,7 +1184,7 @@ mod tests {
         use config::workspace::Workspace;
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let theme = crate::theme::load_theme(&[exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("rscode-remove-folder-veto-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("rscode-remove-folder-veto-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&dir);
         for folder in ["User", "a", "b"] {
             vfs::fs::create_dir_all(dir.join(folder)).unwrap();
@@ -1241,7 +1241,7 @@ mod tests {
         use config::workspace::Workspace;
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let theme = crate::theme::load_theme(&[exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("rscode-remove-folder-two-case-veto-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("rscode-remove-folder-two-case-veto-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&dir);
         for folder in ["User", "Folder", "folder"] {
             vfs::fs::create_dir_all(dir.join(folder)).unwrap();
@@ -1280,7 +1280,7 @@ mod tests {
         use config::workspace::Workspace;
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let theme = crate::theme::load_theme(&[exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("rscode-remove-folder-meanwhile-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("rscode-remove-folder-meanwhile-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&dir);
         for folder in ["User", "a", "b", "n"] {
             vfs::fs::create_dir_all(dir.join(folder)).unwrap();

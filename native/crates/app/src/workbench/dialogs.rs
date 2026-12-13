@@ -123,7 +123,7 @@ mod tests {
         let app_root = std::path::Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-skip-dialogs-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-skip-dialogs-{}", vfs::process::id()));
         vfs::fs::create_dir_all(dir.join("User")).unwrap();
         let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
         let host = crate::host_sync::HostSync::new(std::sync::mpsc::channel().0);

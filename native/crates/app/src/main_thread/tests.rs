@@ -15,14 +15,14 @@ use super::WorkbenchMainThread;
 /// thread once the workbench named the file.
 #[test]
 fn resolve_paste_file_data_answers_the_files_bytes() {
-    let file = std::env::temp_dir().join(format!("resolve-paste-file-data-{}", std::process::id()));
+    let file = vfs::env::temp_dir().join(format!("resolve-paste-file-data-{}", vfs::process::id()));
     vfs::fs::write(&file, b"pasted bytes").unwrap();
     let (host, mut peer) = ExtensionHost::silent(Inbox::default());
     let mut session = Session::new(host);
     let (forward, mut forwarded) = futures::channel::mpsc::unbounded();
     session.forward(crate::main_thread_commands::path, move |request| drop(forward.unbounded_send(request.method)), std::sync::mpsc::channel().1);
     let (requests, mut asked) = futures::channel::mpsc::unbounded();
-    let extensions = WindowExtensions { builtins: Vec::new(), user: UserExtensions::new(std::env::temp_dir(), "1.148.0"), running: Vec::new(), proposed_api: ProposedApi::unbuilt() };
+    let extensions = WindowExtensions { builtins: Vec::new(), user: UserExtensions::new(vfs::env::temp_dir(), "1.148.0"), running: Vec::new(), proposed_api: ProposedApi::unbuilt() };
     session.main_thread = Some(Box::new(WorkbenchMainThread { requests, messages: std::sync::mpsc::channel().1, waiting: Vec::new(), content_providers: Default::default(), extensions }));
 
     let args = vec![Arg::Json(json!(7)), Arg::Json(json!(1)), Arg::Json(json!("file-id"))];
@@ -64,7 +64,7 @@ fn resolve_paste_file_data_answers_the_files_bytes() {
 /// mainThreadWorkspace.ts `_onDidChangeWorkspace`: a folder change reaches the session's search folders.
 #[test]
 fn workspace_folders_sent_by_the_workbench_become_the_sessions_search_folders() {
-    let root = std::env::temp_dir();
+    let root = vfs::env::temp_dir();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), root.join("User"), None)));
     let inbox = Inbox::default();
     let waker = inbox.waker();

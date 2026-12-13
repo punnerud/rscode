@@ -16,7 +16,7 @@ fn find_on_type_and_cursor_move_on_type_off_wait_for_enter(cx: &mut TestAppConte
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-find-on-type-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-find-on-type-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     vfs::fs::write(dir.join("User/settings.json"), r#"{ "editor.find.findOnType": false, "editor.find.cursorMoveOnType": false }"#).unwrap();
@@ -57,7 +57,7 @@ fn cursor_move_on_type_off_keeps_the_cursor_while_typing(cx: &mut TestAppContext
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-cursor-move-on-type-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-cursor-move-on-type-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     vfs::fs::write(dir.join("User/settings.json"), r#"{ "editor.find.cursorMoveOnType": false }"#).unwrap();
@@ -84,7 +84,7 @@ fn keys_typed_right_after_cmd_f_go_to_the_find_input(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-find-keys-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-find-keys-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let file = dir.join("a.txt");
@@ -127,7 +127,7 @@ fn each_group_keeps_its_own_find_widget_and_shares_the_history(cx: &mut TestAppC
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("rscode-find-per-group-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("rscode-find-per-group-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let file = dir.join("a.txt");
@@ -182,7 +182,7 @@ fn open_find<'a>(cx: &'a mut TestAppContext, name: &str, text: &str) -> (gpui::E
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let file = dir.join("a.txt");

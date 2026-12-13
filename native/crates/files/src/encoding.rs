@@ -494,7 +494,7 @@ mod tests {
 
     #[test]
     fn files_encoding_of_the_resource_language_wins() {
-        let user_home = std::env::temp_dir().join(format!("rscode-encoding-language-{}", std::process::id()));
+        let user_home = vfs::env::temp_dir().join(format!("rscode-encoding-language-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&user_home).unwrap();
         vfs::fs::write(user_home.join("settings.json"), r#"{ "files.encoding": "windows1252", "[markdown]": { "files.encoding": "iso88591" } }"#).unwrap();
         let settings = Settings::load(config::registry::Registry::with_extensions(&[]), user_home.clone(), None);
@@ -509,7 +509,7 @@ mod tests {
     /// `getDefaultEncodingOverrides`: a file in a workspace folder's `.vscode` is UTF-8 whatever `files.encoding` says.
     #[test]
     fn a_folder_settings_file_is_utf8() {
-        let dir = std::env::temp_dir().join(format!("rscode-encoding-folder-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("rscode-encoding-folder-{}", vfs::process::id()));
         vfs::fs::create_dir_all(dir.join("User")).unwrap();
         vfs::fs::write(dir.join("User/settings.json"), r#"{ "files.encoding": "windows1252" }"#).unwrap();
         let settings = Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), Some(config::workspace::Workspace::folder(dir.join("folder"))));

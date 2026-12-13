@@ -505,7 +505,7 @@ mod tests {
     use config::workspace::Workspace;
 
     fn settings_with(name: &str, user: &str, folder_settings: &str) -> (std::path::PathBuf, Settings) {
-        let dir = std::env::temp_dir().join(format!("code-gpui-configuration-migration-{name}-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-configuration-migration-{name}-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&dir);
         vfs::fs::create_dir_all(dir.join("User")).unwrap();
         vfs::fs::create_dir_all(dir.join("folder/.vscode")).unwrap();

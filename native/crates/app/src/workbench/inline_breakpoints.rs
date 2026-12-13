@@ -245,7 +245,7 @@ mod tests {
     use super::*;
 
     fn open(workbench: &gpui::Entity<Workbench>, text: &str, cx: &mut gpui::VisualTestContext) -> (std::path::PathBuf, Value, String) {
-        let dir = std::env::temp_dir().join(format!("rscode-{}", crate::test_name()));
+        let dir = vfs::env::temp_dir().join(format!("rscode-{}", crate::test_name()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.js");
         vfs::fs::write(&file, text).unwrap();

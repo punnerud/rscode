@@ -15,7 +15,7 @@ fn workbench_in<'a>(name: &str, cx: &'a mut TestAppContext) -> (PathBuf, gpui::E
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("far.js"), "one\ntwo\nthree").unwrap();
@@ -276,7 +276,7 @@ fn set_options_apply_the_cursor_style_and_line_numbers(cx: &mut TestAppContext) 
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-set-options-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-set-options-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("far.js"), "one\ntwo").unwrap();
@@ -415,7 +415,7 @@ fn full_syntax_highlighting_tokenizes_with_the_theme(cx: &mut TestAppContext) {
 fn workspace_encodings_read_files_encoding_of_the_resource_language(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-encoding-language-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-encoding-language-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     vfs::fs::write(dir.join("User/settings.json"), r#"{ "[plaintext]": { "files.encoding": "iso88591", "files.autoGuessEncoding": true } }"#).unwrap();
@@ -454,7 +454,7 @@ fn save_document_answers_after_the_save_dialog(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-save-after-dialog-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-save-after-dialog-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));

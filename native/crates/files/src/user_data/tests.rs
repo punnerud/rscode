@@ -15,7 +15,7 @@ struct Setup {
 }
 
 fn setup(name: &str) -> Setup {
-    let root = std::env::temp_dir().join(format!("files-user-data-{name}-{}", std::process::id()));
+    let root = vfs::env::temp_dir().join(format!("files-user-data-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&root);
     let user_home = root.join("User");
     let backup_workspace_home = root.join("Backups/workspaceId");

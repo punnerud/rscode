@@ -14,7 +14,7 @@ fn workbench_in<'a>(name: &str, cx: &'a mut TestAppContext) -> (PathBuf, gpui::E
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-cli-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-cli-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("folder")).unwrap();
     for file in ["a.txt", "b.txt", "c.txt", "d.txt"] {
@@ -39,7 +39,7 @@ fn on_unc_host(path: &Path) -> (PathBuf, String) {
 #[cfg(unix)]
 #[test]
 fn a_command_line_path_on_a_refused_unc_host_is_left_out() {
-    let dir = std::env::temp_dir().join(format!("code-gpui-cli-unc-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-cli-unc-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("a.txt"), "").unwrap();
     let (unc, host) = on_unc_host(&dir.join("a.txt"));
@@ -96,7 +96,7 @@ fn run(workbench: &gpui::Entity<Workbench>, cx: &mut VisualTestContext, command:
 
 #[test]
 fn the_command_line_sorts_folders_files_and_the_wait_marker() {
-    let dir = std::env::temp_dir().join(format!("code-gpui-cli-sort-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-cli-sort-{}", vfs::process::id()));
     vfs::fs::create_dir_all(dir.join("folder")).unwrap();
     for file in ["a.txt", "b.txt"] {
         vfs::fs::write(dir.join(file), "").unwrap();
@@ -284,7 +284,7 @@ fn a_command_line_path_is_sanitized() {
 /// `doResolveFilePath` sanitizes a command line path before the disk check, so a file to create has its sanitized path.
 #[test]
 fn a_command_line_file_to_create_is_sanitized() {
-    let cwd = std::env::temp_dir().join(format!("rscode-cli-create-{}", std::process::id()));
+    let cwd = vfs::env::temp_dir().join(format!("rscode-cli-create-{}", vfs::process::id()));
     let paths = ["new/../n.txt", "n.txt/"].map(|arg| command_line(&[arg], &cwd).files.open[0].path.clone().into_os_string());
     assert_eq!(paths, [cwd.join("n.txt").into_os_string(), cwd.join("n.txt").into_os_string()]);
 }

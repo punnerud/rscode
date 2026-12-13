@@ -5,7 +5,7 @@ use serde_json::json;
 use super::*;
 
 fn temp_file(name: &str, text: &str) -> PathBuf {
-    let file = std::env::temp_dir().join(format!("output-test-{}-{name}", std::process::id()));
+    let file = vfs::env::temp_dir().join(format!("output-test-{}-{name}", vfs::process::id()));
     vfs::fs::write(&file, text).unwrap();
     file
 }

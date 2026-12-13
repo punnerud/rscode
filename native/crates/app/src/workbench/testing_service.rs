@@ -66,7 +66,7 @@ impl TestingService {
     fn create_result(&mut self, id: Option<String>, request: Value) -> String {
         let id = id.unwrap_or_else(|| {
             self.next_run += 1;
-            format!("r{}-{}", std::process::id(), self.next_run)
+            format!("r{}-{}", vfs::process::id(), self.next_run)
         });
         self.results.insert(0, TestResult::new(id.clone(), request));
         self.results.truncate(128);

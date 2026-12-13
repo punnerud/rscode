@@ -39,7 +39,7 @@ fn main() -> anyhow::Result<()> {
         }
     }
     let extensions_dir = vfs::fs::canonicalize(extensions_dir)?;
-    let user_data = std::env::temp_dir().join(format!("vscode-gpui-probe-{}", std::process::id()));
+    let user_data = vfs::env::temp_dir().join(format!("vscode-gpui-probe-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&user_data)?;
 
     let extensions = scan_builtin_extensions(&extensions_dir)?;

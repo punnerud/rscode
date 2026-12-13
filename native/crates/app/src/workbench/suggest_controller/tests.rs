@@ -41,7 +41,7 @@ fn open<'a>(cx: &'a mut TestAppContext, text: &str) -> (gpui::Entity<Workbench>,
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
     static OPENED: AtomicUsize = AtomicUsize::new(0);
-    let dir = std::env::temp_dir().join(format!("code-gpui-suggest-{}-{}", std::process::id(), OPENED.fetch_add(1, Ordering::Relaxed)));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-suggest-{}-{}", vfs::process::id(), OPENED.fetch_add(1, Ordering::Relaxed)));
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("a.txt"), text).unwrap();
     let workspace = config::workspace::Workspace::folder(dir.clone());

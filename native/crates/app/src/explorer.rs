@@ -989,7 +989,7 @@ mod tests {
     /// path the first holds them (the rows are keyed by path), and the root's URI path and query carry over.
     #[test]
     fn an_item_belongs_to_its_nearest_root() {
-        let root = std::env::temp_dir().join(format!("explorer-nearest-root-test-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-nearest-root-test-{}", vfs::process::id()));
         let item = root.join("a.txt");
         let folder = config::workspace::WorkspaceFolder::file(root.clone(), "folder".into());
         let other = |uri: &str| config::workspace::WorkspaceFolder::new(crate::uri::Uri::parse(uri).unwrap(), "other".into());
@@ -1009,7 +1009,7 @@ mod tests {
     /// parent.
     #[test]
     fn new_file_on_a_deleted_root_goes_into_the_root() {
-        let root = std::env::temp_dir().join(format!("explorer-deleted-root-test-{}", std::process::id())).join("gone");
+        let root = vfs::env::temp_dir().join(format!("explorer-deleted-root-test-{}", vfs::process::id())).join("gone");
         let folder = config::workspace::WorkspaceFolder::file(root.clone(), "gone".into());
         let tree = FileTree::new(Workspace { file: Some(root.with_file_name("w.code-workspace")), folders: vec![folder], transient: false }, crate::default_settings());
         assert_eq!(tree.folder_for(&root), root);
@@ -1020,7 +1020,7 @@ mod tests {
     /// single folder shows itself as the error item; in a workspace the expanded root has no children.
     #[test]
     fn a_root_of_another_scheme_shows_the_provider_error_and_no_children() {
-        let root = std::env::temp_dir().join(format!("explorer-vfs-root-test-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-vfs-root-test-{}", vfs::process::id()));
         for folder in ["vfs", "folder"] {
             vfs::fs::create_dir_all(root.join(folder)).unwrap();
             vfs::fs::write(root.join(folder).join("a.txt"), "").unwrap();
@@ -1062,7 +1062,7 @@ mod tests {
     /// A folder unchanged for 2 s is read from disk once while its mtime stays; a change to its mtime reads it again.
     #[test]
     fn reads_a_folder_again_when_its_mtime_changes() {
-        let root = std::env::temp_dir().join(format!("explorer-cache-test-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-cache-test-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&root).unwrap();
         vfs::fs::write(root.join("a.txt"), "").unwrap();
         let set_mtime = |seconds_ago| open_folder(&root).set_modified(SystemTime::now() - std::time::Duration::from_secs(seconds_ago)).unwrap();
@@ -1082,7 +1082,7 @@ mod tests {
     /// whole-second mtime under 2 s old is read on every call.
     #[test]
     fn a_fine_grained_mtime_settles_after_100_ms() {
-        let root = std::env::temp_dir().join(format!("explorer-fine-mtime-test-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-fine-mtime-test-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&root).unwrap();
         vfs::fs::write(root.join("a.txt"), "").unwrap();
         let second = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs() - 1;
@@ -1105,7 +1105,7 @@ mod tests {
 
     #[test]
     fn lists_folders_first_and_expands_on_toggle() {
-        let root = std::env::temp_dir().join(format!("explorer-test-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-test-{}", vfs::process::id()));
         for dir in ["src", "Docs", ".git"] {
             vfs::fs::create_dir_all(root.join(dir)).unwrap();
         }
@@ -1150,7 +1150,7 @@ mod tests {
     #[test]
     fn an_unreadable_folder_expands_to_no_children() {
         use std::os::unix::fs::PermissionsExt;
-        let root = std::env::temp_dir().join(format!("explorer-unreadable-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-unreadable-{}", vfs::process::id()));
         vfs::fs::create_dir_all(root.join("locked")).unwrap();
         vfs::fs::write(root.join("locked/a.txt"), "").unwrap();
         vfs::fs::set_permissions(root.join("locked"), vfs::fs::Permissions::from_mode(0o000)).unwrap();
@@ -1204,7 +1204,7 @@ mod tests {
 
     #[test]
     fn compacts_single_child_folders_into_one_row() {
-        let root = std::env::temp_dir().join(format!("explorer-compact-test-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-compact-test-{}", vfs::process::id()));
         vfs::fs::create_dir_all(root.join("a/b/c")).unwrap();
         vfs::fs::create_dir_all(root.join("lib")).unwrap();
         vfs::fs::write(root.join("a/b/c/deep.txt"), "").unwrap();
@@ -1256,7 +1256,7 @@ mod tests {
 
     #[test]
     fn a_workspace_shows_its_folders_as_roots() {
-        let root = std::env::temp_dir().join(format!("explorer-roots-test-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-roots-test-{}", vfs::process::id()));
         let folders: Vec<String> = (1..=6).map(|index| format!("folder{index}")).collect();
         for folder in &folders {
             vfs::fs::create_dir_all(root.join(folder)).unwrap();
@@ -1292,7 +1292,7 @@ mod tests {
 
     #[test]
     fn nests_files_under_their_parent_with_file_nesting() {
-        let root = std::env::temp_dir().join(format!("explorer-nesting-test-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-nesting-test-{}", vfs::process::id()));
         vfs::fs::create_dir_all(root.join("src")).unwrap();
         for file in ["a.ts", "a.js", "a.js.map", "b.js", "package.json", "Package-Lock.json", ".DS_Store"] {
             vfs::fs::write(root.join(file), "").unwrap();
@@ -1330,7 +1330,7 @@ mod tests {
     /// explorerFilesFilter.test.ts: exclude exceptions show their folders, and `.gitignore` hides what no exception shows.
     #[test]
     fn hides_files_exclude_and_gitignore_matches_but_not_exceptions() {
-        let root = std::env::temp_dir().join(format!("explorer-filter-test-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-filter-test-{}", vfs::process::id()));
         for dir in ["build", "out", "src", "node_modules/@types", "node_modules/react"] {
             vfs::fs::create_dir_all(root.join(dir)).unwrap();
         }
@@ -1365,7 +1365,7 @@ mod tests {
     /// stops inheriting them once the root file is deleted; a saved file replaces its earlier rules.
     #[test]
     fn nested_gitignore_follows_edits_and_deletes_of_its_parents() {
-        let root = std::env::temp_dir().join(format!("explorer-gitignore-edit-test-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-gitignore-edit-test-{}", vfs::process::id()));
         vfs::fs::create_dir_all(root.join("Node_Modules")).unwrap();
         vfs::fs::write(root.join("Node_Modules/.gitignore"), "").unwrap();
         vfs::fs::write(root.join("Node_Modules/test.txt"), "").unwrap();
@@ -1394,7 +1394,7 @@ mod tests {
     /// case-insensitively off Linux.
     #[test]
     fn matches_exclude_patterns_and_exceptions_using_the_disk_casing() {
-        let root = std::env::temp_dir().join(format!("explorer-filter-case-test-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-filter-case-test-{}", vfs::process::id()));
         for dir in ["foo", "Folder", "Favorite", "other"] {
             vfs::fs::create_dir_all(root.join(dir)).unwrap();
         }
@@ -1411,7 +1411,7 @@ mod tests {
     }
     #[test]
     fn restores_the_stored_view_state() {
-        let root = std::env::temp_dir().join(format!("explorer-view-state-test-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-view-state-test-{}", vfs::process::id()));
         vfs::fs::create_dir_all(root.join("src/lib")).unwrap();
         vfs::fs::write(root.join("src/lib/a b.ts"), "").unwrap();
         let mut tree = FileTree::new(Workspace::folder(root.clone()), crate::default_settings());
@@ -1497,7 +1497,7 @@ mod tests {
 
     #[test]
     fn sorts_items_with_each_sort_order() {
-        let root = std::env::temp_dir().join(format!("explorer-sort-order-test-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("explorer-sort-order-test-{}", vfs::process::id()));
         let now = SystemTime::now();
         vfs::fs::create_dir_all(&root).unwrap();
         for (age, file) in [(3, "a.ts"), (1, "a.js"), (2, "c.md"), (4, "z.css"), (5, "0.md"), (0, "b/"), (5, "x/")] {

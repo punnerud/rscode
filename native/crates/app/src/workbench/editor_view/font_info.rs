@@ -84,7 +84,7 @@ impl Workbench {
     pub(in crate::workbench) fn pin_editor_font(&mut self) {
         // `default_settings` has no user folder to write to: settings of a folder of the test's own.
         if !vfs::exists(self.settings.lock().unwrap().user_home()) {
-            let home = std::env::temp_dir().join(format!("code-gpui-{}-{}", crate::test_name(), std::process::id()));
+            let home = vfs::env::temp_dir().join(format!("code-gpui-{}-{}", crate::test_name(), vfs::process::id()));
             vfs::fs::create_dir_all(&home).unwrap();
             *self.settings.lock().unwrap() = config::service::Settings::load(config::registry::Registry::with_extensions(&[]), home, None);
         }

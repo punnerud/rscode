@@ -149,7 +149,7 @@ pub fn spawn_helper(staged: &Path, installed: &Path, relaunch: bool) -> anyhow::
     use std::os::unix::process::CommandExt;
     let log = vfs::fs::OpenOptions::new().create(true).append(true).open(shipit_dir().join("ShipIt_stderr.log"))?;
     let mut command = Command::new(std::env::current_exe()?);
-    command.arg(APPLY_UPDATE).arg(std::process::id().to_string()).arg(staged).arg(installed);
+    command.arg(APPLY_UPDATE).arg(vfs::process::id().to_string()).arg(staged).arg(installed);
     if relaunch {
         command.arg("--relaunch").args(std::env::args_os().skip(1));
     }

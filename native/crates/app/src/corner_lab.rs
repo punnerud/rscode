@@ -120,7 +120,7 @@ fn rounded_quads_match_chromium() {
     let window = cx.open_window(size(px(CELL * COLUMNS as f32), px(CELL * rows as f32)), |_, cx| cx.new(|_| Lab(lab))).unwrap();
     cx.run_until_parked();
     let port = cx.capture_screenshot(window.into()).unwrap();
-    port.save(std::env::temp_dir().join("corner-lab-port.png")).unwrap();
+    port.save(vfs::env::temp_dir().join("corner-lab-port.png")).unwrap();
     assert_eq!(port.dimensions(), chromium.dimensions());
 
     let cell = CELL as usize * SCALE;

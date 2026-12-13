@@ -284,7 +284,7 @@ mod tests {
     /// `Validate File Name (For Create)`, `(For Rename)` and `Validate Multi-Path File Names` of explorerModel.test.ts.
     #[test]
     fn validates_file_names() {
-        let root = std::env::temp_dir().join(format!("file-actions-validate-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("file-actions-validate-{}", vfs::process::id()));
         vfs::fs::create_dir_all(root.join("path/to/stat")).unwrap();
         vfs::fs::write(root.join("alles.klar"), "").unwrap();
         vfs::fs::write(root.join("path/to/stat/fileNested"), "").unwrap();

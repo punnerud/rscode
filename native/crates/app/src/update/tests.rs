@@ -158,7 +158,7 @@ fn config(update_url: String, bundle: &std::path::Path) -> Config {
 }
 
 fn writable_bundle(name: &str) -> PathBuf {
-    let bundle = std::env::temp_dir().join(format!("rscode-service-{name}-{}/RSCode.app", std::process::id()));
+    let bundle = vfs::env::temp_dir().join(format!("rscode-service-{name}-{}/RSCode.app", vfs::process::id()));
     vfs::fs::create_dir_all(&bundle).unwrap();
     bundle
 }
@@ -209,7 +209,7 @@ fn an_explicit_check_without_an_update_says_so_once(cx: &mut gpui::TestAppContex
 #[cfg(target_os = "macos")]
 fn a_read_only_bundle_fails_the_check_with_squirrels_message_when_explicit(cx: &mut gpui::TestAppContext) {
     let bundle = PathBuf::from("/System/Applications/Calculator.app");
-    let (service, events) = service_with(Ok(Config { bundle, staging: std::env::temp_dir().join("rscode-service-unused"), ..config("http://127.0.0.1:9".into(), std::path::Path::new("/unused")) }), cx);
+    let (service, events) = service_with(Ok(Config { bundle, staging: vfs::env::temp_dir().join("rscode-service-unused"), ..config("http://127.0.0.1:9".into(), std::path::Path::new("/unused")) }), cx);
     service.update(cx, |service, cx| {
         service.reconfigure("manual", "latest", cx);
         service.check_for_updates(false, cx);

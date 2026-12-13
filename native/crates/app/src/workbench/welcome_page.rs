@@ -1909,7 +1909,7 @@ mod tests {
     fn the_terminal_startup_editor_opens_a_terminal_editor(cx: &mut gpui::TestAppContext) {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let theme = crate::theme::load_theme(&[exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-        let user = std::env::temp_dir().join(format!("code-gpui-startup-terminal-{}", std::process::id())).join("User");
+        let user = vfs::env::temp_dir().join(format!("code-gpui-startup-terminal-{}", vfs::process::id())).join("User");
         let settings = config::service::Settings::load(config::registry::Registry::with_extensions(&[]), user, None);
         let settings = std::sync::Arc::new(std::sync::Mutex::new(settings));
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root, None, crate::languages::Languages::new(&[]), settings, crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx));

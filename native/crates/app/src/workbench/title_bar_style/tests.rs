@@ -16,7 +16,7 @@ fn themed_workbench<'a>(theme: &str, settings_json: &str, cx: &'a mut TestAppCon
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], theme).unwrap();
-    let user = std::env::temp_dir().join(format!("code-gpui-title-bar-style-{}-{:?}", std::process::id(), std::thread::current().id()));
+    let user = vfs::env::temp_dir().join(format!("code-gpui-title-bar-style-{}-{:?}", vfs::process::id(), std::thread::current().id()));
     let _ = vfs::fs::remove_dir_all(&user);
     vfs::fs::create_dir_all(&user).unwrap();
     vfs::fs::write(user.join("settings.json"), settings_json).unwrap();

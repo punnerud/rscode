@@ -13,7 +13,7 @@ fn workbench_in<'a>(name: &str, cx: &'a mut TestAppContext) -> (gpui::Entity<Wor
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let (sender, receiver) = std::sync::mpsc::channel();
@@ -492,7 +492,7 @@ fn a_history_item_menu_offers_each_ref_action_per_ref(cx: &mut TestAppContext) {
 #[gpui::test]
 fn the_active_resource_has_changes_while_a_group_lists_it(cx: &mut TestAppContext) {
     let (workbench, _receiver, cx) = workbench_in("scm-active-resource", cx);
-    let dir = std::env::temp_dir().join(format!("code-gpui-scm-active-resource-repo-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-scm-active-resource-repo-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("a.txt"), "a\n").unwrap();
     let root = dir.to_string_lossy().to_string();

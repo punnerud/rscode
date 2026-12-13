@@ -28,7 +28,7 @@ fn trusting_the_window_starts_the_extensions_it_enables_without_a_reload(cx: &mu
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-trust-change-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-trust-change-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     let settings = Arc::new(Mutex::new(Settings::load(Registry::with_extensions(&[]), dir.join("User"), None)));
     let (sender, messages) = std::sync::mpsc::channel();
@@ -120,7 +120,7 @@ fn an_extension_asks_for_the_trust_of_a_resource_of_any_scheme(cx: &mut TestAppC
 
 #[gpui::test]
 fn a_file_resource_on_another_host_is_not_a_local_trusted_folder(cx: &mut TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("code-gpui-trust-host-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-trust-host-{}", vfs::process::id()));
     let path = Uri::file(&dir.to_string_lossy()).path;
     let (workbench, cx, _, _) = trust_window("vscode-vfs://github/microsoft/project", json!({ "$mid": 1, "scheme": "file", "path": path }), cx);
     let file = Uri::file(&dir.join("a.ts").to_string_lossy());
@@ -134,7 +134,7 @@ fn a_file_resource_on_another_host_is_not_a_local_trusted_folder(cx: &mut TestAp
 
 #[gpui::test]
 fn trusting_the_window_s_folder_in_the_trust_editor_grants_trust(cx: &mut TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("code-gpui-trust-editor-grant-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-trust-editor-grant-{}", vfs::process::id()));
     let unrelated = json!({ "$mid": 1, "path": "/microsoft/project", "scheme": "vscode-vfs", "authority": "github" });
     let (workbench, cx, _, messages) = trust_window(&Uri::file(&dir.to_string_lossy()).to_string(false), unrelated, cx);
     cx.run_until_parked();
@@ -151,7 +151,7 @@ fn trusting_the_window_s_folder_in_the_trust_editor_grants_trust(cx: &mut TestAp
 #[gpui::test]
 fn the_startup_prompt_skips_a_virtual_workspace_but_not_a_network_one(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
-    let dir = std::env::temp_dir().join(format!("code-gpui-trust-startup-virtual-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-trust-startup-virtual-{}", vfs::process::id()));
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     vfs::fs::write(dir.join("User").join("settings.json"), json!({ "security.workspace.trust.startupPrompt": "always" }).to_string()).unwrap();
     let folder = |uri: &str| WorkspaceFolder::new(Uri::parse(uri).unwrap(), "project".into());
@@ -180,7 +180,7 @@ fn the_startup_prompt_skips_a_virtual_workspace_but_not_a_network_one(cx: &mut T
 fn trusting_a_folder_from_an_empty_window_keeps_its_stored_answer(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-trust-empty-window-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-trust-empty-window-{}", vfs::process::id()));
     let memento = r#"{"isEmptyWorkspaceTrusted":null}"#;
     let (workbench, cx) = cx.add_window_view(|_, cx| {
         let mut workbench = Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), crate::default_settings(), HostSync::new(std::sync::mpsc::channel().0), cx);

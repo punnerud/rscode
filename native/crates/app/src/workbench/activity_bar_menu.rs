@@ -823,7 +823,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-activity-bar-menu-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-activity-bar-menu-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let (workbench, cx) = cx.add_window_view(|_, cx| {
             let mut workbench = Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), crate::default_settings(), HostSync::new(std::sync::mpsc::channel().0), cx);
@@ -871,7 +871,7 @@ mod tests {
     /// a window follows the pinned view containers another window saves (paneCompositeBar.ts `onDidChangeValue`).
     #[gpui::test]
     fn a_bar_follows_the_pinned_view_containers_another_window_saves(cx: &mut TestAppContext) {
-        let dir = std::env::temp_dir().join(format!("rscode-pinned-other-window-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("rscode-pinned-other-window-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&dir);
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("state.vscdb");

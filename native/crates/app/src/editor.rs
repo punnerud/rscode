@@ -1966,7 +1966,7 @@ mod tests {
     #[test]
     fn the_word_at_a_column_stays_inside_its_embedded_language() {
         // model.test.ts 'getWordAtPosition at embedded language boundaries': each `x` is the inner language.
-        let folder = std::env::temp_dir().join(format!("code-gpui-word-at-{}", std::process::id()));
+        let folder = vfs::env::temp_dir().join(format!("code-gpui-word-at-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&folder).unwrap();
         vfs::fs::write(folder.join("grammar.json"), r#"{ "scopeName": "source.outer", "patterns": [{ "match": "x+", "name": "meta.embedded.inner" }] }"#).unwrap();
         let package = serde_json::json!({ "contributes": { "grammars": [{ "language": "outerMode", "scopeName": "source.outer", "path": "grammar.json", "embeddedLanguages": { "meta.embedded.inner": "innerMode" } }] } });
@@ -1997,7 +1997,7 @@ mod tests {
 
     #[test]
     fn opened_files_take_the_configured_indentation() {
-        let dir = std::env::temp_dir().join(format!("code-gpui-indentation-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-indentation-{}", vfs::process::id()));
         vfs::fs::create_dir_all(dir.join("User")).unwrap();
         let file = dir.join("a.txt");
         vfs::fs::write(&file, "a\n    b\n        c\n").unwrap();
@@ -2022,7 +2022,7 @@ mod tests {
 
     #[test]
     fn a_text_without_line_breaks_takes_the_languages_files_eol() {
-        let dir = std::env::temp_dir().join(format!("code-gpui-eol-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-eol-{}", vfs::process::id()));
         vfs::fs::create_dir_all(dir.join("User")).unwrap();
         vfs::fs::write(dir.join("User/settings.json"), r#"{ "files.eol": "\r\n", "[shellscript]": { "files.eol": "\n" } }"#).unwrap();
         let settings = Settings::load(config::registry::Registry::core(), dir.join("User"), None);
@@ -2035,7 +2035,7 @@ mod tests {
 
     #[test]
     fn a_non_file_uri_keeps_its_authority() {
-        let settings = Settings::load(config::registry::Registry::core(), std::env::temp_dir().join("code-gpui-no-user"), None);
+        let settings = Settings::load(config::registry::Registry::core(), vfs::env::temp_dir().join("code-gpui-no-user"), None);
         let uri = |scheme: &str, path: &str| {
             let document = TextDocument::from_bytes(scheme, Path::new(path), b"", None, &Languages::new(&[]), &settings);
             (document.uri()["authority"].clone(), document.uri()["path"].clone(), document.uri_string())

@@ -100,6 +100,7 @@ impl Workbench {
         let (session_ended, ended) = oneshot::channel::<()>();
         self.watch_session_end(window_closed.clone(), inbox.waker(), ended, cx);
         let start = self.extension_host_started(cx);
+        #[cfg(not(target_family = "wasm"))]
         std::thread::Builder::new()
             .name("exthost-session".into())
             .spawn(move || {
@@ -115,6 +116,10 @@ impl Workbench {
                 let _ = session_ended.send(());
             })
             .expect("spawn exthost session thread");
+        // The browser has no thread and no process for a host: the workbench runs with its built-in contributions only,
+        // and the session stays open so nothing reports a host that ended.
+        #[cfg(target_family = "wasm")]
+        std::mem::forget((window_state, main_thread, request_sender, replies, inbox, status, window_closed, session_ended));
         serve_host_requests(requests, reply_sender, window, cx);
         serve_main_thread_requests(main_thread_requests, window, cx);
         let (activated_sender, activated) = oneshot::channel();

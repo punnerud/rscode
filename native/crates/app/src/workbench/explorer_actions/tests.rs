@@ -17,7 +17,7 @@ fn explorer<'a>(name: &str, cx: &'a mut TestAppContext) -> (PathBuf, gpui::Entit
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("sub")).unwrap();
     vfs::fs::write(dir.join("a.txt"), "a").unwrap();
@@ -192,7 +192,7 @@ fn files_dropped_from_finder_copy_into_the_folder_under_the_pointer(cx: &mut Tes
 /// as is, and the emptied source folders are deleted.
 #[test]
 fn merge_folders_moves_into_the_existing_folder_and_deletes_the_emptied_sources() {
-    let dir = std::env::temp_dir().join(format!("rscode-merge-folders-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("rscode-merge-folders-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     for folder in ["src/f/deep", "dst/f/deep", "elsewhere"] {
         vfs::fs::create_dir_all(dir.join(folder)).unwrap();
@@ -422,7 +422,7 @@ fn copy_path_copies_the_selected_items_paths(cx: &mut TestAppContext) {
     workbench.update(cx, |workbench, _| workbench.folder.as_mut().unwrap().click_select(&dir.join("a.txt"), true, false));
     cx.simulate_keystrokes(copy_relative_path);
     assert_eq!(clipboard(cx), if cfg!(windows) { "sub\r\na.txt" } else { "sub\na.txt" });
-    let user = std::env::temp_dir().join(format!("code-gpui-copy-path-user-{}", std::process::id()));
+    let user = vfs::env::temp_dir().join(format!("code-gpui-copy-path-user-{}", vfs::process::id()));
     let settings = config::service::Settings::load(config::registry::Registry::with_extensions(&[]), user.clone(), None);
     workbench.update(cx, |workbench, _| {
         *workbench.settings.lock().unwrap() = settings;
@@ -514,7 +514,7 @@ fn lock_creation(folder: &Path, locked: bool) {
 #[gpui::test]
 fn a_delete_confirmation_follows_the_dialog_style(cx: &mut TestAppContext) {
     let (dir, workbench, cx) = explorer("delete-dialog-style", cx);
-    let user = std::env::temp_dir().join(format!("code-gpui-delete-dialog-style-user-{}", std::process::id()));
+    let user = vfs::env::temp_dir().join(format!("code-gpui-delete-dialog-style-user-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&user).unwrap();
     vfs::fs::write(user.join("settings.json"), r#"{ "window.dialogStyle": "custom" }"#).unwrap();
     workbench.update(cx, |workbench, _| {
@@ -537,7 +537,7 @@ fn a_delete_confirmation_follows_the_dialog_style(cx: &mut TestAppContext) {
 #[gpui::test]
 fn deleting_a_file_dirty_in_another_group_warns_of_unsaved_changes(cx: &mut TestAppContext) {
     let (dir, workbench, cx) = explorer("delete-dirty-other-group", cx);
-    let user = std::env::temp_dir().join(format!("code-gpui-delete-dirty-other-group-user-{}", std::process::id()));
+    let user = vfs::env::temp_dir().join(format!("code-gpui-delete-dirty-other-group-user-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&user).unwrap();
     vfs::fs::write(user.join("settings.json"), r#"{ "window.dialogStyle": "custom" }"#).unwrap();
     workbench.update_in(cx, |workbench, window, cx| {
@@ -561,7 +561,7 @@ fn deleting_a_file_dirty_in_another_group_warns_of_unsaved_changes(cx: &mut Test
 fn a_folder_dropped_on_the_root_is_added_to_the_workspace(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-explorer-add-folder-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-explorer-add-folder-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     for folder in ["User", "a", "dropped"] {
         vfs::fs::create_dir_all(dir.join(folder)).unwrap();
@@ -596,7 +596,7 @@ fn a_folder_dropped_on_the_root_is_added_to_the_workspace(cx: &mut TestAppContex
 fn dragging_a_root_reorders_the_workspace_folders(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-explorer-root-order-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-explorer-root-order-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     for folder in ["User", "one", "two", "three"] {
         vfs::fs::create_dir_all(dir.join(folder)).unwrap();
@@ -751,7 +751,7 @@ fn opening_a_file_reveals_it_unless_auto_reveal_is_off_or_excludes_it(cx: &mut T
     for index in 0..150 {
         vfs::fs::write(dir.join(format!("sub/f{index:03}.txt")), "").unwrap();
     }
-    let user = std::env::temp_dir().join(format!("code-gpui-auto-reveal-user-{}", std::process::id()));
+    let user = vfs::env::temp_dir().join(format!("code-gpui-auto-reveal-user-{}", vfs::process::id()));
     let settings = config::service::Settings::load(config::registry::Registry::with_extensions(&[]), user.clone(), None);
     workbench.update(cx, |workbench, _| *workbench.settings.lock().unwrap() = settings);
     let open = |path: PathBuf, cx: &mut VisualTestContext| {
@@ -823,7 +823,7 @@ fn auto_reveal_centers_a_deep_file_below_the_sticky_rows(cx: &mut TestAppContext
 fn a_file_opened_before_the_first_layout_reveals_once_the_tree_has_its_height(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-explorer-reveal-layout-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-explorer-reveal-layout-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("sub")).unwrap();
     for index in 0..150 {
@@ -878,7 +878,7 @@ fn view_title_and_file_actions_collapse_reveal_and_copy_the_active_file(cx: &mut
     run(&workbench, "workbench.files.action.collapseExplorerFolders", cx);
     assert_eq!(rows(&workbench, cx), ["sub", "a.txt"]);
 
-    let user = std::env::temp_dir().join(format!("code-gpui-title-actions-user-{}", std::process::id()));
+    let user = vfs::env::temp_dir().join(format!("code-gpui-title-actions-user-{}", vfs::process::id()));
     let settings = config::service::Settings::load(config::registry::Registry::with_extensions(&[]), user.clone(), None);
     workbench.update(cx, |workbench, _| {
         *workbench.settings.lock().unwrap() = settings;
@@ -1089,7 +1089,7 @@ fn tree_indent_is_clamped_and_defaults_to_8() {
 #[gpui::test]
 fn list_click_settings_change_what_clicks_do(cx: &mut TestAppContext) {
     let (dir, workbench, cx) = explorer("list-click-settings", cx);
-    let user = std::env::temp_dir().join(format!("code-gpui-list-click-settings-user-{}", std::process::id()));
+    let user = vfs::env::temp_dir().join(format!("code-gpui-list-click-settings-user-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&user).unwrap();
     vfs::fs::write(user.join("settings.json"), r#"{ "workbench.list.openMode": "doubleClick", "workbench.tree.expandMode": "doubleClick", "workbench.list.multiSelectModifier": "alt" }"#).unwrap();
     workbench.update(cx, |workbench, _| {
@@ -1199,7 +1199,7 @@ fn root_command_args(workbench: &gpui::Entity<Workbench>, host: &std::sync::mpsc
 /// `workspace.workspaceFolders` shows it; a `file` root is what it was.
 #[gpui::test]
 fn the_context_menu_hands_a_root_its_uri(cx: &mut TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("explorer-root-uri-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("explorer-root-uri-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("local")).unwrap();
     let vfs_path = Uri::file(&dir.to_string_lossy()).path;
@@ -1241,7 +1241,7 @@ fn the_context_menu_hands_a_root_its_uri(cx: &mut TestAppContext) {
 fn a_vfs_root_has_the_resource_keys_of_its_uri(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-vfs-root-keys-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-vfs-root-keys-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("vfs")).unwrap();
     vfs::fs::write(dir.join("vfs/p.png"), "").unwrap();

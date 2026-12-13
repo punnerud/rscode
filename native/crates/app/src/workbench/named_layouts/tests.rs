@@ -34,7 +34,7 @@ fn window<'a>(name: &str, stored: &[(&str, &str)], cx: &'a mut TestAppContext) -
         let storage = if key.starts_with(LAYOUT_PREFIX) { &stores.profile } else { &stores.workspace };
         storage.lock().unwrap().set(key, (*value).to_owned());
     }
-    let dir = std::env::temp_dir().join(format!("code-gpui-named-layouts-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-named-layouts-{name}-{}", vfs::process::id()));
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     vfs::fs::write(dir.join("User/settings.json"), json!({ ENABLED_SETTING: true }).to_string()).unwrap();
     let settings = config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None);

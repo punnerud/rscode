@@ -19,7 +19,7 @@ fn the_banner_action_takes_the_focus_out_of_the_editor_with_the_banner(cx: &mut 
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-unicode-banner-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-unicode-banner-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("many.ts");
     vfs::fs::write(&file, format!("let a = {}\nlet b", "x\u{430}".repeat(1100))).unwrap();
@@ -52,7 +52,7 @@ fn non_basic_ascii_defaults_on_only_in_an_untrusted_workspace(cx: &mut TestAppCo
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-unicode-trust-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-unicode-trust-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("a.ts");
     vfs::fs::write(&file, "let caf\u{e9} = 1").unwrap();

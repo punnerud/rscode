@@ -18,7 +18,7 @@ const VIEW_TYPE: &str = "test.edit";
 
 fn scratch() -> PathBuf {
     static MADE: AtomicUsize = AtomicUsize::new(0);
-    let dir = std::env::temp_dir().join(format!("rscode-custom-documents-{}-{}", std::process::id(), MADE.fetch_add(1, Ordering::Relaxed)));
+    let dir = vfs::env::temp_dir().join(format!("rscode-custom-documents-{}-{}", vfs::process::id(), MADE.fetch_add(1, Ordering::Relaxed)));
     vfs::fs::create_dir_all(dir.join("folder")).unwrap();
     vfs::fs::create_dir_all(dir.join("user/User")).unwrap();
     vfs::fs::write(dir.join("folder/a.bin"), "a").unwrap();

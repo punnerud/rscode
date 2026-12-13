@@ -622,8 +622,8 @@ mod tests {
     fn a_folder_that_cannot_be_watched_does_not_end_the_session() {
         use std::os::unix::fs::PermissionsExt;
         let settings = Arc::new(Mutex::new(Settings::load(Registry::with_extensions(&[]), PathBuf::from("/nonexistent/User"), None)));
-        let watched = std::env::temp_dir().join(format!("watch-error-{}", std::process::id()));
-        let denied = std::env::temp_dir().join(format!("watch-error-denied-{}", std::process::id()));
+        let watched = vfs::env::temp_dir().join(format!("watch-error-{}", vfs::process::id()));
+        let denied = vfs::env::temp_dir().join(format!("watch-error-denied-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&watched).unwrap();
         vfs::fs::create_dir_all(&denied).unwrap();
         vfs::fs::set_permissions(&denied, vfs::fs::Permissions::from_mode(0o000)).unwrap();

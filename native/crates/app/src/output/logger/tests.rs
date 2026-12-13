@@ -92,7 +92,7 @@ fn console_entries_become_log_lines_like_remote_console_util() {
 
 #[test]
 fn rotating_files_move_up_one_number_and_drop_the_seventh() {
-    let dir = std::env::temp_dir().join(format!("code-gpui-log-rotate-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-log-rotate-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("renderer.log");

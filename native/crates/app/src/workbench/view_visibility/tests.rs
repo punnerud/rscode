@@ -129,7 +129,7 @@ fn the_launch_picker_shrinks_before_the_run_and_debug_title(cx: &mut TestAppCont
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-launch-picker-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-launch-picker-{}", vfs::process::id()));
     let folder = dir.join("folder");
     vfs::fs::create_dir_all(folder.join(".vscode")).unwrap();
     vfs::fs::create_dir_all(dir.join("User")).unwrap();

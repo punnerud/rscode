@@ -33,7 +33,7 @@ fn bounds(workbench: &gpui::Entity<Workbench>, cx: &mut VisualTestContext) -> Ve
 fn folder_stores(name: &str) -> (Stores, std::path::PathBuf) {
     let stores = stores();
     stores.workspace.lock().unwrap().set("workbench.panelpart.activepanelid", OUTPUT_VIEW_ID.to_string());
-    let dir = std::env::temp_dir().join(format!("code-gpui-parts-layout-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-parts-layout-{name}-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     (stores, dir)
 }

@@ -11,7 +11,7 @@ fn workbench_in<'a>(name: &str, cx: &'a mut TestAppContext) -> (gpui::Entity<Wor
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let (sender, receiver) = std::sync::mpsc::channel();
@@ -488,7 +488,7 @@ fn the_count_badge_all_sums_every_repository(cx: &mut TestAppContext) {
 #[gpui::test]
 fn the_active_editor_reveals_its_scm_resource(cx: &mut TestAppContext) {
     let (workbench, _receiver, cx) = workbench_in("scm-auto-reveal", cx);
-    let root = std::env::temp_dir().join(format!("rscode-scm-auto-reveal-{}", std::process::id()));
+    let root = vfs::env::temp_dir().join(format!("rscode-scm-auto-reveal-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&root);
     vfs::fs::create_dir_all(&root).unwrap();
     for name in ["a.txt", "b.txt", "staged.txt"] {

@@ -8,7 +8,7 @@ struct Fixture {
 
 impl Fixture {
     fn new(name: &str) -> Self {
-        let root = std::env::temp_dir().join(format!("cli-process-{name}-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("cli-process-{name}-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&root);
         vfs::fs::create_dir_all(&root).unwrap();
         Fixture { root }

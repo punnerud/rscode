@@ -161,7 +161,7 @@ mod tests {
 
     #[test]
     fn a_default_file_opens_its_folder_with_its_name() {
-        let folder = std::env::temp_dir();
+        let folder = vfs::env::temp_dir();
         assert_eq!(default_location(Some(&folder)), (Some(folder.clone()), None));
         assert_eq!(default_location(Some(&folder.join("no-such-file.txt"))), (Some(folder), Some("no-such-file.txt".to_owned())));
         assert_eq!(default_location(Some(Path::new("name.txt"))), (None, Some("name.txt".to_owned())));

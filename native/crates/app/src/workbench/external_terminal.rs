@@ -80,7 +80,7 @@ impl Workbench {
         if let Some(cwd) = &cwd {
             command.current_dir(cwd);
         }
-        for (key, _) in std::env::vars_os() {
+        for (key, _) in vfs::env::vars_os() {
             if key.to_str().is_some_and(crate::terminal::sanitized_away) {
                 command.env_remove(key);
             }
@@ -126,7 +126,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-native-console-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-native-console-{}", vfs::process::id()));
         let (one, two) = (dir.join("one"), dir.join("two"));
         vfs::fs::create_dir_all(&one).unwrap();
         vfs::fs::create_dir_all(&two).unwrap();

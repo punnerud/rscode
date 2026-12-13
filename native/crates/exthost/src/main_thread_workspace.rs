@@ -163,7 +163,7 @@ mod tests {
 
     #[test]
     fn only_file_folders_are_searched() {
-        let root = std::env::temp_dir();
+        let root = vfs::env::temp_dir();
         let settings = Arc::new(Mutex::new(Settings::load(Registry::with_extensions(&[]), root.join("User"), None)));
         // A `vscode-vfs` folder whose path also exists on this disk must not be searched here.
         let vfs = Uri::new("vscode-vfs", "github", &Uri::file(&root.to_string_lossy()).path, "", "").unwrap();
@@ -183,7 +183,7 @@ mod tests {
     #[cfg(unix)]
     fn workspace_with_logging_rg(name: &str) -> (MainThreadWorkspace, PathBuf, PathBuf) {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("{name}-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("{name}-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&dir);
         let (vfs_root, local_root) = (dir.join("vfs"), dir.join("local"));
         let app = dir.join("app");

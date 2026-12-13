@@ -280,7 +280,7 @@ fn is_session_name(name: &str) -> bool {
 mod tests {
     #[test]
     fn old_log_sessions_are_removed() {
-        let root = std::env::temp_dir().join(format!("code-gpui-logs-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("code-gpui-logs-{}", vfs::process::id()));
         let sessions: Vec<String> = (10..22).map(|day| format!("202601{day}T120000")).collect();
         for name in sessions.iter().chain([&"backup".to_owned()]) {
             vfs::fs::create_dir_all(root.join(name)).unwrap();

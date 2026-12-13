@@ -13,7 +13,7 @@ fn a_shown_model_loses_its_ls_and_ps_and_an_undo_brings_them_back(cx: &mut TestA
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-unusual-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-unusual-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("a.txt");
     vfs::fs::write(&file, "a\u{2028}b\nc\u{2029}").unwrap();
@@ -44,7 +44,7 @@ fn the_question_follows_the_dialog_style(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-unusual-dialog-style-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-unusual-dialog-style-{}", vfs::process::id()));
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     vfs::fs::write(dir.join("User/settings.json"), r#"{ "window.dialogStyle": "custom" }"#).unwrap();
     let file = dir.join("a.txt");

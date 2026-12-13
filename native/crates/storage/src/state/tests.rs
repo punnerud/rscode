@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use super::FileStorage;
 
 fn storage_file(test: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("vsctests-statemainservice-{}-{test}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("vsctests-statemainservice-{}-{test}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("storage.json");

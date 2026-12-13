@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use super::{file, folder};
 
 fn temp(name: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("inside-{name}-{}", std::process::id()));
+    let path = vfs::env::temp_dir().join(format!("inside-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&path);
     vfs::fs::create_dir_all(path.join("target")).unwrap();
     vfs::fs::create_dir_all(path.join("outside")).unwrap();

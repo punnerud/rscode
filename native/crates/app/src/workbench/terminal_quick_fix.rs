@@ -285,7 +285,7 @@ mod tests {
         let written = Rc::new(std::cell::RefCell::new(String::new()));
         let sink = written.clone();
         workbench.update_in(cx, |workbench, window, cx| {
-            let launch = crate::terminal::ShellLaunchConfig { extension_pty: true, cwd: std::env::temp_dir(), ..Default::default() };
+            let launch = crate::terminal::ShellLaunchConfig { extension_pty: true, cwd: vfs::env::temp_dir(), ..Default::default() };
             let id = workbench.add_terminal(launch, None, window, cx);
             workbench.terminal_view.instance_mut(id).unwrap().process_input = Some(Box::new(move |data: &str| sink.borrow_mut().push_str(data)));
             let output = "fatal: The current branch feat has no upstream branch.\r\n\r\n    git push --set-upstream origin feat\r\n\r\n";

@@ -20,7 +20,7 @@ fn focus_view_commands_open_the_explorer_pane_and_focus_it(cx: &mut TestAppConte
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("rscode-focus-view-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("rscode-focus-view-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let workspace = config::workspace::Workspace::folder(dir.clone());
@@ -66,7 +66,7 @@ fn the_top_activity_bar_shows_contributed_containers(cx: &mut TestAppContext) {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../port/fixtures/extensions/activity-bar-containers");
     let containers = scan_extension(&fixtures.join("vscode-containers"), false).unwrap();
     let todo_tree = scan_extension(&fixtures.join("todo-tree"), false).unwrap();
-    let dir = std::env::temp_dir().join(format!("rscode-top-activity-bar-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("rscode-top-activity-bar-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let workspace = config::workspace::Workspace::folder(dir.clone());
@@ -116,7 +116,7 @@ fn a_contributed_container_draws_its_views_as_panes(cx: &mut TestAppContext) {
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../port/fixtures/extensions/activity-bar-containers");
     let containers = scan_extension(&fixtures.join("vscode-containers"), false).unwrap();
-    let dir = std::env::temp_dir().join(format!("rscode-contributed-panes-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("rscode-contributed-panes-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let workspace = config::workspace::Workspace::folder(dir.clone());
@@ -228,7 +228,7 @@ fn testing_draws_contributed_views_as_panes_after_the_test_explorer(cx: &mut Tes
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("rscode-testing-panes-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("rscode-testing-panes-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     let extension_dir = dir.join("extension");
     vfs::fs::create_dir_all(&extension_dir).unwrap();
@@ -597,7 +597,7 @@ fn side_bar_panes_use_the_full_content_height(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("rscode-side-bar-panes-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("rscode-side-bar-panes-{}", vfs::process::id()));
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let settings = Arc::new(Mutex::new(Settings::load(Registry::with_extensions(&[]), dir.join("User"), None)));
     let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), settings, HostSync::new(std::sync::mpsc::channel().0), cx));

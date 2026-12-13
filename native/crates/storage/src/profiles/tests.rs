@@ -14,7 +14,7 @@ struct Fixture {
 }
 
 fn fixture(test: &str) -> Fixture {
-    let root = std::env::temp_dir().join(format!("vsctests-profiles-{}-{test}", std::process::id()));
+    let root = vfs::env::temp_dir().join(format!("vsctests-profiles-{}-{test}", vfs::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).unwrap();
     let state = FileStorage::open(&root.join("storage.json"));

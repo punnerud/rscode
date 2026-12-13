@@ -74,7 +74,7 @@ fn open<'a>(cx: &'a mut TestAppContext, settings_json: &str) -> (gpui::Entity<Wo
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
     static OPENED: AtomicUsize = AtomicUsize::new(0);
-    let dir = std::env::temp_dir().join(format!("code-gpui-auto-save-{}-{}", std::process::id(), OPENED.fetch_add(1, Ordering::Relaxed)));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-auto-save-{}-{}", vfs::process::id(), OPENED.fetch_add(1, Ordering::Relaxed)));
     vfs::fs::create_dir_all(dir.join(".vscode")).unwrap();
     vfs::fs::write(dir.join(".vscode/settings.json"), settings_json).unwrap();
     vfs::fs::write(dir.join("a.txt"), "a").unwrap();
@@ -195,7 +195,7 @@ fn toggling_auto_save_on_saves_a_dirty_file_in_another_group(cx: &mut TestAppCon
 #[gpui::test]
 fn workspace_files_only_leaves_out_a_file_outside_the_folders(cx: &mut TestAppContext) {
     let (workbench, cx, dir) = open(cx, "{}");
-    let outside = std::env::temp_dir().join(format!("code-gpui-auto-save-outside-{}.txt", std::process::id()));
+    let outside = vfs::env::temp_dir().join(format!("code-gpui-auto-save-outside-{}.txt", vfs::process::id()));
     vfs::fs::write(&outside, "o").unwrap();
     workbench.update(cx, |workbench, _| {
         for (key, value) in [("files.autoSave", json!("afterDelay")), ("files.autoSaveDelay", json!(50)), ("files.autoSaveWorkspaceFilesOnly", json!(true))] {

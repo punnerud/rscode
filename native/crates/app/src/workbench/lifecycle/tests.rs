@@ -36,7 +36,7 @@ fn open_on<'a>(cx: &'a mut TestAppContext, settings_json: &str, workspace: fn(Pa
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
     static OPENED: AtomicUsize = AtomicUsize::new(0);
-    let dir = std::env::temp_dir().join(format!("code-gpui-lifecycle-{}-{}", std::process::id(), OPENED.fetch_add(1, Ordering::Relaxed)));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-lifecycle-{}-{}", vfs::process::id(), OPENED.fetch_add(1, Ordering::Relaxed)));
     vfs::fs::create_dir_all(dir.join(".vscode")).unwrap();
     vfs::fs::write(dir.join(".vscode/settings.json"), settings_json).unwrap();
     vfs::fs::create_dir_all(dir.join("User")).unwrap();

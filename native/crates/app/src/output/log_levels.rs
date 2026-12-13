@@ -89,7 +89,7 @@ mod tests {
 
     #[test]
     fn reads_and_writes_argv_log_levels() {
-        let dir = std::env::temp_dir().join(format!("argv-log-levels-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("argv-log-levels-{}", vfs::process::id()));
         let file = dir.join("argv.json");
         vfs::fs::create_dir_all(&dir).unwrap();
         vfs::fs::write(&file, "{\n\t// comment\n\t\"log-level\": [\"debug\", \"Pub.Ext=trace\", \"x=off\", \"bad\"]\n}\n").unwrap();

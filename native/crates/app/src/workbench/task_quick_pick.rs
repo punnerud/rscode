@@ -796,7 +796,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-user-tasks-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-user-tasks-{}", vfs::process::id()));
         vfs::fs::create_dir_all(dir.join("User")).unwrap();
         vfs::fs::write(dir.join("User/settings.json"), r#"{ "editor.insertSpaces": true, "editor.tabSize": 4 }"#).unwrap();
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, crate::languages::Languages::new(&[]), crate::default_settings(), crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx));
@@ -834,7 +834,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-user-task-list-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-user-task-list-{}", vfs::process::id()));
         let folder = dir.join("folder");
         vfs::fs::create_dir_all(folder.join(".vscode")).unwrap();
         vfs::fs::create_dir_all(dir.join("User")).unwrap();
@@ -873,7 +873,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-task-pins-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-task-pins-{}", vfs::process::id()));
         let folder = dir.join("folder");
         vfs::fs::create_dir_all(folder.join(".vscode")).unwrap();
         vfs::fs::create_dir_all(dir.join("User")).unwrap();

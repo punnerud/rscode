@@ -107,7 +107,7 @@ pub(super) fn backup_home(user_data: &Path, workspace: BackupWorkspace) -> PathB
 }
 
 fn rand_below_1000() -> u32 {
-    std::collections::hash_map::RandomState::new().hash_one(std::process::id()) as u32 % 1000
+    std::collections::hash_map::RandomState::new().hash_one(vfs::process::id()) as u32 % 1000
 }
 
 fn file_uri(path: &Path) -> String {

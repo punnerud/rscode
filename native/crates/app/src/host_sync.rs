@@ -1081,7 +1081,7 @@ mod tests {
         use web_time::{Duration, Instant};
 
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
-        let folder = std::env::temp_dir().join(format!("code-gpui-live-{}", std::process::id()));
+        let folder = vfs::env::temp_dir().join(format!("code-gpui-live-{}", vfs::process::id()));
         vfs::fs::create_dir_all(folder.join("src")).unwrap();
         vfs::fs::write(folder.join("src/main.ts"), "export const answer = 42;\n").unwrap();
         // Built extensions, as main.rs reads them; port/tools/pixel-check points this at the reference checkout.

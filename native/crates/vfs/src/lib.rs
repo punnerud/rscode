@@ -93,3 +93,41 @@ pub fn read_link(path: impl AsRef<Path>) -> io::Result<PathBuf> {
 pub fn read_dir(path: impl AsRef<Path>) -> io::Result<fs::ReadDir> {
     fs::read_dir(path)
 }
+
+/// `std::env`'s calls that panic or fail in the browser, which has no environment: no variable is set, the working
+/// directory is the root and the temporary folder is `/tmp`, both in the tree.
+pub mod env {
+    #[cfg(not(target_family = "wasm"))]
+    pub use std::env::{current_dir, temp_dir, vars, vars_os};
+
+    #[cfg(target_family = "wasm")]
+    pub fn vars() -> std::vec::IntoIter<(String, String)> {
+        Vec::new().into_iter()
+    }
+
+    #[cfg(target_family = "wasm")]
+    pub fn vars_os() -> std::vec::IntoIter<(std::ffi::OsString, std::ffi::OsString)> {
+        Vec::new().into_iter()
+    }
+
+    #[cfg(target_family = "wasm")]
+    pub fn current_dir() -> std::io::Result<std::path::PathBuf> {
+        Ok(std::path::PathBuf::from("/"))
+    }
+
+    #[cfg(target_family = "wasm")]
+    pub fn temp_dir() -> std::path::PathBuf {
+        std::path::PathBuf::from("/tmp")
+    }
+}
+
+/// `std::process::id`, which panics in the browser: the page is one process, numbered 1.
+pub mod process {
+    #[cfg(not(target_family = "wasm"))]
+    pub use std::process::id;
+
+    #[cfg(target_family = "wasm")]
+    pub fn id() -> u32 {
+        1
+    }
+}

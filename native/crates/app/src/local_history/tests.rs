@@ -5,7 +5,7 @@ fn limits() -> Limits {
 }
 
 fn setup(name: &str) -> (PathBuf, PathBuf, PathBuf) {
-    let dir = std::env::temp_dir().join(format!("local-history-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("local-history-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("notes.txt");

@@ -202,7 +202,7 @@ pub(super) mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-settings-import-pick-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-settings-import-pick-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&dir);
         let source = Source { name: "Cursor", user_dir: dir.join("Cursor/User"), extensions_dir: dir.join(".cursor/extensions"), shared_dir: dir.join(".cursor-shared") };
         vfs::fs::create_dir_all(&source.user_dir).unwrap();
@@ -277,7 +277,7 @@ pub(super) mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = crate::theme::load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-settings-import-{name}-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-settings-import-{name}-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&dir);
         let user = dir.join("data/User");
         vfs::fs::create_dir_all(&user).unwrap();

@@ -132,7 +132,7 @@ pub fn handle_launches(mut launches: UnboundedReceiver<Launch>, cx: &mut App) {
 
 /// `getMainDiagnostics`: the open windows with their titles and folders, and the extension hosts by name.
 fn main_diagnostics(cx: &mut App) -> crate::diagnostics::MainDiagnostics {
-    let main_pid = std::process::id();
+    let main_pid = vfs::process::id();
     let mut windows = Vec::new();
     for handle in cx.windows().into_iter().filter_map(|handle| handle.downcast::<crate::workbench::Workbench>()) {
         let _ = handle.update(cx, |workbench, _, _| {
@@ -221,7 +221,7 @@ mod tests {
 
     #[test]
     fn a_second_instance_hands_its_arguments_to_the_first() {
-        let dir = std::env::temp_dir().join(format!("rscode-launch-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("rscode-launch-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let socket = socket_path(&dir);
         assert!(!send_to_running_instance(&socket, &[], &dir), "nothing listens yet");
@@ -251,13 +251,13 @@ mod tests {
     fn the_main_diagnostics_list_each_window_with_its_folders(cx: &mut gpui::TestAppContext) {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let theme = crate::theme::load_theme(&[exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-        let folder = std::env::temp_dir().join(format!("rscode-launch-diagnostics-{}", std::process::id()));
+        let folder = vfs::env::temp_dir().join(format!("rscode-launch-diagnostics-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&folder).unwrap();
         let workspace = config::workspace::Workspace::folder(folder.clone());
         let (workbench, cx) = cx.add_window_view(|_, cx| crate::workbench::Workbench::new(theme, app_root.clone(), Some(workspace), crate::languages::Languages::new(&[]), crate::default_settings(), crate::host_sync::HostSync::new(std::sync::mpsc::channel().0), cx));
         let title = workbench.read_with(cx, |workbench, _| workbench.window_title());
         let windows: Vec<_> = cx.cx.update(main_diagnostics).windows.into_iter().map(|window| (window.pid, window.title, window.folders)).collect();
-        assert_eq!(windows, [(std::process::id(), title, vec![crate::diagnostics::DiagnosticsFolder::Local(folder.clone())])]);
+        assert_eq!(windows, [(vfs::process::id(), title, vec![crate::diagnostics::DiagnosticsFolder::Local(folder.clone())])]);
         vfs::fs::remove_dir_all(folder).unwrap();
     }
 }

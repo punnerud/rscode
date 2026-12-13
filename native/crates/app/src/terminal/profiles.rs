@@ -179,7 +179,7 @@ fn list_wsl_distros() -> Vec<String> {
     if build.is_none_or(|build| build < 19041) {
         return Vec::new();
     }
-    let env: HashMap<String, String> = std::env::vars().collect();
+    let env: HashMap<String, String> = vfs::env::vars().collect();
     let mut command = Command::new(format!("{}\\wsl.exe", system32(&env)));
     // WSL_UTF8=0 keeps the output UTF-16 when the user set it (vscode#276253); 0x08000000 is CREATE_NO_WINDOW.
     command.args(["-l", "-q"]).env("WSL_UTF8", "0").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).creation_flags(0x0800_0000);
@@ -432,7 +432,7 @@ mod tests {
 
     #[test]
     fn profiles_come_from_etc_shells_and_settings() {
-        let dir = std::env::temp_dir().join(format!("code-gpui-profiles-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-profiles-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         for name in ["bash", "zsh"] {
             vfs::fs::write(dir.join(name), "").unwrap();
@@ -458,7 +458,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn windows_profiles_find_powershell_git_bash_and_cmd() {
-        let root = std::env::temp_dir().join(format!("code-gpui-windows-profiles-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("code-gpui-windows-profiles-{}", vfs::process::id()));
         let program_files = root.join("Program Files");
         let files = ["Windows\\System32\\cmd.exe", "Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "Program Files\\PowerShell\\6\\pwsh.exe", "Program Files\\PowerShell\\7\\pwsh.exe", "Program Files\\Git\\bin\\bash.exe"];
         for file in files {
@@ -488,7 +488,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn windows_profiles_add_cmder_and_the_wsl_distros() {
-        let root = std::env::temp_dir().join(format!("code-gpui-windows-wsl-profiles-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("code-gpui-windows-wsl-profiles-{}", vfs::process::id()));
         let system32 = root.join("Windows\\System32");
         vfs::fs::create_dir_all(&system32).unwrap();
         vfs::fs::write(system32.join("cmd.exe"), "").unwrap();

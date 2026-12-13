@@ -17,7 +17,7 @@ fn open(cx: &mut TestAppContext, supports_resolve: bool) -> (gpui::Entity<Workbe
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-rename-{}-{}", std::process::id(), crate::test_name()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-rename-{}-{}", vfs::process::id(), crate::test_name()));
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("a.txt"), "main();\nfunction main() {}\n").unwrap();
     let workspace = config::workspace::Workspace::folder(dir.clone());

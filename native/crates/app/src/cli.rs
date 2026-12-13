@@ -127,11 +127,11 @@ pub fn main(process_args: Vec<String>, user_data: &Path, working_dir: &Path, app
 /// and `--status` print the app's output: upstream redirects `open`'s to temp files, the port runs the binary.
 fn spawn_app(argv: &[String], shows_output: bool) -> std::io::Result<std::process::Child> {
     let exe = std::env::current_exe()?;
-    let mut env: Vec<(String, String)> = std::env::vars().filter(|(key, _)| key != "ELECTRON_RUN_AS_NODE" && key != "_").collect();
+    let mut env: Vec<(String, String)> = vfs::env::vars().filter(|(key, _)| key != "ELECTRON_RUN_AS_NODE" && key != "_").collect();
     env.push(("VSCODE_CLI".into(), "1".into()));
     // bootstrap-node.ts `setupCurrentWorkingDirectory`.
     if !env.iter().any(|(key, _)| key == "VSCODE_CWD") {
-        env.push(("VSCODE_CWD".into(), std::env::current_dir()?.to_string_lossy().into_owned()));
+        env.push(("VSCODE_CWD".into(), vfs::env::current_dir()?.to_string_lossy().into_owned()));
     }
     env.push(("ELECTRON_NO_ATTACH_CONSOLE".into(), "1".into()));
     let bundled = exe.parent().and_then(Path::parent).is_some_and(|contents| vfs::is_file(contents.join("Info.plist")));
@@ -180,7 +180,7 @@ fn wait_until_deleted(marker: Option<&Path>, child: &mut std::process::Child) {
 /// extpath.ts `randomPath(tmpdir(), prefix, length)`.
 fn random_path(prefix: &str, length: usize) -> PathBuf {
     let name = crate::local_history::random_name(length);
-    std::env::temp_dir().join(if prefix.is_empty() { name } else { format!("{prefix}-{name}") })
+    vfs::env::temp_dir().join(if prefix.is_empty() { name } else { format!("{prefix}-{name}") })
 }
 
 /// stdin.ts `createStdInFile` and wait.ts `createWaitMarkerFileSync`: mode 0600 (vscode-remote-release 9048), and a
@@ -405,7 +405,7 @@ mod tests {
 
     #[test]
     fn piped_input_is_written_as_text_of_the_terminal_encoding() {
-        let path = std::env::temp_dir().join(format!("rscode-cli-stdin-{}", std::process::id()));
+        let path = vfs::env::temp_dir().join(format!("rscode-cli-stdin-{}", vfs::process::id()));
         let file = vfs::fs::File::create(&path).unwrap();
         super::copy_stdin(&[b'G', 0xFC, b'n'][..], file, "iso88591");
         assert_eq!(vfs::fs::read_to_string(&path).unwrap(), "Gün");
@@ -414,7 +414,7 @@ mod tests {
 
     #[test]
     fn uninstall_extension_runs_in_the_cli_without_the_app() {
-        let root = std::env::temp_dir().join(format!("rscode-cli-uninstall-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("rscode-cli-uninstall-{}", vfs::process::id()));
         let extensions = root.join("extensions");
         vfs::fs::create_dir_all(extensions.join("port.sample-1.0.0")).unwrap();
         let manifest = serde_json::json!({ "name": "sample", "publisher": "port", "version": "1.0.0", "engines": { "vscode": "^1.80.0" } });

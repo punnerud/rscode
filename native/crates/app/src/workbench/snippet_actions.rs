@@ -610,7 +610,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = exthost::scan::scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-snippet-actions-{}-{}", std::process::id(), crate::test_name()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-snippet-actions-{}-{}", vfs::process::id(), crate::test_name()));
         let _ = vfs::fs::remove_dir_all(&dir);
         vfs::fs::create_dir_all(dir.join("User/snippets")).unwrap();
         vfs::fs::write(dir.join("a.txt"), "word").unwrap();
@@ -689,7 +689,7 @@ mod tests {
 
     #[test]
     fn snippet_file_names_get_the_extension_and_are_checked() {
-        let folder = std::env::temp_dir().join(format!("snippet-names-{}", std::process::id()));
+        let folder = vfs::env::temp_dir().join(format!("snippet-names-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&folder).unwrap();
         vfs::fs::write(folder.join("taken.code-snippets"), "{}").unwrap();
         assert_eq!(snippet_file_path(&folder, "mine"), folder.join("mine.code-snippets"));

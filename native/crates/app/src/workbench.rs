@@ -2472,7 +2472,7 @@ fn is_tahoe_or_newer() -> bool {
 /// written once to the temporary folder.
 fn letterpress_path() -> String {
     static PATH: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
-        let path = std::env::temp_dir().join(format!("rscode-letterpress-{}.svg", std::process::id()));
+        let path = vfs::env::temp_dir().join(format!("rscode-letterpress-{}.svg", vfs::process::id()));
         vfs::fs::write(&path, include_str!("workbench/letterpress.svg")).expect("the temporary folder is writable");
         path.to_string_lossy().into_owned()
     });
@@ -2553,7 +2553,7 @@ mod tests {
         let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../port/fixtures/workspace");
         let host = HostSync::new(std::sync::mpsc::channel().0);
         let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), Some(Workspace::folder(folder)), Languages::new(&[]), crate::default_settings(), host, cx));
-        let user = std::env::temp_dir().join(format!("rscode-{}-{}", crate::test_name(), std::process::id())).join("User");
+        let user = vfs::env::temp_dir().join(format!("rscode-{}-{}", crate::test_name(), vfs::process::id())).join("User");
         workbench.update(cx, |workbench, _| {
             workbench.settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), user, None)));
         });
@@ -2624,7 +2624,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-keys-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-keys-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.txt");
         vfs::fs::write(&file, "ab\ncd").unwrap();
@@ -2662,7 +2662,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-save-participants-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-save-participants-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.txt");
         vfs::fs::write(&file, "ab  \ncd\n\n\n").unwrap();
@@ -2697,7 +2697,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-tab-focus-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-tab-focus-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.txt");
         vfs::fs::write(&file, "ab").unwrap();
@@ -2735,7 +2735,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-keybindings-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-keybindings-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.txt");
         vfs::fs::write(&file, "abc").unwrap();
@@ -2780,7 +2780,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-folding-keys-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-folding-keys-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.txt");
         vfs::fs::write(&file, "a\n  b\n    c\n  d\ne\n  f").unwrap();
@@ -2840,7 +2840,7 @@ mod tests {
         host.installed_extensions_registered = true;
         let (workbench, cx) = cx.add_window_view(|window, cx| {
             let mut workbench = Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), crate::default_settings(), host, cx);
-            workbench.load_keybindings(crate::keybindings::default_keybindings(&[]), std::env::temp_dir().join("code-gpui-fold-cursor-keybindings.json"));
+            workbench.load_keybindings(crate::keybindings::default_keybindings(&[]), vfs::env::temp_dir().join("code-gpui-fold-cursor-keybindings.json"));
             workbench.open_file(file.clone(), true, window, cx);
             workbench
         });
@@ -2872,7 +2872,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-anchor-keys-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-anchor-keys-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.txt");
         vfs::fs::write(&file, "hello\nworld").unwrap();
@@ -2909,7 +2909,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-anchor-reveal-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-anchor-reveal-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.txt");
         vfs::fs::write(&file, (1..=300).map(|line| format!("line {line}\n")).collect::<String>()).unwrap();
@@ -2941,7 +2941,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-text-drag-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-text-drag-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.txt");
         vfs::fs::write(&file, "Port notes for\nthe editor").unwrap();
@@ -2985,7 +2985,7 @@ mod tests {
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
         let typescript = scan_extension(&app_root.join("extensions/typescript-basics"), true).unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-comment-keys-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-comment-keys-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.ts");
         vfs::fs::write(&file, "let a = 1;\n    let b = 2;").unwrap();
@@ -3028,7 +3028,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-line-keys-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-line-keys-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.txt");
         vfs::fs::write(&file, "one\ntwo\nthree").unwrap();
@@ -3065,7 +3065,7 @@ mod tests {
         let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
         let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
         let theme = load_theme(&[themes], "Dark Modern").unwrap();
-        let dir = std::env::temp_dir().join(format!("code-gpui-find-{}", std::process::id()));
+        let dir = vfs::env::temp_dir().join(format!("code-gpui-find-{}", vfs::process::id()));
         vfs::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a.txt");
         vfs::fs::write(&file, "the cat\nand the dog\nthe end").unwrap();

@@ -18,7 +18,7 @@ fn open(cx: &mut TestAppContext) -> (gpui::Entity<Workbench>, &mut VisualTestCon
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
     // A folder per test: one test's b.ts would show in the explorer of another running at once.
-    let dir = std::env::temp_dir().join(format!("code-gpui-code-lens-{}-{:?}", std::process::id(), std::thread::current().id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-code-lens-{}-{:?}", vfs::process::id(), std::thread::current().id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("a.ts"), "function a() {}\n  function b() {}\nc\n").unwrap();
     let workspace = config::workspace::Workspace::folder(dir.clone());

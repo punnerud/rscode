@@ -65,7 +65,7 @@ impl Drop for Fixture {
 /// A workbench whose user `extensions.stores` are `stores` (none for null), with custom dialogs and the side bar
 /// showing; the host is a channel.
 fn workbench_on_stores<'a>(name: &str, stores: serde_json::Value, cx: &'a mut gpui::TestAppContext) -> (Fixture, gpui::Entity<Workbench>, &'a mut gpui::VisualTestContext) {
-    let dir = std::env::temp_dir().join(format!("code-gpui-stores-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-stores-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     let user = dir.join("data/User");
     vfs::fs::create_dir_all(&user).unwrap();

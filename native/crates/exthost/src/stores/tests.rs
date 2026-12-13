@@ -20,7 +20,7 @@ fn ids<'a>(stores: impl Iterator<Item = &'a Store>) -> Vec<&'a str> {
 }
 
 fn temp(name: &str) -> PathBuf {
-    let folder = std::env::temp_dir().join(format!("stores-{name}-{}", std::process::id()));
+    let folder = vfs::env::temp_dir().join(format!("stores-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&folder);
     vfs::fs::create_dir_all(&folder).unwrap();
     folder

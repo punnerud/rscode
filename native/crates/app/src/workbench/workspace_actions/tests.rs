@@ -13,7 +13,7 @@ use crate::workbench::Workbench;
 /// An empty window whose user settings are `settings`, over a fresh `rscode-open-<name>` folder holding
 /// `project/a.txt`.
 fn workbench_with<'a>(name: &str, settings: &str, cx: &'a mut TestAppContext) -> (PathBuf, gpui::Entity<Workbench>, &'a mut VisualTestContext) {
-    let dir = std::env::temp_dir().join(format!("rscode-open-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("rscode-open-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     vfs::fs::create_dir_all(dir.join("project")).unwrap();

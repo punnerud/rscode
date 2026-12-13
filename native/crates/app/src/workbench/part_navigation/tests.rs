@@ -19,7 +19,7 @@ fn f6_walks_the_visible_parts(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-f6-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-f6-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("a.txt"), "one\n").unwrap();
     let workspace = Workspace::open(dir.clone());
@@ -58,7 +58,7 @@ fn tab_walks_the_parts_in_the_dom_order(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-tab-order-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-tab-order-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     vfs::fs::write(dir.join("a.txt"), "one\n").unwrap();
     let workspace = Workspace::open(dir.clone());

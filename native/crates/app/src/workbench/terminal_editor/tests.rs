@@ -24,7 +24,7 @@ fn menu_titles(workbench: &Workbench) -> Vec<String> {
 fn terminals_move_between_the_editor_area_and_the_panel(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-terminal-editor-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-terminal-editor-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
@@ -77,7 +77,7 @@ fn terminals_move_between_the_editor_area_and_the_panel(cx: &mut TestAppContext)
 fn a_panel_terminal_moves_into_a_new_editor_window(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-terminal-new-window-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-terminal-new-window-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
@@ -276,7 +276,7 @@ thread_local! {
 fn paste_workbench<'a>(cx: &'a mut TestAppContext, name: &str, settings: &str) -> (gpui::Entity<Workbench>, &'a mut gpui::VisualTestContext, std::path::PathBuf) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-{name}-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-{name}-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(dir.join("User")).unwrap();
     let comma = if settings.is_empty() { "" } else { ", " };
@@ -296,7 +296,7 @@ fn paste_workbench<'a>(cx: &'a mut TestAppContext, name: &str, settings: &str) -
 
 /// A terminal on an extension pty whose process input goes to `received`.
 fn extension_terminal(workbench: &mut Workbench, location: crate::workbench::terminal_view::TerminalLocation, received: std::rc::Rc<std::cell::RefCell<String>>, window: &mut gpui::Window, cx: &mut gpui::Context<Workbench>) -> u32 {
-    let launch = crate::terminal::ShellLaunchConfig { extension_pty: true, cwd: std::env::temp_dir(), ..Default::default() };
+    let launch = crate::terminal::ShellLaunchConfig { extension_pty: true, cwd: vfs::env::temp_dir(), ..Default::default() };
     let id = workbench.add_terminal_at(launch, location, window, cx);
     workbench.terminal_view.instance_mut(id).unwrap().process_input = Some(Box::new(move |data: &str| received.borrow_mut().push_str(data)));
     id
@@ -686,7 +686,7 @@ fn a_default_linux_middle_click_pastes_the_selection_clipboard(cx: &mut TestAppC
 fn a_terminal_tab_changes_its_color_and_icon(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
-    let dir = std::env::temp_dir().join(format!("code-gpui-terminal-editor-pickers-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-terminal-editor-pickers-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
@@ -754,7 +754,7 @@ fn a_terminal_tab_changes_its_color_and_icon(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_terminal_editor_revives_with_its_history_after_a_restart(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
-    let dir = std::env::temp_dir().join(format!("code-gpui-terminal-editor-restore-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-terminal-editor-restore-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
@@ -803,7 +803,7 @@ fn a_terminal_editor_revives_with_its_history_after_a_restart(cx: &mut TestAppCo
 #[gpui::test]
 fn panel_terminals_revive_in_their_groups_after_a_restart(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
-    let dir = std::env::temp_dir().join(format!("code-gpui-terminal-panel-restore-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-terminal-panel-restore-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&dir);
     vfs::fs::create_dir_all(&dir).unwrap();
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
@@ -909,7 +909,7 @@ fn new_with_profile_creates_the_named_profile(cx: &mut TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let theme = load_theme(&[scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap()], "Dark Modern").unwrap();
     let (sender, _messages) = std::sync::mpsc::channel();
-    let dir = std::env::temp_dir().join(format!("code-gpui-new-with-profile-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("code-gpui-new-with-profile-{}", vfs::process::id()));
     let settings = std::sync::Arc::new(std::sync::Mutex::new(config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None)));
     let (workbench, cx) = cx.add_window_view(|_, cx| Workbench::new(theme, app_root.clone(), None, Languages::new(&[]), settings, HostSync::new(sender), cx));
     workbench.update_in(cx, |workbench, window, cx| {

@@ -20,7 +20,7 @@ struct TempHome(PathBuf);
 impl TempHome {
     fn new(name: &str) -> Self {
         let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        let path = std::env::temp_dir().join(format!("terminal-history-{name}-{}-{nanos}", std::process::id()));
+        let path = vfs::env::temp_dir().join(format!("terminal-history-{name}-{}-{nanos}", vfs::process::id()));
         vfs::fs::create_dir_all(&path).unwrap();
         TempHome(path)
     }

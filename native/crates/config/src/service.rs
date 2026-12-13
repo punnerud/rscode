@@ -887,7 +887,7 @@ mod tests {
         }
 
         fn with_workspace(name: &str, workspace: impl FnOnce(&Path) -> Option<Workspace>) -> Fixture {
-            let root = std::env::temp_dir().join(format!("config-service-{name}-{}", std::process::id()));
+            let root = vfs::env::temp_dir().join(format!("config-service-{name}-{}", vfs::process::id()));
             let _ = vfs::fs::remove_dir_all(&root);
             vfs::fs::create_dir_all(root.join("folder")).unwrap();
             let mut registry = Registry::core();
@@ -1182,7 +1182,7 @@ mod tests {
     /// platform/configuration's configurationService.test.ts cases that read one user settings file.
     #[test]
     fn platform_configuration_service_cases() {
-        let root = std::env::temp_dir().join(format!("config-service-platform-{}", std::process::id()));
+        let root = vfs::env::temp_dir().join(format!("config-service-platform-{}", vfs::process::id()));
         let _ = vfs::fs::remove_dir_all(&root);
         let load = || {
             let mut registry = Registry::core();

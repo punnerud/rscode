@@ -17,7 +17,7 @@ fn profile(root: &Path, id: &str) -> Profile {
 
 #[test]
 fn a_template_carries_the_profile_without_machine_settings_and_applies_to_another() {
-    let root = std::env::temp_dir().join(format!("app-profile-template-{}", std::process::id()));
+    let root = vfs::env::temp_dir().join(format!("app-profile-template-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&root);
     let (from, to) = (profile(&root, "from"), profile(&root, "to"));
     let configuration = config::service::Settings::load(registry(), root.join("User"), None).configuration;

@@ -107,7 +107,7 @@ fn trusting_the_parent_folder_stores_the_parent() {
 
 #[test]
 fn a_workspace_file_needs_its_folders_and_itself_trusted() {
-    let dir = std::env::temp_dir().join(format!("trust-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("trust-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("a.code-workspace");
     vfs::fs::write(&file, r#"{ "folders": [{ "path": "/One" }, { "path": "/Two" }] }"#).unwrap();
@@ -304,7 +304,7 @@ fn a_remote_folder_is_trusted_by_an_entry_stored_with_either_drive_case() {
 
 #[test]
 fn no_parent_folder_trust_for_a_workspace_file_without_folders() {
-    let dir = std::env::temp_dir().join(format!("trust-parent-{}", std::process::id()));
+    let dir = vfs::env::temp_dir().join(format!("trust-parent-{}", vfs::process::id()));
     vfs::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("empty.code-workspace");
     vfs::fs::write(&file, r#"{ "folders": [] }"#).unwrap();
@@ -374,7 +374,7 @@ fn trusting_a_unc_folder_stores_its_host_as_the_authority() {
 #[test]
 fn an_untitled_workspace_file_is_not_a_workspace_uri() {
     // workspaceTrust.ts `getWorkspaceUris` adds the workspace file only when `isSavedWorkspace`.
-    let user_data = std::env::temp_dir().join(format!("trust-untitled-{}", std::process::id()));
+    let user_data = vfs::env::temp_dir().join(format!("trust-untitled-{}", vfs::process::id()));
     let file = user_data.join("Workspaces").join("1700000000000").join("workspace.json");
     vfs::fs::create_dir_all(file.parent().unwrap()).unwrap();
     vfs::fs::write(&file, r#"{ "folders": [{ "path": "/One" }] }"#).unwrap();

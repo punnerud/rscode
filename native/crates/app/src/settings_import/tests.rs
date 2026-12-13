@@ -47,7 +47,7 @@ fn reads_cursor_and_vscodium() {
 
 #[test]
 fn writes_into_the_profile_keeping_what_it_has() {
-    let root = std::env::temp_dir().join(format!("app-settings-import-{}", std::process::id()));
+    let root = vfs::env::temp_dir().join(format!("app-settings-import-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&root);
     vfs::fs::create_dir_all(root.join("snippets")).unwrap();
     vfs::fs::write(root.join("settings.json"), "{\n\t// mine\n\t\"editor.fontSize\": 12,\n\t\"files.trimTrailingWhitespace\": true\n}").unwrap();
@@ -76,7 +76,7 @@ fn writes_into_the_profile_keeping_what_it_has() {
 /// A profile without keybindings gets `keybindings.json` as the user wrote it: its comments stay.
 #[test]
 fn an_empty_profile_takes_keybindings_json_with_its_comments() {
-    let root = std::env::temp_dir().join(format!("app-settings-import-comments-{}", std::process::id()));
+    let root = vfs::env::temp_dir().join(format!("app-settings-import-comments-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&root);
     vfs::fs::create_dir_all(&root).unwrap();
     let configuration = config::service::Settings::load(config::registry::Registry::core(), root.join("User"), None).configuration;
@@ -104,7 +104,7 @@ fn finds_an_extensions_folder_by_extensions_json_else_by_its_manifest() {
 /// database is opened read-only.
 #[test]
 fn reads_the_disabled_extensions() {
-    let home = std::env::temp_dir().join(format!("app-settings-import-disabled-{}", std::process::id()));
+    let home = vfs::env::temp_dir().join(format!("app-settings-import-disabled-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&home);
     let source = Source { name: "VS Code", user_dir: home.join("Code/User"), extensions_dir: home.join(".vscode/extensions"), shared_dir: home.join(".vscode-shared") };
     vfs::fs::create_dir_all(source.user_dir.join("globalStorage")).unwrap();
@@ -125,7 +125,7 @@ fn reads_the_disabled_extensions() {
 /// storage, where Cursor's older VS Code keeps it; remote entries and ones of no known kind are left out.
 #[test]
 fn reads_the_recently_opened_from_the_shared_storage_else_the_global_one() {
-    let home = std::env::temp_dir().join(format!("app-settings-import-recent-{}", std::process::id()));
+    let home = vfs::env::temp_dir().join(format!("app-settings-import-recent-{}", vfs::process::id()));
     let _ = vfs::fs::remove_dir_all(&home);
     let source = Source { name: "VS Code", user_dir: home.join("Code/User"), extensions_dir: home.join(".vscode/extensions"), shared_dir: home.join(".vscode-shared") };
     vfs::fs::create_dir_all(source.user_dir.join("globalStorage")).unwrap();

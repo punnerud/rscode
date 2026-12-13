@@ -769,7 +769,7 @@ impl Workbench {
     pub(super) fn default_terminal_profile(&self) -> Profile {
         let profiles = self.terminal_profiles();
         let default_name = self.setting(&profiles::setting("defaultProfile"));
-        let env: HashMap<String, String> = std::env::vars().collect();
+        let env: HashMap<String, String> = vfs::env::vars().collect();
         profiles::default_profile(&profiles, default_name.as_str(), &profiles::system_shell(&env))
     }
 
@@ -777,7 +777,7 @@ impl Workbench {
         let configured = self.setting(&profiles::setting("profiles"));
         if cfg!(windows) {
             let wsl = if self.setting("terminal.integrated.useWslProfiles") == false { Vec::new() } else { profiles::wsl_distros() };
-            return profiles::detect_windows(&configured, &std::env::vars().collect(), &wsl);
+            return profiles::detect_windows(&configured, &vfs::env::vars().collect(), &wsl);
         }
         let shells = vfs::fs::read_to_string("/etc/shells").unwrap_or_default();
         profiles::detect(&configured, &shells, std::env::var("PATH").ok().as_deref())
@@ -895,7 +895,7 @@ impl Workbench {
             _ => HashMap::new(),
         };
         let detect_locale = self.setting("terminal.integrated.detectLocale");
-        create_environment(std::env::vars(), &[configured_env, launch_env.clone()], &crate::VERSION, "en", detect_locale.as_str().unwrap_or("auto"))
+        create_environment(vfs::env::vars(), &[configured_env, launch_env.clone()], &crate::VERSION, "en", detect_locale.as_str().unwrap_or("auto"))
     }
 
     /// The PTY's output reaches the instance in the order it was read; the exit follows the last read.

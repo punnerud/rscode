@@ -85,7 +85,7 @@ fn indent_levels_and_keybindings_of_kinds() {
 /// The test's own folder: tests run in parallel threads named after them, and share no files.
 fn test_dir() -> PathBuf {
     let test = std::thread::current().name().unwrap_or("main").replace("::", "-");
-    std::env::temp_dir().join(format!("code-gpui-code-actions-{}-{test}", std::process::id()))
+    vfs::env::temp_dir().join(format!("code-gpui-code-actions-{}-{test}", vfs::process::id()))
 }
 
 /// A folder with `a.ts` holding `text`, open with the cursor at its start, with one code action provider.
