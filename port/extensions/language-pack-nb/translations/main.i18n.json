@@ -270,7 +270,7 @@
 			"cmd.toggle2": "Brødsmulesti"
 		},
 		"vs/workbench/browser/parts/editor/diffEditorCommands": {
-			"compare": "Sammenlign",
+			"compare": "Sammenligning",
 			"compare.nextChange": "Gå til neste endring",
 			"compare.openSide": "Åpne aktiv diff-side",
 			"compare.previousChange": "Gå til forrige endring",
@@ -688,7 +688,6 @@
 			"manageChat": "Administrer Copilot-innstillinger",
 			"openChat": "Åpne chat",
 			"openChatFeatureSettings": "Chatinnstillinger",
-			"openChatMode": "Åpne chat (rediger)",
 			"resetTrustedTools": "Tilbakestill verktøybekreftelser",
 			"showCopilotUsageExtensions": "Vis utvidelser som bruker Copilot",
 			"toggleChat": "Slå av/på chat"
@@ -1100,7 +1099,6 @@
 			"disconnect": "Koble fra",
 			"disconnectSuspend": "Koble fra og sett på vent",
 			"nextDebugConsole": "Fokuser på neste feilsøkingskonsoll",
-			"openLaunchJson": "Åpne «launch.json»",
 			"openLoadedScript": "Åpne innlastet skript...",
 			"pauseDebug": "Pause",
 			"prevDebugConsole": "Fokuser på forrige feilsøkingskonsoll",
@@ -1176,7 +1174,7 @@
 			"showLanguageExtensionsShort": "Språkutvidelser",
 			"showPopularExtensions": "Vis populære utvidelser",
 			"showRecommendedExtensions": "Vis anbefalte utvidelser",
-			"showRecommendedKeymapExtensionsShort": "Tastaturoppsett",
+			"showRecommendedKeymapExtensionsShort": "Tastetilordninger",
 			"showWorkspaceUnsupportedExtensions": "Vis utvidelser som ikke støttes av arbeidsområdet",
 			"updateAll": "Oppdater alle utvidelser",
 			"workbench.extensions.action.addToWorkspaceFolderIgnoredRecommendations": "Legg til utvidelse i ignorerte anbefalinger for arbeidsområdemappen",
@@ -1290,7 +1288,8 @@
 		"vs/workbench/contrib/files/browser/workspaceWatcher": {
 			"enospcError": "Kan ikke overvåke filendringer. Følg lenken til instruksjonene for å løse problemet.",
 			"eshutdownError": "Overvåkingen av filendringer stoppet uventet. Overvåkingen kan komme i gang igjen hvis du laster inn vinduet på nytt, med mindre arbeidsområdet ikke kan overvåkes for filendringer.",
-			"learnMore": "Instruksjoner"
+			"learnMore": "Instruksjoner",
+			"reload": "Last inn på nytt"
 		},
 		"vs/workbench/contrib/files/electron-browser/fileActions.contribution": {
 			"revealInMac": "Vis i Finder"
@@ -1317,8 +1316,8 @@
 			"troubleshootIssue": "Feilsøk problem..."
 		},
 		"vs/workbench/contrib/issue/common/issue.contribution": {
-			"miReportIssue": "&&Rapporter problem",
-			"reportIssueInEnglish": "Rapporter problem..."
+			"miReportIssue": "&&Rapporter problem på engelsk",
+			"reportIssueInEnglish": "Rapporter problem på engelsk..."
 		},
 		"vs/workbench/contrib/issue/electron-browser/issue.contribution": {
 			"reportPerformanceIssue": "Rapporter ytelsesproblem..."
@@ -1426,7 +1425,7 @@
 			"collapseAllDiffs": "Skjul alle differ",
 			"focusFileList": "Fokuser på fillisten",
 			"openMultiDiffEditorLayoutDebug": "Åpne feilsøkingstilstand for oppsettet i multidiff-editoren",
-			"toggleFileList": "Slå av/på filer"
+			"toggleFileList": "Slå av/på filliste"
 		},
 		"vs/workbench/contrib/namedLayouts/browser/namedLayouts.contribution": {
 			"deleteLayout": "Slett oppsett...",
@@ -1617,8 +1616,6 @@
 			"openGlobalKeybindingsFile": "Åpne hurtigtaster (JSON)",
 			"openGlobalSettings": "Åpne brukerinnstillinger",
 			"openRawDefaultSettings": "Åpne standardinnstillinger (JSON)",
-			"openRemoteSettings": "Åpne eksterne innstillinger (vscode-remote)",
-			"openRemoteSettingsJSON": "Åpne eksterne innstillinger (JSON) (vscode-remote)",
 			"openSettings2": "Åpne innstillinger (brukergrensesnitt)",
 			"openUserSettingsJson": "Åpne brukerinnstillinger (JSON)",
 			"openWorkspaceSettings": "Åpne innstillinger for arbeidsområdet",
@@ -1916,9 +1913,6 @@
 			"workbench.action.terminal.scrollToPreviousCommand": "Rull til forrige kommando",
 			"workbench.action.terminal.sizeToContentWidthInstance": "Slå av/på størrelse etter innholdsbredde"
 		},
-		"vs/workbench/contrib/terminal/electron-browser/terminalInstallActions": {
-			"installWithCopilot": "Installer kommandoen «code-oss» og eventuelt «copilot» i PATH"
-		},
 		"vs/workbench/contrib/terminalContrib/accessibility/browser/terminal.accessibility.contribution": {
 			"workbench.action.terminal.accessibleBufferGoToNextCommand": "Tilgjengelig buffer: Gå til neste kommando",
 			"workbench.action.terminal.accessibleBufferGoToPreviousCommand": "Tilgjengelig buffer: Gå til forrige kommando",
@@ -2158,9 +2152,7 @@
 			"toggleDevTools": "Slå av/på utviklerverktøy"
 		},
 		"vs/workbench/electron-browser/actions/installActions": {
-			"install": "Installer kommandoen «code-oss» i PATH",
-			"shellCommand": "Skallkommando",
-			"uninstall": "Avinstaller kommandoen «code-oss» fra PATH"
+			"shellCommand": "Skallkommando"
 		},
 		"vs/workbench/electron-browser/actions/windowActions": {
 			"closeOtherWindows": "Lukk andre vinduer",
@@ -2211,7 +2203,8 @@
 		},
 		"vs/workbench/services/views/browser/viewsService": {
 			"focus view": "Fokuser på visningen {0}",
-			"show view": "Vis referanser"
+			"show view": "Vis {0}",
+			"toggle view": "Slå av/på {0}"
 		}
 	}
 }

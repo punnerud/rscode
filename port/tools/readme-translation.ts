@@ -20,6 +20,7 @@ const index = upstreamIndex();
 const ported = portStrings();
 const routed = [...ported.values()].filter(string => string.routed);
 const ownPacks = ownLanguagePacks();
+checkPlaceholders(ownPacks);
 const packs = [...(await Promise.all(packIds.map(languagePack))), ...ownPacks];
 
 const lines = [
@@ -135,6 +136,28 @@ function ownLanguagePacks() {
 			const contents: Record<string, Record<string, string>> = JSON.parse(readFileSync(join(extensions, name, main), 'utf8')).contents;
 			return { name: localization.localizedLanguageName, locale: localization.languageId, version: manifest.version, contents };
 		});
+}
+
+// A translation takes the arguments of upstream's message for its key: one written from a formatted title ("Show
+// References" for "Show {0}") would replace every title the key gives.
+function checkPlaceholders(packs: { locale: string; contents: Record<string, Record<string, string>> }[]) {
+	const placeholders = (text: string) => [...new Set(text.match(/\{\d+\}/g))].sort().join();
+	const upstream = new Map<string, string[]>();
+	for (const [message, keys] of index) {
+		for (const { module, key } of keys) {
+			upstream.set(`${module}#${key}`, [...(upstream.get(`${module}#${key}`) ?? []), message]);
+		}
+	}
+	const wrong = packs.flatMap(pack =>
+		Object.entries(pack.contents).flatMap(([module, keys]) =>
+			Object.entries(keys)
+				.filter(([key, text]) => upstream.get(`${module}#${key}`)?.every(message => placeholders(message) !== placeholders(text)))
+				.map(([key, text]) => `${pack.locale} ${module}#${key}: "${text}" for "${upstream.get(`${module}#${key}`)![0]}"`),
+		),
+	);
+	if (wrong.length) {
+		throw new Error(`translations whose {n} arguments differ from upstream's message:\n${wrong.join('\n')}`);
+	}
 }
 
 async function openVsx(url: string) {
