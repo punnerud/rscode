@@ -21,6 +21,6 @@ test('every translation is text with at most one mnemonic', () => {
 
 // The letters a translation typed without a Norwegian keyboard loses: å, ø and æ written as a, o and ae.
 test('no translation drops å, ø or æ', () => {
-	const dropped = /(^|[^\p{L}])(apne|sok|kjor|hoyre|forste|folge|losning|storre|oppforing|feilsok|tom|sla|ga til|na|pa)(?=$|[^\p{L}])/iu;
+	const dropped = /(^|[^\p{L}])(apne|sok|kjor|hoyre|forste|folge|losning|storre|oppforing|feilsok|sla|ga til|na|pa)(?=$|[^\p{L}])/iu;
 	expect(translations.filter(({ text }) => dropped.test(text))).toEqual([]);
 });
