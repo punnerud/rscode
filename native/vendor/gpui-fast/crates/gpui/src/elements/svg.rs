@@ -542,7 +542,7 @@ impl Asset for SvgAsset {
         _cx: &mut App,
     ) -> impl Future<Output = Self::Output> + Send + 'static {
         async move {
-            let bytes = fs::read(Path::new(source.as_ref())).map_err(|e| Arc::new(e))?;
+            let bytes = vfs::fs::read(Path::new(source.as_ref())).map_err(|e| Arc::new(e))?;
             let bytes = Arc::from(bytes);
             Ok(bytes)
         }

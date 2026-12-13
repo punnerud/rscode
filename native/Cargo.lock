@@ -2888,6 +2888,7 @@ dependencies = [
  "url",
  "usvg",
  "uuid",
+ "vfs",
  "waker-fn",
  "web-time",
  "windows 0.62.2",
