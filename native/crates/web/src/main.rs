@@ -1,6 +1,9 @@
 //! The browser build's entry: step 0, a GPUI window on gpui_web without threads.
 #![cfg_attr(target_family = "wasm", no_main)]
 
+#[cfg(target_family = "wasm")]
+mod libc_shim;
+
 use gpui::prelude::*;
 use gpui::{App, Context, Window, WindowOptions, div, px, rgb};
 use gpui_platform::application;
@@ -9,7 +12,7 @@ struct Hello;
 
 impl Render for Hello {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        div().size_full().flex().flex_col().gap_2().items_center().justify_center().bg(rgb(0x181818)).text_color(rgb(0xcccccc)).font_family("IBM Plex Sans").text_size(px(24.)).child("RSCode i nettleseren").child(div().text_size(px(14.)).child("Utforsker · Søk · Kildekontroll · Kjør og feilsøk"))
+        div().size_full().flex().flex_col().gap_2().items_center().justify_center().bg(rgb(0x181818)).text_color(rgb(0xcccccc)).font_family("IBM Plex Sans").text_size(px(24.)).child(format!("RSCode i nettleseren: {}", onig::Regex::new(r"(?<=n)ett\w+").ok().and_then(|regex| regex.find("i nettleseren")).map_or("ingen treff".to_owned(), |(start, end)| format!("regex {start}..{end}")))).child(div().text_size(px(14.)).child("Utforsker · Søk · Kildekontroll · Kjør og feilsøk"))
     }
 }
 

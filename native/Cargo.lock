@@ -7949,8 +7949,10 @@ dependencies = [
 name = "web"
 version = "0.1.0"
 dependencies = [
+ "cc",
  "gpui",
  "gpui_platform",
+ "onig",
  "wasm-bindgen",
  "web-sys",
 ]
