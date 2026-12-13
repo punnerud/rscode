@@ -11,8 +11,9 @@ use futures::Future;
 use gpui_util::ResultExt;
 use image::{ImageError, ImageFormat};
 use scheduler::Instant;
+// The port's filesystem: std::fs natively, a tree in memory in the browser.
+use vfs::fs;
 use std::{
-    fs,
     io::{self},
     ops::{Deref, DerefMut},
     path::{Path, PathBuf},
@@ -619,7 +620,7 @@ impl Asset for ImageAssetLoader {
         let asset_source = cx.asset_source().clone();
         async move {
             let bytes = match source.clone() {
-                Resource::Path(uri) => vfs::fs::read(uri.as_ref())?,
+                Resource::Path(uri) => fs::read(uri.as_ref())?,
                 Resource::Uri(uri) => {
                     use anyhow::Context as _;
                     use futures::AsyncReadExt as _;

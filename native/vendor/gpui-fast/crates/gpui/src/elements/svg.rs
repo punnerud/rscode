@@ -1,6 +1,7 @@
+// The port's filesystem: std::fs natively, a tree in memory in the browser.
+use vfs::fs;
 use std::{
     f32::consts::TAU,
-    fs,
     hash::{Hash, Hasher},
     path::Path,
     sync::Arc,
@@ -542,7 +543,7 @@ impl Asset for SvgAsset {
         _cx: &mut App,
     ) -> impl Future<Output = Self::Output> + Send + 'static {
         async move {
-            let bytes = vfs::fs::read(Path::new(source.as_ref())).map_err(|e| Arc::new(e))?;
+            let bytes = fs::read(Path::new(source.as_ref())).map_err(|e| Arc::new(e))?;
             let bytes = Arc::from(bytes);
             Ok(bytes)
         }
