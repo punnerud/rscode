@@ -588,6 +588,9 @@ fn copy_folder(from: &Path, to: &Path) -> anyhow::Result<()> {
                 true => std::os::windows::fs::symlink_dir(link, &target)?,
                 false => std::os::windows::fs::symlink_file(link, &target)?,
             }
+            // The browser's file system makes no links.
+            #[cfg(target_family = "wasm")]
+            anyhow::bail!("cannot copy the symbolic link {} to {}: links are not supported in the browser", link.display(), target.display());
         } else if kind.is_dir() {
             std::fs::create_dir_all(&target)?;
             copy_folder(&child.path(), &target)?;

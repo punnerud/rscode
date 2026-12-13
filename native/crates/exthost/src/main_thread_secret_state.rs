@@ -27,6 +27,7 @@ use std::io::Error as KeychainError;
 #[cfg(target_os = "windows")]
 mod windows;
 
+#[cfg_attr(target_family = "wasm", allow(dead_code, reason = "the browser has no OS keychain service to name"))]
 const SERVICE: &str = "Code - OSS Secret Storage";
 /// errSecItemNotFound.
 #[cfg(target_os = "macos")]
