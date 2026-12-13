@@ -28,7 +28,7 @@
 			"switchSide": "Bytt side"
 		},
 		"vs/editor/contrib/bracketMatching/browser/bracketMatching": {
-			"miGoToBracket": "&&Gå til parentes"
+			"miGoToBracket": "G&&å til parentes"
 		},
 		"vs/editor/contrib/clipboard/browser/clipboard": {
 			"actions.clipboard.copyLabel": "Kopier",
@@ -36,7 +36,7 @@
 			"actions.clipboard.pasteLabel": "Lim inn",
 			"copy as": "Kopier som",
 			"miCopy": "&&Kopier",
-			"miCut": "Klipp u&&t",
+			"miCut": "Klipp &&ut",
 			"miPaste": "&&Lim inn"
 		},
 		"vs/editor/contrib/codeAction/browser/codeActionCommands": {
@@ -48,15 +48,15 @@
 		},
 		"vs/editor/contrib/comment/browser/comment": {
 			"miToggleBlockComment": "Slå av/på &&blokkommentar",
-			"miToggleLineComment": "Slå av/på linjekommen&&tar"
+			"miToggleLineComment": "Slå av/&&på linjekommentar"
 		},
 		"vs/editor/contrib/find/browser/findController": {
 			"miFind": "&&Søk",
-			"miReplace": "E&&rstatt"
+			"miReplace": "Ers&&tatt"
 		},
 		"vs/editor/contrib/gotoError/browser/gotoError": {
 			"miGotoNextProblem": "Neste &&problem",
-			"miGotoPreviousProblem": "Forrige &&problem"
+			"miGotoPreviousProblem": "F&&orrige problem"
 		},
 		"vs/editor/contrib/gotoSymbol/browser/goToCommands": {
 			"actions.goToDecl.label": "Gå til definisjon",
@@ -69,11 +69,11 @@
 			"actions.peekTypeDefinition.label": "Kikk på typedefinisjon",
 			"actions.previewDecl.label": "Kikk på definisjon",
 			"goToReferences.label": "Gå til referanser",
-			"miGotoDeclaration": "Gå til &&deklarasjon",
+			"miGotoDeclaration": "Gå ti&&l deklarasjon",
 			"miGotoDefinition": "Gå til &&definisjon",
-			"miGotoImplementation": "Gå t&&il implementasjoner",
-			"miGotoReference": "Gå til &&referanser",
-			"miGotoTypeDefinition": "Gå &&til typedefinisjon",
+			"miGotoImplementation": "Gå til implementas&&joner",
+			"miGotoReference": "Gå t&&il referanser",
+			"miGotoTypeDefinition": "Gå til t&&ypedefinisjon",
 			"ref.title": "Referanser",
 			"references.action.label": "Kikk på referanser"
 		},
@@ -94,9 +94,9 @@
 			"miAddSelectionToNextFindMatch": "Legg til &&neste forekomst",
 			"miAddSelectionToPreviousFindMatch": "Legg til fo&&rrige forekomst",
 			"miInsertCursorAbove": "Legg til m&&arkør over",
-			"miInsertCursorAtEndOfEachLineSelected": "Legg til markører ved linjesl&&utt",
-			"miInsertCursorBelow": "Legg til markør un&&der",
-			"miSelectHighlights": "Merk alle f&&orekomster"
+			"miInsertCursorAtEndOfEachLineSelected": "Legg til markører &&ved linjeslutt",
+			"miInsertCursorBelow": "Legg &&til markør under",
+			"miSelectHighlights": "M&&erk alle forekomster"
 		},
 		"vs/editor/contrib/smartSelect/browser/smartSelect": {
 			"miSmartSelectGrow": "&&Utvid utvalg",
@@ -104,7 +104,7 @@
 		},
 		"vs/editor/contrib/stickyScroll/browser/stickyScrollActions": {
 			"focusStickyScroll": "Fokuser på fast rulling i editoren",
-			"mitoggleStickyScroll": "Slå av/på fas&&t rulling i editoren",
+			"mitoggleStickyScroll": "Slå av/på fast &&rulling i editoren",
 			"stickyScroll": "Fast rulling",
 			"toggleEditorStickyScroll": "Slå av/på fast rulling i editoren",
 			"toggleEditorStickyScroll.description": "Slå av/på fast rulling i editoren, som viser de nestede områdene øverst i visningsområdet"
@@ -196,11 +196,11 @@
 			"increaseEditorHeight": "Øk editorhøyden",
 			"increaseEditorWidth": "Øk editorbredden",
 			"increaseViewSize": "Øk størrelsen på gjeldende visning",
-			"miAppearance": "&&Utseende",
-			"miMoveSidebarLeft": "Flytt pri&&mært sidefelt til venstre",
-			"miMoveSidebarRight": "Flytt pri&&mært sidefelt til høyre",
+			"miAppearance": "U&&tseende",
+			"miMoveSidebarLeft": "F&&lytt primært sidefelt til venstre",
+			"miMoveSidebarRight": "Flytt &&primært sidefelt til høyre",
 			"miShowEditorArea": "Vis &&editorområdet",
-			"miStatusbar": "S&&tatuslinje",
+			"miStatusbar": "St&&atuslinje",
 			"miToggleCenteredLayout": "&&Sentrert oppsett",
 			"moveEditorActionsToTabBar": "Flytt editorhandlinger til fanelinjen",
 			"moveEditorActionsToTabBarDescription": "Flytt editorhandlinger fra tittellinjen til fanelinjen",
@@ -255,7 +255,7 @@
 			"miConfirmClose": "Bekreft før lukking",
 			"miMore": "&&Mer...",
 			"miNewWindow": "&&Nytt vindu",
-			"miOpenRecent": "&&Åpne nylige",
+			"miOpenRecent": "Å&&pne nylige",
 			"miToggleFullScreen": "&&Fullskjerm",
 			"newWindow": "Nytt vindu",
 			"openRecent": "Åpne nylige...",
@@ -268,12 +268,12 @@
 			"duplicateWorkspaceInNewWindow": "Dupliser som arbeidsområde i nytt vindu",
 			"globalRemoveFolderFromWorkspace": "Fjern mappe fra arbeidsområdet...",
 			"miAddFolderToWorkspace": "Legg til mappe i arbei&&dsområdet...",
-			"miCloseFolder": "&&Lukk mappe",
-			"miCloseWorkspace": "&&Lukk arbeidsområde",
+			"miCloseFolder": "Lukk &&mappe",
+			"miCloseWorkspace": "L&&ukk arbeidsområde",
 			"miOpen": "&&Åpne...",
-			"miOpenFile": "&&Åpne fil...",
+			"miOpenFile": "Åpne &&fil...",
 			"miOpenFolder": "&&Åpne mappe...",
-			"miOpenWorkspace": "&&Åpne arbeidsområde fra fil...",
+			"miOpenWorkspace": "Åpne a&&rbeidsområde fra fil...",
 			"miSaveWorkspaceAs": "Lagre arbeidsområde som...",
 			"openFile": "Åpne fil...",
 			"openFileFolder": "Åpne...",
@@ -339,11 +339,11 @@
 			"copyEditorToNewWindow": "Kopier editor til nytt vindu",
 			"keepEditor": "Behold editor",
 			"miClearRecentOpen": "&&Tøm nylig åpnede...",
-			"miCopyEditorToNewWindow": "&&Kopier editor til nytt vindu",
-			"miEditorLayout": "&&Editoroppsett",
-			"miFirstSideEditor": "&&Første side i editoren",
+			"miCopyEditorToNewWindow": "Ko&&pier editor til nytt vindu",
+			"miEditorLayout": "E&&ditoroppsett",
+			"miFirstSideEditor": "Første side &&i editoren",
 			"miFocusAboveGroup": "&&Gruppe over",
-			"miFocusBelowGroup": "&&Gruppe under",
+			"miFocusBelowGroup": "Gruppe &&under",
 			"miFocusFifthGroup": "Gruppe &&5",
 			"miFocusFirstGroup": "Gruppe &&1",
 			"miFocusFourthGroup": "Gruppe &&4",
@@ -351,50 +351,50 @@
 			"miFocusRightGroup": "G&&ruppe til høyre",
 			"miFocusSecondGroup": "Gruppe &&2",
 			"miFocusThirdGroup": "Gruppe &&3",
-			"miJoinEditorInGroup": "Slå sammen i &&gruppe",
+			"miJoinEditorInGroup": "&&Slå sammen i gruppe",
 			"miJoinEditorInGroupWithoutMnemonic": "Slå sammen i gruppe",
 			"miLastEditLocation": "&&Siste redigeringssted",
 			"miMoveEditorToNewWindow": "&&Flytt editor til nytt vindu",
 			"miNextEditor": "&&Neste editor",
-			"miNextEditorInGroup": "&&Neste editor i gruppen",
+			"miNextEditorInGroup": "Neste editor i &&gruppen",
 			"miNextGroup": "&&Neste gruppe",
-			"miNextRecentlyUsedEditor": "&&Neste brukte editor",
-			"miNextUsedEditorInGroup": "&&Neste brukte editor i gruppen",
+			"miNextRecentlyUsedEditor": "Neste &&brukte editor",
+			"miNextUsedEditorInGroup": "Nes&&te brukte editor i gruppen",
 			"miPreviousEditor": "&&Forrige editor",
 			"miPreviousEditorInGroup": "Forrige editor i gru&&ppen",
 			"miPreviousGroup": "Forrige gru&&ppe",
-			"miPreviousRecentlyUsedEditor": "&&Forrige brukte editor",
-			"miPreviousUsedEditorInGroup": "Forrige brukte editor i gru&&ppen",
+			"miPreviousRecentlyUsedEditor": "Forrige brukte &&editor",
+			"miPreviousUsedEditorInGroup": "F&&orrige brukte editor i gruppen",
 			"miReopenClosedEditor": "Åpne lukket edito&&r på nytt",
 			"miSecondSideEditor": "Andre &&side i editoren",
 			"miShare": "Del",
 			"miSingleColumnEditorLayout": "&&Enkel",
 			"miSingleColumnEditorLayoutWithoutMnemonic": "Enkel",
-			"miSplitEditorDown": "&&Del nedover",
+			"miSplitEditorDown": "Del &&nedover",
 			"miSplitEditorDownWithoutMnemonic": "Del nedover",
 			"miSplitEditorInGroup": "Del i &&gruppe",
 			"miSplitEditorInGroupWithoutMnemonic": "Del i gruppe",
 			"miSplitEditorLeft": "De&&l mot venstre",
 			"miSplitEditorLeftWithoutMnemonic": "Del mot venstre",
-			"miSplitEditorRight": "Del mot høy&&re",
+			"miSplitEditorRight": "Del &&mot høyre",
 			"miSplitEditorRightWithoutMnemonic": "Del mot høyre",
 			"miSplitEditorUp": "&&Del oppover",
 			"miSplitEditorUpWithoutMnemonic": "Del oppover",
 			"miSwitchEditor": "Bytt &&editor",
 			"miSwitchGroup": "Bytt &&gruppe",
-			"miThreeColumnsEditorLayout": "&&Tre kolonner",
+			"miThreeColumnsEditorLayout": "T&&re kolonner",
 			"miThreeColumnsEditorLayoutWithoutMnemonic": "Tre kolonner",
-			"miThreeRowsEditorLayout": "T&&re rader",
+			"miThreeRowsEditorLayout": "Tre r&&ader",
 			"miThreeRowsEditorLayoutWithoutMnemonic": "Tre rader",
-			"miTwoByTwoGridEditorLayout": "&&Rutenett (2x2)",
+			"miTwoByTwoGridEditorLayout": "Rutenett (2&&x2)",
 			"miTwoByTwoGridEditorLayoutWithoutMnemonic": "Rutenett (2x2)",
-			"miTwoColumnsBottomEditorLayout": "&&To kolonner nederst",
+			"miTwoColumnsBottomEditorLayout": "T&&o kolonner nederst",
 			"miTwoColumnsBottomEditorLayoutWithoutMnemonic": "To kolonner nederst",
-			"miTwoColumnsEditorLayout": "&&To kolonner",
+			"miTwoColumnsEditorLayout": "To &&kolonner",
 			"miTwoColumnsEditorLayoutWithoutMnemonic": "To kolonner",
 			"miTwoRowsEditorLayout": "&&To rader",
 			"miTwoRowsEditorLayoutWithoutMnemonic": "To rader",
-			"miTwoRowsRightEditorLayout": "T&&o rader til høyre",
+			"miTwoRowsRightEditorLayout": "To rader til &&høyre",
 			"miTwoRowsRightEditorLayoutWithoutMnemonic": "To rader til høyre",
 			"moveEditorToNewWindow": "Flytt editor til nytt vindu",
 			"pinEditor": "Fest editor",
@@ -1087,10 +1087,10 @@
 		},
 		"vs/workbench/contrib/codeEditor/browser/quickaccess/gotoSymbolQuickAccess": {
 			"gotoSymbol": "Gå til symbol i editoren...",
-			"miGotoSymbolInEditor": "Gå til &&symbol i editoren..."
+			"miGotoSymbolInEditor": "Gå til sy&&mbol i editoren..."
 		},
 		"vs/workbench/contrib/codeEditor/browser/toggleColumnSelection": {
-			"miColumnSelection": "Kolonnemerking&&smodus",
+			"miColumnSelection": "K&&olonnemerkingsmodus",
 			"toggleColumnSelection": "Slå av/på kolonnemerkingsmodus"
 		},
 		"vs/workbench/contrib/codeEditor/browser/toggleMinimap": {
@@ -1115,7 +1115,7 @@
 			"toggleRenderWhitespace": "Slå av/på visning av blanktegn"
 		},
 		"vs/workbench/contrib/codeEditor/browser/toggleWordWrap": {
-			"miToggleWordWrap": "&&Tekstbryting"
+			"miToggleWordWrap": "Te&&kstbryting"
 		},
 		"vs/workbench/contrib/codeEditor/electron-browser/startDebugTextMate": {
 			"startDebugTextMate": "Start logging av TextMate-syntaksgrammatikk"
@@ -1140,10 +1140,10 @@
 			"disableAllBreakpoints": "Deaktiver alle stoppunkter",
 			"enableAllBreakpoints": "Aktiver alle stoppunkter",
 			"miDataBreakpoint": "&&Datastoppunkt...",
-			"miDisableAllBreakpoints": "Deaktiver a&&lle stoppunkter",
-			"miEnableAllBreakpoints": "Aktiv&&er alle stoppunkter",
+			"miDisableAllBreakpoints": "&&Deaktiver alle stoppunkter",
+			"miEnableAllBreakpoints": "Akti&&ver alle stoppunkter",
 			"miFunctionBreakpoint": "&&Funksjonsstoppunkt...",
-			"miRemoveAllBreakpoints": "Fjern &&alle stoppunkter",
+			"miRemoveAllBreakpoints": "F&&jern alle stoppunkter",
 			"reapplyAllBreakpoints": "Bruk alle stoppunkter på nytt",
 			"removeAllBreakpoints": "Fjern alle stoppunkter",
 			"toggleBreakpointsPresentation": "Bytt presentasjon av stoppunktvisningen"
@@ -1159,7 +1159,7 @@
 			"miAddConfiguration": "&&Legg til konfigurasjon...",
 			"miContinue": "&&Fortsett",
 			"miInlineBreakpoint": "Innebygd st&&oppunkt",
-			"miInstallAdditionalDebuggers": "&&Installer flere feilsøkere...",
+			"miInstallAdditionalDebuggers": "Install&&er flere feilsøkere...",
 			"miNewBreakpoint": "&&Nytt stoppunkt",
 			"miRestart Debugging": "Sta&&rt feilsøking på nytt",
 			"miRun": "&&Kjør uten feilsøking",
@@ -1167,7 +1167,7 @@
 			"miStepInto": "Gå &&inn i",
 			"miStepOut": "Gå &&ut",
 			"miStepOver": "Gå &&over",
-			"miStopDebugging": "&&Stopp feilsøking",
+			"miStopDebugging": "S&&topp feilsøking",
 			"miToggleDebugConsole": "&&Feilsøkingskonsoll",
 			"miViewRun": "Kjø&&r",
 			"run and debug": "Kjør og feilsøk",
@@ -1210,7 +1210,7 @@
 			"miConditionalBreakpoint": "&&Betinget stoppunkt...",
 			"miEditBreakpoint": "R&&ediger stoppunkt",
 			"miLogPoint": "&&Loggpunkt...",
-			"miToggleBreakpoint": "&&Slå av/på stoppunkt",
+			"miToggleBreakpoint": "Slå &&av/på stoppunkt",
 			"miTriggerByBreakpoint": "U&&tløst stoppunkt...",
 			"openDisassemblyView": "Åpne disassembleringsvisning",
 			"runToCursor": "Kjør til markøren",
@@ -1258,7 +1258,7 @@
 			"installExtensions": "Installer utvidelser",
 			"installedExtensions": "Vis installerte utvidelser",
 			"miPreferencesExtensions": "Utvid&&elser",
-			"miViewExtensions": "&&Utvidelser",
+			"miViewExtensions": "Ut&&videlser",
 			"recentlyPublishedExtensions": "Vis nylig publiserte utvidelser",
 			"refreshExtension": "Oppdater",
 			"showBuiltInExtensions": "Vis innebygde utvidelser",
@@ -1361,14 +1361,14 @@
 			"compareActiveWithSavedMeta": "Åpner en ny diff-editor som sammenligner den aktive filen med versjonen på disken.",
 			"copyPathOfActive": "Kopier banen til aktiv fil",
 			"copyRelativePathOfActive": "Kopier den relative banen til aktiv fil",
-			"miAutoSave": "A&&utomatisk lagring",
-			"miCloseEditor": "&&Lukk editor",
-			"miGotoFile": "Gå til &&fil...",
-			"miNewFile": "&&Ny tekstfil",
-			"miRevert": "&&Tilbakestill fil",
+			"miAutoSave": "Aut&&omatisk lagring",
+			"miCloseEditor": "Lukk &&editor",
+			"miGotoFile": "Gå &&til fil...",
+			"miNewFile": "Ny &&tekstfil",
+			"miRevert": "Til&&bakestill fil",
 			"miSave": "&&Lagre",
-			"miSaveAll": "&&Lagre alle",
-			"miSaveAs": "L&&agre som...",
+			"miSaveAll": "La&&gre alle",
+			"miSaveAs": "Lagre &&som...",
 			"newFolderDescription": "Opprett en ny mappe eller katalog",
 			"revert": "Tilbakestill fil",
 			"saveAllInGroup": "Lagre alle i gruppen",
@@ -1771,8 +1771,8 @@
 			"showTriggerActions": "Vis alle kommandoer"
 		},
 		"vs/workbench/contrib/quickaccess/browser/quickAccess.contribution": {
-			"miCommandPalette": "&&Kommandopalett...",
-			"miGotoLine": "Gå ti&&l linje/kolonne...",
+			"miCommandPalette": "K&&ommandopalett...",
+			"miGotoLine": "Gå til linje/&&kolonne...",
 			"miOpenView": "&&Åpne visning...",
 			"miShowAllCommands": "Vis alle kommandoer"
 		},
@@ -1811,10 +1811,10 @@
 		},
 		"vs/workbench/contrib/scm/browser/quickDiffWidget": {
 			"miGotoNextChange": "&&Neste endring",
-			"miGotoPreviousChange": "&&Forrige endring"
+			"miGotoPreviousChange": "Fo&&rrige endring"
 		},
 		"vs/workbench/contrib/scm/browser/scm.contribution": {
-			"miViewSCM": "&&Kildekontroll",
+			"miViewSCM": "K&&ildekontroll",
 			"scmChanges": "Endringer",
 			"scmGraph": "Graf",
 			"scmRepositories": "Repositorier",
@@ -1846,7 +1846,7 @@
 			"replaceInFiles": "Erstatt i filer"
 		},
 		"vs/workbench/contrib/search/browser/searchActionsSymbol": {
-			"miGotoSymbolInWorkspace": "&&Gå til symbol i arbeidsområdet...",
+			"miGotoSymbolInWorkspace": "Gå til symbol i &&arbeidsområdet...",
 			"showTriggerActions": "Gå til symbol i arbeidsområdet..."
 		},
 		"vs/workbench/contrib/search/browser/searchActionsTextQuickAccess": {
@@ -1971,7 +1971,7 @@
 			"miRestartTask": "Start kjør&&ende oppgave på nytt...",
 			"miRunTask": "Kjø&&r oppgave...",
 			"miRunningTask": "Vis kjørende opp&&gaver...",
-			"miTerminateTask": "Avslu&&tt oppgave...",
+			"miTerminateTask": "Avslutt &&oppgave...",
 			"tasks": "Oppgaver",
 			"workbench.action.tasks.openUserTasks": "Åpne brukeroppgaver",
 			"workbench.action.tasks.openWorkspaceFileTasks": "Åpne oppgaver for arbeidsområdet"
@@ -1983,7 +1983,7 @@
 			"showTelemetry": "Vis telemetri"
 		},
 		"vs/workbench/contrib/terminal/browser/terminal.contribution": {
-			"miToggleIntegratedTerminal": "&&Terminal",
+			"miToggleIntegratedTerminal": "Ter&&minal",
 			"terminal": "Terminal"
 		},
 		"vs/workbench/contrib/terminal/browser/terminalActions": {
@@ -2031,7 +2031,7 @@
 			"workbench.action.terminal.switchTerminal": "Bytt terminal"
 		},
 		"vs/workbench/contrib/terminal/browser/terminalMenus": {
-			"miNewInNewWindow": "&&Nytt terminalvindu",
+			"miNewInNewWindow": "Nytt &&terminalvindu",
 			"miNewTerminal": "&&Ny terminal",
 			"miRunActiveFile": "Kjør &&aktiv fil",
 			"miRunSelectedText": "Kjør merket tek&&st",
@@ -2205,7 +2205,7 @@
 			"testing.toggleInlineTestOutput": "Slå av/på innebygde testutdata"
 		},
 		"vs/workbench/contrib/testing/browser/testing.contribution": {
-			"miViewTesting": "T&&esting",
+			"miViewTesting": "Testin&&g",
 			"test": "Testing",
 			"testCoverage": "Testdekning",
 			"testExplorer": "Testutforsker",
@@ -2328,8 +2328,8 @@
 			"closeOtherWindows": "Lukk andre vinduer",
 			"closeWindow": "Lukk vindu",
 			"focusWindow": "Fokuser på vinduet",
-			"miCloseWindow": "&&Lukk vindu",
-			"miZoomIn": "&&Zoom inn",
+			"miCloseWindow": "Lukk &&vindu",
+			"miZoomIn": "Zoom &&inn",
 			"miZoomOut": "&&Zoom ut",
 			"miZoomReset": "&&Tilbakestill zoom",
 			"switchToMainWindow": "Bytt til hovedvinduet",
