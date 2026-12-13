@@ -3,12 +3,13 @@ use crate::{ActivityGuard, App, PlatformDispatcher, PlatformScheduler};
 use futures::channel::mpsc;
 use futures::prelude::*;
 use gpui_util::{TryFutureExt, TryFutureExtBacktrace};
-use scheduler::Instant;
 use scheduler::Scheduler;
 use std::{future::Future, marker::PhantomData, rc::Rc, sync::Arc, time::Duration};
 #[cfg(not(target_family = "wasm"))]
 use std::{mem, pin::Pin};
 
+/// The clock type of `BackgroundExecutor::now`: `std::time::Instant` natively, `web_time`'s in the browser.
+pub use scheduler::Instant;
 pub use scheduler::{
     DedicatedExecutor, FallibleTask, LocalExecutor as SchedulerLocalExecutor, Priority, Task,
 };
