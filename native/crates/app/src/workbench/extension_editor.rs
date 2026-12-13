@@ -694,7 +694,7 @@ fn local_markdown(folder: &Path, name: &str) -> Option<String> {
 
 /// extensionEditor.ts `renderBody`: the document styles and the token colors under a CSP without scripts.
 fn render_body(styles: &str, tokens_css: &str, body: &str) -> String {
-    static NONCE: LazyLock<String> = LazyLock::new(|| format!("{:x}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |elapsed| elapsed.as_nanos())));
+    static NONCE: LazyLock<String> = LazyLock::new(|| format!("{:x}", web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |elapsed| elapsed.as_nanos())));
     let nonce = &*NONCE;
     format!(
         r#"<!DOCTYPE html>
@@ -752,7 +752,7 @@ fn format_size(size: u64) -> String {
 
 /// date.ts `fromNow(date, true, true, true)`.
 pub fn from_now(date_millis: f64) -> String {
-    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0., |elapsed| elapsed.as_millis() as f64);
+    let now = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0., |elapsed| elapsed.as_millis() as f64);
     from_now_at(date_millis, now)
 }
 

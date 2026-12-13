@@ -142,7 +142,7 @@ impl Workbench {
 
     pub(super) fn add_imported_log(&mut self, files: Vec<PathBuf>, window: &mut Window, cx: &mut Context<Self>) {
         let Some(first) = files.first() else { return };
-        let millis = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |elapsed| elapsed.as_millis());
+        let millis = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |elapsed| elapsed.as_millis());
         let id = format!("{IMPORTED_LOG_ID_PREFIX}{millis}");
         let file_name = |path: &Path| path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
         let mut channel = OutputChannel::new(id.clone(), file_name(first), first.clone(), true);

@@ -184,7 +184,7 @@ fn carousel_page(app_root: &Path, images: &[PathBuf], start_index: usize) -> Str
 }
 
 fn rand_suffix() -> usize {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).expect("the clock is past 1970").subsec_nanos() as usize
+    web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).expect("the clock is past 1970").subsec_nanos() as usize
 }
 
 #[cfg(test)]

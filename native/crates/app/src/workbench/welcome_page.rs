@@ -1499,7 +1499,7 @@ impl Workbench {
 }
 
 fn now_millis() -> f64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0., |elapsed| elapsed.as_millis() as f64)
+    web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0., |elapsed| elapsed.as_millis() as f64)
 }
 
 impl Workbench {

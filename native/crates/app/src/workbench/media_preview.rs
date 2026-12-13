@@ -2,7 +2,7 @@
 //! in place of the text editor. Each draws its page in a webview panel without an extension.
 
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use web_time::{SystemTime, UNIX_EPOCH};
 
 use gpui::{Context, Window};
 use serde_json::{Value, json};

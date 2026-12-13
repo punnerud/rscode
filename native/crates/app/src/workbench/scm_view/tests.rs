@@ -451,7 +451,7 @@ fn explorer_mode_lists_artifact_groups_and_refreshes_them(cx: &mut TestAppContex
         workbench.toggle_scm_artifact_row(0, Some("branches".into()), "artifactGroup:0/branches".into(), cx);
     });
     let artifact = |name: &str, timestamp: i64| json!({ "id": name, "name": name, "timestamp": timestamp });
-    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64;
+    let now = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).unwrap().as_millis() as i64;
     let day = 24 * 60 * 60 * 1000;
     let branches = json!([artifact("main", now), artifact("feature/login/ui", now - 3 * day), artifact("feature/login/api", now - 3 * day), artifact("release/v1/rc", now - 3 * day)]);
     assert_eq!(answer(&receiver, [("$provideArtifacts", branches)]), [[json!(0), json!("branches")]]);

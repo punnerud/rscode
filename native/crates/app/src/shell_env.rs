@@ -6,7 +6,7 @@ use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 const TIMEOUT_ERROR: &str = "Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.";
 

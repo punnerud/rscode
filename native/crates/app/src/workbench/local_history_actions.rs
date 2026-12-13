@@ -241,7 +241,7 @@ impl Workbench {
                 let limits = local_history::limits(&settings, path);
                 drop(settings);
                 if let Some(limits) = limits {
-                    let timestamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_millis() as i64);
+                    let timestamp = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |since| since.as_millis() as i64);
                     if let Err(error) = local_history::add_entry(&workbench.history_home(), &uri_string(scheme, path), path, Some(RESTORE_SOURCE), None, timestamp, &limits) {
                         eprintln!("local history of {}: {error}", path.display());
                     }
@@ -484,7 +484,7 @@ impl Workbench {
                 let settings = self.settings.lock().unwrap();
                 let Some(limits) = local_history::limits(&settings, &file.1) else { return };
                 drop(settings);
-                let timestamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_millis() as i64);
+                let timestamp = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |since| since.as_millis() as i64);
                 if let Err(error) = local_history::add_entry(&self.history_home(), &uri_string(&file.0, &file.1), &file.1, Some(&source), None, timestamp, &limits) {
                     self.notify_error(format!("Unable to create a local history entry for '{}' ({error})", file.1.display()));
                 }

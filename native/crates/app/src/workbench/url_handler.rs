@@ -2,7 +2,7 @@
 //! window's url handlers: extensionUrlHandler.ts `ExtensionUrlHandler` and the handlers of mainThreadUrls.ts.
 
 use std::path::PathBuf;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 pub use exthost::session::URL_PROTOCOL;
 use gpui::{AsyncWindowContext, Context, PromptLevel, WeakEntity, Window};

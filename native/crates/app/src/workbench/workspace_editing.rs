@@ -591,7 +591,7 @@ pub(super) async fn save_untitled_before_shutdown(workbench: &WeakEntity<Workben
 /// workspacesManagementMainService.ts `createUntitledWorkspace`: `Workspaces/<Date.now() + random>/workspace.json`
 /// with the folders stored absolute, tab indented.
 fn create_untitled_workspace(user_data: &Path, folders: &[FolderToAdd]) -> std::io::Result<PathBuf> {
-    let millis = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_millis());
+    let millis = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |since| since.as_millis());
     let random = std::hash::BuildHasher::hash_one(&std::collections::hash_map::RandomState::new(), millis) as u128 % 1000;
     let folder = user_data.join("Workspaces").join((millis + random).to_string());
     std::fs::create_dir_all(&folder)?;
@@ -646,7 +646,7 @@ fn copy_storage(from: &storage::Storage, folder: &Path) -> std::io::Result<stora
 /// the new one already had become an empty window's (`convertToEmptyWindowBackup`), so none is lost.
 fn move_backups(user_data: &Path, from: &Path, to: &Path) -> std::io::Result<()> {
     if to.exists() {
-        let millis = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_millis());
+        let millis = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |since| since.as_millis());
         let folder = millis.to_string();
         std::fs::rename(to, user_data.join("Backups").join(&folder))?;
         crate::backups::register(user_data, "emptyWindows", json!({ "backupFolder": folder }));

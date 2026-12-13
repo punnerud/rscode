@@ -210,7 +210,7 @@ mod tests {
 
     #[cfg(unix)]
     fn reply_of(workspace: &mut MainThreadWorkspace, req: u32) -> Value {
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        let deadline = web_time::Instant::now() + std::time::Duration::from_secs(20);
         loop {
             for outgoing in workspace.take_outgoing() {
                 if let Outgoing::Reply(Message::ReplyOk { req: replied, value: Reply::Json(value) }) = outgoing {
@@ -218,7 +218,7 @@ mod tests {
                     return value;
                 }
             }
-            assert!(std::time::Instant::now() < deadline, "no reply to the search");
+            assert!(web_time::Instant::now() < deadline, "no reply to the search");
             std::thread::sleep(std::time::Duration::from_millis(10));
         }
     }

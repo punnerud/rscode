@@ -88,7 +88,7 @@ pub struct Output {
     /// environmentService.argvResource.
     pub argv_file: PathBuf,
     /// argv.json's levels by its modification time: the output context keys ask on every frame.
-    argv_levels: std::cell::RefCell<Option<(Option<std::time::SystemTime>, log_levels::DefaultLogLevels)>>,
+    argv_levels: std::cell::RefCell<Option<(Option<web_time::SystemTime>, log_levels::DefaultLogLevels)>>,
     /// The loggers the workbench writes, created by `$createLogger`, and whether they log at every level.
     written_loggers: Vec<(logger::LogFile, bool)>,
 }

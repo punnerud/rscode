@@ -39,7 +39,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use frame::{Frame, FrameReader, FrameType, encode_frame};
 #[cfg(windows)]
@@ -359,7 +359,7 @@ fn accept_with_timeout(listener: &mut Listener, timeout: Duration) -> anyhow::Re
 #[cfg(unix)]
 fn accept_with_timeout(listener: &mut Listener, timeout: Duration) -> anyhow::Result<Stream> {
     listener.set_nonblocking(true)?;
-    let deadline = std::time::Instant::now() + timeout;
+    let deadline = web_time::Instant::now() + timeout;
     loop {
         match listener.accept() {
             Ok((stream, _)) => {
@@ -367,7 +367,7 @@ fn accept_with_timeout(listener: &mut Listener, timeout: Duration) -> anyhow::Re
                 return Ok(stream);
             }
             Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
-                anyhow::ensure!(std::time::Instant::now() < deadline, "extension host did not connect within {timeout:?}");
+                anyhow::ensure!(web_time::Instant::now() < deadline, "extension host did not connect within {timeout:?}");
                 std::thread::sleep(Duration::from_millis(5));
             }
             Err(error) => return Err(error.into()),

@@ -315,7 +315,7 @@ impl Workbench {
         let settings = self.settings.clone();
         let history_home = settings.lock().unwrap().user_home().join("History");
         let (source, target) = (source.to_path_buf(), target.to_path_buf());
-        let timestamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_millis() as i64);
+        let timestamp = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |since| since.as_millis() as i64);
         let moved = cx.background_executor().spawn(async move {
             let limits = |file: &Path| local_history::limits(&settings.lock().unwrap(), file);
             if let Err(error) = local_history::move_entries(&history_home, &source, &target, timestamp, limits) {

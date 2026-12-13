@@ -1,7 +1,7 @@
 //! The small terminalContrib actions: sendSequence, sendSignal, zoom (font size commands and Cmd+wheel) and the
 //! developer contribution's Write Data to Terminal and Record Terminal Session.
 
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 use gpui::{ClipboardItem, Context, ScrollDelta, Window};
 use serde_json::json;
 

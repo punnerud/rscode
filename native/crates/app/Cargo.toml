@@ -12,6 +12,7 @@ path = "src/main.rs"
 workspace = true
 
 [dependencies]
+web-time = "1.1.0"
 ghostty_vt = { path = "../ghostty_vt" }
 libc = "0.2"
 anyhow.workspace = true

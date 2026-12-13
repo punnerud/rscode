@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
-use std::time::{Duration, Instant, SystemTime};
+use web_time::{Duration, Instant, SystemTime};
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
@@ -179,7 +179,7 @@ pub fn workspace_id(workspace: &Workspace) -> String {
         return digest.iter().map(|byte| format!("{byte:02x}")).collect();
     };
     let birth_time = std::fs::metadata(folder).and_then(|metadata| metadata.created()).ok();
-    let millis = birth_time.and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok()).map(|age| age.as_millis().to_string());
+    let millis = birth_time.and_then(|time| time.duration_since(web_time::UNIX_EPOCH).ok()).map(|age| age.as_millis().to_string());
     let digest = md5::Md5::new().chain_update(folder.to_string_lossy().as_bytes()).chain_update(millis.unwrap_or_default()).finalize();
     digest.iter().map(|byte| format!("{byte:02x}")).collect()
 }

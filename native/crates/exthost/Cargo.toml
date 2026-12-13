@@ -8,6 +8,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+web-time = "1.1.0"
 anyhow.workspace = true
 base64 = "0.22"
 config = { path = "../config" }

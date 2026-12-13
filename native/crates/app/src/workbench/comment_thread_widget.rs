@@ -228,7 +228,7 @@ impl Workbench {
         }
         let path = match comment {
             Some(id) => {
-                let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_millis());
+                let now = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |since| since.as_millis());
                 format!("/commentinput-{id}-{now}.md")
             }
             None => {

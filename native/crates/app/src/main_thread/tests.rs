@@ -1,5 +1,5 @@
 use std::io::{Read, Write};
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use exthost::extension_management::{UserExtensions, WindowExtensions};
 use exthost::frame::{Frame, FrameReader, FrameType, encode_frame};

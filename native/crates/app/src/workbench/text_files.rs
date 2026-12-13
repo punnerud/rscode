@@ -5,7 +5,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime};
+use web_time::{Duration, SystemTime};
 
 use config::configuration::Overrides;
 use exthost::main_thread_files::resource;

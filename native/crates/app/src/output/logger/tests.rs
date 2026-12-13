@@ -1,6 +1,6 @@
 //! log.test.ts `createUnexpectedErrorHandler`, and the `toErrorMessage`, `format` and spdlog rotation it relies on.
 
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use serde_json::json;
 

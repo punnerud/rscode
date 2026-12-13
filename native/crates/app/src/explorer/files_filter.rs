@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::SystemTime;
+use web_time::SystemTime;
 
 use files::glob::{self, ExcludeExpression, ExcludeTreeEntry, Options};
 use search::ignore_file::IgnoreFile;

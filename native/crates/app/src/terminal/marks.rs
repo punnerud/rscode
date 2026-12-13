@@ -1,7 +1,7 @@
 //! markNavigationAddon.ts `scrollToPreviousMark` and `scrollToNextMark`: the prompt lines of the finished commands
 //! (and of the running one), walked from the last one navigated to and revealed with a temporary highlight.
 
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 use ghostty_vt::Scroll;
 

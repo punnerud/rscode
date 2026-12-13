@@ -254,7 +254,7 @@ impl Workbench {
     /// and opened in a merge editor.
     fn open_merge_contents(&mut self, data: Value, result_state: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
         let extension = data["languageId"].as_str().and_then(|id| self.languages.extensions(id).first().map(|extension| extension.to_string())).unwrap_or_default();
-        let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_nanos());
+        let nanos = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |since| since.as_nanos());
         let folder = std::env::temp_dir().join(format!("merge-editor-{nanos:x}"));
         cx.spawn_in(window, async move |workbench, cx| {
             let open_initial = open_initial_result(&workbench, cx, result_state.as_deref()).await;

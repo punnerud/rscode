@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 use exthost::session::ForwardedRequest;
 use gpui::{Context, Window};
 use serde_json::{Value, json};
