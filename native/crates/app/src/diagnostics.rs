@@ -399,6 +399,12 @@ pub fn machine() -> Machine {
     }
 }
 
+/// The browser: a page learns none of what Node's `os` reports, so the machine is unnamed, with no CPU and no memory.
+#[cfg(target_family = "wasm")]
+pub fn machine() -> Machine {
+    Machine { os_type: "Browser".into(), arch: node_arch(), release: String::new(), cpu_model: String::new(), cpu_count: 0, cpu_speed: 0, total_memory: 0., free_memory: 0., load_average: [0.; 3], vm_hint: virtual_machine_hint() }
+}
+
 /// The value of the first `key: value` line of a `/proc` file.
 #[cfg(any(target_os = "linux", test))]
 fn proc_field<'a>(text: &'a str, key: &str) -> Option<&'a str> {
@@ -479,6 +485,12 @@ fn network_interfaces() -> Vec<(String, bool)> {
         }
     }
     addresses
+}
+
+/// The browser shows a page no network interface.
+#[cfg(target_family = "wasm")]
+fn network_interfaces() -> Vec<(String, bool)> {
+    Vec::new()
 }
 
 #[cfg(unix)]

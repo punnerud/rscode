@@ -901,6 +901,12 @@ fn unlock(path: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// The browser's files have no mode to change.
+#[cfg(target_family = "wasm")]
+fn unlock(_path: &Path) -> std::io::Result<()> {
+    Err(std::io::ErrorKind::Unsupported.into())
+}
+
 /// pfs.ts `unlock` on Windows: libuv's chmod clears the read-only attribute.
 #[cfg(windows)]
 fn unlock(path: &Path) -> std::io::Result<()> {

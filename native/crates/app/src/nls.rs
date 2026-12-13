@@ -233,6 +233,12 @@ fn os_locale() -> String {
     }
 }
 
+/// The browser: `navigator.language` is not read yet, so the display language is English unless argv.json names one.
+#[cfg(target_family = "wasm")]
+fn os_locale() -> String {
+    "en-US".to_owned()
+}
+
 /// Chromium's locale on Windows: the first of the user's preferred UI languages (`GetUserPreferredUILanguages`).
 #[cfg(target_os = "windows")]
 fn os_locale() -> String {

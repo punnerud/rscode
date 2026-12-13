@@ -249,6 +249,16 @@ fn kill(pid: u32, _signal: i32) {
     }
 }
 
+/// The browser lists no process, so there is none to kill.
+#[cfg(target_family = "wasm")]
+fn kill(_pid: u32, _signal: i32) {}
+
+/// Node's `os.constants.signals.SIGTERM`, which wasm32's libc does not name.
+#[cfg(target_family = "wasm")]
+const SIGTERM: i32 = 15;
+#[cfg(not(target_family = "wasm"))]
+use libc::SIGTERM;
+
 /// nativeHostMainService.ts `killProcess`: `process.kill(pid, signal)`.
 #[cfg(unix)]
 fn kill(pid: u32, signal: i32) {
@@ -310,6 +320,8 @@ impl ProcessExplorer {
         let total_memory = unsafe { libc::sysconf(libc::_SC_PHYS_PAGES) as f64 * libc::sysconf(libc::_SC_PAGESIZE) as f64 };
         // ps::list_processes reads each process's working set in bytes on Windows.
         #[cfg(target_os = "windows")]
+        let total_memory = 0.;
+        #[cfg(target_family = "wasm")]
         let total_memory = 0.;
         // `update`: `ps` runs off the main thread, the next run 1 s after the last one ended.
         let refresh = cx.spawn(async move |explorer, cx| {
@@ -419,7 +431,7 @@ impl ProcessExplorer {
         match keystroke.key.as_str() {
             "e" if only(Modifiers { alt: true, ..Default::default() }) => {
                 for pid in self.selected_pids() {
-                    kill(pid, libc::SIGTERM);
+                    kill(pid, SIGTERM);
                 }
             }
             // The editor's Close: the auxiliary window closes with its only editor.
@@ -499,7 +511,7 @@ impl ProcessExplorer {
         let Some(pid) = self.menu.as_ref().map(|menu| menu.pid) else { return };
         self.hide_menu(window, cx);
         match command {
-            MenuCommand::Kill => kill(pid, libc::SIGTERM),
+            MenuCommand::Kill => kill(pid, SIGTERM),
             MenuCommand::ForceKill => kill(pid, SIGKILL),
             MenuCommand::Copy => {
                 let mut pids = self.selected_pids();

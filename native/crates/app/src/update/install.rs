@@ -24,6 +24,12 @@ pub fn running_bundle() -> Option<PathBuf> {
     folder.join("resources/app").is_dir().then_some(folder)
 }
 
+/// The browser serves the app: there is no installed bundle to replace, so the update service stays disabled.
+#[cfg(target_family = "wasm")]
+pub fn running_bundle() -> Option<PathBuf> {
+    None
+}
+
 /// Squirrel.Mac's `<bundle id>.ShipIt` cache folder: the download (`update`, removed at startup) and the helper's log.
 pub fn shipit_dir() -> PathBuf {
     let id = crate::product::get("darwinBundleIdentifier").as_str().expect("product.json has darwinBundleIdentifier");
@@ -197,6 +203,17 @@ pub fn spawn_helper(setup: &Path, _installed: &Path, relaunch: bool) -> anyhow::
     Ok(())
 }
 
+/// The browser starts no process: no update is installed.
+#[cfg(target_family = "wasm")]
+pub fn spawn_helper(_staged: &Path, _installed: &Path, _relaunch: bool) -> anyhow::Result<()> {
+    bail!("an update cannot be installed in the browser")
+}
+
+#[cfg(target_family = "wasm")]
+fn wait_for_exit(_pid: u32) -> anyhow::Result<()> {
+    bail!("{APPLY_UPDATE} is the macOS helper: the browser has no process to wait for")
+}
+
 #[cfg(windows)]
 fn wait_for_exit(_pid: u32) -> anyhow::Result<()> {
     bail!("{APPLY_UPDATE} is the macOS helper: the setup installs a Windows update")
@@ -226,6 +243,8 @@ pub fn replace(new: &Path, installed: &Path, aside: &Path) -> anyhow::Result<()>
     let _ = std::fs::remove_dir_all(aside);
     std::fs::rename(installed, aside).with_context(|| format!("Could not move {} aside", installed.display()))?;
     let moved = match std::fs::rename(new, installed) {
+        // wasm32's libc names no errno, and a page moves nothing across volumes.
+        #[cfg(not(target_family = "wasm"))]
         Err(error) if error.raw_os_error() == Some(libc::EXDEV) => run(Command::new("/usr/bin/ditto").arg(new).arg(installed)).map(drop),
         moved => moved.map_err(anyhow::Error::from),
     };

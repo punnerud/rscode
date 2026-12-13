@@ -32,6 +32,9 @@ pub fn sources(home: &Path) -> Vec<Source> {
     // %APPDATA% is FOLDERID_RoamingAppData, moved folder included, set at logon.
     #[cfg(target_os = "windows")]
     let support = std::env::var_os("APPDATA").map_or_else(|| home.join("AppData").join("Roaming"), PathBuf::from);
+    // The browser has no other editor's user data to read; the folder is looked up and not found.
+    #[cfg(target_family = "wasm")]
+    let support = home.join(".config");
     sources_in(home, &support)
 }
 

@@ -31,6 +31,12 @@ mod windows;
 use windows::Native;
 #[cfg(target_os = "windows")]
 pub use windows::{ClipView, Retained, View, place, supported};
+#[cfg(target_family = "wasm")]
+mod web;
+#[cfg(target_family = "wasm")]
+use web::Native;
+#[cfg(target_family = "wasm")]
+pub use web::{ClipView, Retained, View, place, supported};
 
 /// A key the host page left unhandled (`did-keydown`), dispatched in GPUI.
 #[cfg(not(target_os = "linux"))]
@@ -48,11 +54,13 @@ const RESOURCE_AUTHORITY: &str = "vscode-resource.vscode-cdn.net";
 const HOST_SITE: &str = "vscode-webview.vscode-cdn.net";
 /// `window.origin` of the Electron workbench, which index.html hashes into the host name.
 const PARENT_ORIGIN: &str = "vscode-file://vscode-app";
+#[cfg_attr(target_family = "wasm", allow(dead_code, reason = "the browser has no native view to ask for a resource or post a message"))]
 const MESSAGE_HANDLER: &str = "vscodeWebviewHost";
 /// WebKit blocks every http load in the https host page, loopback included, where Chromium lets loopback through (the
 /// Simple Browser's dev servers). With `http` registered secure, these content rules block the rest: http stays loopback
 /// only. A rule ends at `(:port)?/` so `http://localhost:1@evil.com/` (a user name) does not match. WebView2 is Chromium.
 #[cfg(not(target_os = "windows"))]
+#[cfg_attr(target_family = "wasm", allow(dead_code, reason = "the browser has no native view to ask for a resource or post a message"))]
 const HTTP_LOOPBACK_ONLY_RULES: &str = r#"[
     { "trigger": { "url-filter": "^http:" }, "action": { "type": "block" } },
     { "trigger": { "url-filter": "^http://localhost(:[0-9]+)?/" }, "action": { "type": "ignore-previous-rules" } },
@@ -240,6 +248,7 @@ struct Resources {
     events: UnboundedSender<WebviewEvent>,
 }
 
+#[cfg_attr(target_family = "wasm", allow(dead_code, reason = "the browser has no native view to ask for a resource or post a message"))]
 impl Resources {
     /// A `{ channel, data }` text the bridge script posted to the native message handler.
     fn receive(&self, text: &str) {
@@ -290,6 +299,7 @@ impl Resources {
 
 /// The standard reason phrase of a status `Resources::serve` answers with; 405 is the Linux proxy's other answer.
 #[cfg(not(target_os = "macos"))]
+#[cfg_attr(target_family = "wasm", allow(dead_code, reason = "the browser has no native view to ask for a resource or post a message"))]
 fn reason(status: u16) -> &'static str {
     match status {
         200 => "OK",
@@ -633,6 +643,7 @@ const SIZES: [(&str, &str); 49] = [
 /// Extension messages travel as extHostWebviewMessaging.ts serializes them: JSON text with
 /// `$$vscode_array_buffer_reference$$` objects, the ArrayBuffers beside it as base64. `edit_context.js` adds the
 /// EditContext WebKit lacks to the extension frames.
+#[cfg_attr(target_family = "wasm", allow(dead_code, reason = "the browser has no native view to ask for a resource or post a message"))]
 const BRIDGE_SCRIPT: &str = concat!(
     r#"(() => {
   const native = window.webkit.messageHandlers.vscodeWebviewHost;

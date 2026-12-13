@@ -255,6 +255,12 @@ fn unescape_sequence(text: &str) -> String {
     result
 }
 
+/// The browser has no signals to name: a number passes through, a name is unknown.
+#[cfg(target_family = "wasm")]
+fn signal_number(signal: &str) -> Option<i32> {
+    signal.parse().ok()
+}
+
 /// Node's `os.constants.signals` on Windows: the names libuv defines there.
 #[cfg(windows)]
 fn signal_number(signal: &str) -> Option<i32> {

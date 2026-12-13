@@ -9,6 +9,8 @@ use std::path::{Path, PathBuf};
 
 #[cfg(windows)]
 use exthost::pipe::{Listener, Stream};
+#[cfg(target_family = "wasm")]
+use web::{Listener, Stream};
 use futures::StreamExt;
 use futures::channel::mpsc::{UnboundedReceiver, unbounded};
 use gpui::App;
@@ -83,6 +85,8 @@ pub fn listen(socket: &Path) -> Option<UnboundedReceiver<Launch>> {
                 let accepted = listener.accept().map(|(stream, _)| stream);
                 #[cfg(windows)]
                 let accepted = listener.accept(None);
+                #[cfg(target_family = "wasm")]
+                let accepted = listener.accept();
                 let Ok(stream) = accepted else { continue };
                 let mut line = String::new();
                 let mut reader = BufReader::new(&stream);
@@ -142,6 +146,66 @@ fn main_diagnostics(cx: &mut App) -> crate::diagnostics::MainDiagnostics {
     let pid_to_names = hosts.iter().filter(|child| child.cmd.contains("bootstrap-exthost.js")).enumerate().map(|(index, host)| (host.pid, format!("extension-host [{}]", index + 1))).collect();
     let screen_reader = crate::workbench::accessibility::screen_reader_running();
     crate::diagnostics::MainDiagnostics { main_pid, main_arguments: std::env::args().skip(1).collect(), windows, pid_to_names, screen_reader }
+}
+
+/// The single-instance socket in the browser: a tab has no socket to listen on or connect to, so a start never finds
+/// a running instance and never becomes one for a later start.
+#[cfg(target_family = "wasm")]
+mod web {
+    use std::io::{Error, ErrorKind, Read, Result, Write};
+    use std::path::Path;
+
+    pub struct Stream;
+
+    impl Stream {
+        pub fn connect(_path: &Path) -> Result<Stream> {
+            Err(ErrorKind::Unsupported.into())
+        }
+    }
+
+    impl Read for Stream {
+        fn read(&mut self, _buffer: &mut [u8]) -> Result<usize> {
+            Err(ErrorKind::Unsupported.into())
+        }
+    }
+
+    impl Read for &Stream {
+        fn read(&mut self, _buffer: &mut [u8]) -> Result<usize> {
+            Err(ErrorKind::Unsupported.into())
+        }
+    }
+
+    impl Write for Stream {
+        fn write(&mut self, _buffer: &[u8]) -> Result<usize> {
+            Err(ErrorKind::Unsupported.into())
+        }
+
+        fn flush(&mut self) -> Result<()> {
+            Ok(())
+        }
+    }
+
+    impl Write for &Stream {
+        fn write(&mut self, _buffer: &[u8]) -> Result<usize> {
+            Err(ErrorKind::Unsupported.into())
+        }
+
+        fn flush(&mut self) -> Result<()> {
+            Ok(())
+        }
+    }
+
+    pub struct Listener;
+
+    impl Listener {
+        pub fn bind(_path: &Path) -> Result<Listener> {
+            Err(ErrorKind::Unsupported.into())
+        }
+
+        pub fn accept(&mut self) -> Result<Stream> {
+            Err(Error::from(ErrorKind::Unsupported))
+        }
+    }
 }
 
 #[cfg(test)]

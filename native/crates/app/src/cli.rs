@@ -196,6 +196,12 @@ fn create_user_only_file(path: &Path) -> std::io::Result<std::fs::File> {
     std::fs::OpenOptions::new().write(true).create_new(true).open(path)
 }
 
+/// The browser has no temp folder to make the file in.
+#[cfg(target_family = "wasm")]
+fn create_user_only_file(_path: &Path) -> std::io::Result<std::fs::File> {
+    Err(std::io::ErrorKind::Unsupported.into())
+}
+
 /// stdin.ts `readFromStdin`: each chunk decoded from the terminal encoding and appended as it arrives, so watchers
 /// see the file grow.
 fn copy_stdin(mut stdin: impl Read, mut file: std::fs::File, encoding: &str) {
@@ -248,6 +254,9 @@ fn terminal_encoding(verbose: bool) -> String {
             let output = Command::new("/bin/sh").args(["-c", "locale charmap"]).output();
             output.map(|output| String::from_utf8_lossy(&output.stdout).into_owned()).unwrap_or_default()
         }
+        // The browser has no terminal to ask: an unknown encoding, read as UTF-8.
+        #[cfg(target_family = "wasm")]
+        None => String::new(),
     };
     if verbose {
         println!("Detected raw terminal encoding: {raw}");
@@ -308,6 +317,12 @@ fn stdin_has_data_within(timeout: Duration) -> bool {
     ready > 0 && std::io::stdin().read(&mut [0]).is_ok_and(|read| read > 0)
 }
 
+/// The browser has no stdin: no data ever comes.
+#[cfg(target_family = "wasm")]
+fn stdin_has_data_within(_timeout: Duration) -> bool {
+    false
+}
+
 /// Chromium's `base::RouteStdioToConsole(false)`: output not redirected goes to the console of the process that
 /// started this GUI binary, when it has one.
 #[cfg(windows)]
@@ -359,6 +374,12 @@ fn terminal_columns() -> usize {
     // SAFETY: TIOCGWINSZ writes one winsize to the pointer.
     let ok = unsafe { libc::ioctl(libc::STDOUT_FILENO, libc::TIOCGWINSZ, &mut size) } == 0;
     if ok && size.ws_col > 0 && std::io::stdout().is_terminal() { usize::from(size.ws_col) } else { 80 }
+}
+
+/// The browser has no terminal: 80, as off one (argv.ts `buildHelpMessage`).
+#[cfg(target_family = "wasm")]
+fn terminal_columns() -> usize {
+    80
 }
 
 #[cfg(test)]

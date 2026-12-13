@@ -58,6 +58,13 @@ impl Workbench {
     }
 }
 
+/// `IOSProperties` in the browser: what `diagnostics::machine` has, with no release.
+#[cfg(target_family = "wasm")]
+fn os_properties() -> (String, String, String) {
+    let machine = crate::diagnostics::machine();
+    (machine.os_type, machine.arch, machine.release)
+}
+
 /// `IOSProperties` as Node's `os` gives them: type, arch and release.
 #[cfg(windows)]
 fn os_properties() -> (String, String, String) {

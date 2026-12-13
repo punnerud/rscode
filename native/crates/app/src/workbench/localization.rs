@@ -292,5 +292,11 @@ fn relaunch(cx: &mut Context<Workbench>) {
     }
 }
 
+/// The browser starts no process, and a page reload is not wired: the new language shows on the next load.
+#[cfg(target_family = "wasm")]
+fn relaunch(_cx: &mut Context<Workbench>) {
+    eprintln!("[localization] restarting: the browser tab has to be reloaded");
+}
+
 #[cfg(test)]
 mod tests;

@@ -433,6 +433,7 @@ const NUMPAD_DIVIDE: usize = 113;
 
 /// The scan code of the key's US position, as `SCAN_CODES` names it (`keya`, `arrowup`).
 #[cfg_attr(windows, expect(dead_code, reason = "Windows registers system-wide keys by virtual key, windows_virtual_key"))]
+#[cfg_attr(target_family = "wasm", allow(dead_code, reason = "the browser registers no system-wide key"))]
 pub fn us_scan_code(key: usize) -> Option<&'static str> {
     SCAN_CODES.iter().find(|(_, scan_key)| *scan_key == key).map(|(name, _)| *name)
 }

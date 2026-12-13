@@ -374,6 +374,12 @@ fn executable(_metadata: &fs::Metadata) -> bool {
     true
 }
 
+/// The browser's files carry no executable bit.
+#[cfg(target_family = "wasm")]
+fn executable(_metadata: &fs::Metadata) -> bool {
+    false
+}
+
 /// `getFriendlyPath`: `getUriLabel(uri, { noPrefix: true })`, which on macOS and Linux is the normalized path
 /// with the user home tildified, and a trailing `/` for folders.
 fn friendly_path(path: &str, kind: TerminalCompletionItemKind) -> String {

@@ -506,5 +506,14 @@ fn set_always_on_top(window: &Window, on_top: bool) {
     }
 }
 
+/// The browser: a tab is never above other windows, and asking changes nothing.
+#[cfg(target_family = "wasm")]
+pub(super) fn is_always_on_top(_window: &Window) -> bool {
+    false
+}
+
+#[cfg(target_family = "wasm")]
+fn set_always_on_top(_window: &Window, _on_top: bool) {}
+
 #[cfg(test)]
 mod tests;

@@ -7,9 +7,9 @@
 
 use std::collections::HashSet;
 use std::path::Path;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-use gpui::{A11ySubtreeBuilder, Context, Role, Task, Window, accesskit, div, prelude::*};
+use gpui::{A11ySubtreeBuilder, Context, Instant, Role, Task, Window, accesskit, div, prelude::*};
 #[cfg(target_os = "macos")]
 use objc2::ClassType;
 use serde_json::{Value, json};
@@ -558,6 +558,15 @@ pub(crate) fn screen_reader_running() -> bool {
 }
 
 #[cfg(target_os = "windows")]
+pub(crate) fn watch_assistive_apps(_cx: &mut gpui::App) {}
+
+/// The browser does not tell a page whether a screen reader runs: never attached, nothing to watch.
+#[cfg(target_family = "wasm")]
+pub(crate) fn screen_reader_running() -> bool {
+    false
+}
+
+#[cfg(target_family = "wasm")]
 pub(crate) fn watch_assistive_apps(_cx: &mut gpui::App) {}
 
 #[cfg(target_os = "linux")]

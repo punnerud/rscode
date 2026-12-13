@@ -25,7 +25,12 @@ use futures::channel::mpsc::UnboundedSender;
 mod conpty;
 #[cfg(windows)]
 pub use conpty::Pty;
+#[cfg(target_family = "wasm")]
+mod web;
+#[cfg(target_family = "wasm")]
+pub use web::Pty;
 
+#[cfg_attr(target_family = "wasm", allow(dead_code, reason = "the browser starts no PTY to send an event"))]
 pub enum PtyEvent {
     Data(Vec<u8>),
     /// The process exited, with its exit code; `None` when a signal ended it.

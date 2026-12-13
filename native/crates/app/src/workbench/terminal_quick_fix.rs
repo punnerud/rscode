@@ -191,6 +191,9 @@ impl Workbench {
             let listing = std::process::Command::new("lsof").args(["-nP", "-iTCP", "-sTCP:LISTEN"]).output().ok()?;
             #[cfg(windows)]
             let listing = std::process::Command::new("netstat").arg("-ano").output().ok()?;
+            // The browser runs no process, so nothing lists the listeners and no port is freed.
+            #[cfg(target_family = "wasm")]
+            let listing = std::io::Result::<std::process::Output>::Err(std::io::ErrorKind::Unsupported.into()).ok()?;
             let listing = String::from_utf8_lossy(&listing.stdout).into_owned();
             let line = listing.lines().find(|line| line.contains(&port) && !line.trim().is_empty())?;
             let pid = capture_pid(line)?;
@@ -201,6 +204,8 @@ impl Workbench {
             };
             #[cfg(windows)]
             let _ = crate::ps::kill(pid as u32);
+            #[cfg(target_family = "wasm")]
+            let _ = pid;
             Some(())
         });
         cx.spawn_in(window, async move |workbench, cx| {

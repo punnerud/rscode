@@ -190,6 +190,9 @@ fn main() -> anyhow::Result<()> {
     let bundled = std::env::current_exe()?.parent().and_then(|macos| macos.parent()).map(|contents| contents.join("Resources/app"));
     #[cfg(any(target_os = "linux", target_os = "windows"))]
     let bundled = std::env::current_exe()?.parent().map(|root| root.join("resources/app"));
+    // The browser has no executable to sit beside: the app files are the VS Code tree's.
+    #[cfg(target_family = "wasm")]
+    let bundled: Option<PathBuf> = None;
     let bundled = bundled.filter(|app| app.join("product.json").is_file());
     // process.ts `cwd()`: cli.rs passes its folder in `VSCODE_CWD`, `open` starts the app in `/`.
     let working_dir = match std::env::var_os("VSCODE_CWD") {
@@ -933,6 +936,12 @@ fn apply_shell_env(force_disable: bool, user_data: &Path) -> Option<String> {
 
 /// shellEnv.ts `getResolvedShellEnv` skips Windows: the process environment stays as it is.
 #[cfg(windows)]
+fn apply_shell_env(_force_disable: bool, _user_data: &Path) -> Option<String> {
+    None
+}
+
+/// The browser has no login shell to read an environment from.
+#[cfg(target_family = "wasm")]
 fn apply_shell_env(_force_disable: bool, _user_data: &Path) -> Option<String> {
     None
 }

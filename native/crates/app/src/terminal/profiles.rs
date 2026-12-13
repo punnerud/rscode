@@ -412,6 +412,12 @@ pub(crate) fn login_shell() -> Option<String> {
     None
 }
 
+/// The browser has no passwd entry and no shell.
+#[cfg(target_family = "wasm")]
+pub(crate) fn login_shell() -> Option<String> {
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
