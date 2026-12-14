@@ -37,6 +37,7 @@ function lay_out() {
         if (location.search.includes('imedebug')) {
             debug(area);
         }
+        experiments(area);
     }
 }
 
@@ -55,14 +56,47 @@ function place(area) {
         return context.measureText('0').width || 9.6;
     })();
     const longest = lines.reduce((longest, text) => Math.max(longest, text.length), 0);
+    // It covers the page from wherever it starts, so a point of the page is a point of it.
+    const top = Math.min(0, Math.round(innerHeight / 3 - line * LINE_HEIGHT));
+    const left = Math.min(0, Math.round(innerWidth / 2 - column * char_width));
     Object.assign(area.style, {
-        width: `${Math.max(innerWidth, Math.ceil((longest + 2) * char_width))}px`,
-        height: `${Math.max(LINE_HEIGHT, lines.length * LINE_HEIGHT)}px`,
-        top: `${Math.min(0, Math.round(innerHeight / 3 - line * LINE_HEIGHT))}px`,
-        left: `${Math.min(0, Math.round(innerWidth / 2 - column * char_width))}px`,
+        width: `${Math.max(innerWidth - left, Math.ceil((longest + 2) * char_width))}px`,
+        height: `${Math.max(innerHeight - top, lines.length * LINE_HEIGHT)}px`,
+        top: `${top}px`,
+        left: `${left}px`,
     });
     area.scrollTop = 0;
     area.scrollLeft = 0;
+}
+
+// Trials of why iOS puts the caret at the text's start as the space bar's trackpad begins, picked in the address
+// (`?ime=top`, `?ime=visible`, `?ime=top,visible`) until one is known to work on a phone:
+// - `visible`: the text area is opaque with unseen text, where WebKit may give no caret rectangle for a transparent one.
+// - `top`: the text area is over the page and takes its touches, which go on to the canvas, where WebKit may find the
+//   caret's position by a hit test that the canvas over the text area takes.
+function experiments(area) {
+    const modes = (new URLSearchParams(location.search).get('ime') ?? '').split(',');
+    if (modes.includes('visible')) {
+        Object.assign(area.style, { opacity: '1', color: 'transparent', background: 'transparent', outline: 'none' });
+    }
+    if (modes.includes('top')) {
+        const canvas = document.querySelector('canvas');
+        Object.assign(area.style, { zIndex: '5', pointerEvents: 'auto', touchAction: 'none', userSelect: 'none', webkitUserSelect: 'none', webkitTouchCallout: 'none' });
+        for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
+            area.addEventListener(type, event => {
+                event.preventDefault();
+                canvas.dispatchEvent(new PointerEvent(type, event));
+            });
+        }
+        area.addEventListener('wheel', event => {
+            event.preventDefault();
+            canvas.dispatchEvent(new WheelEvent('wheel', event));
+        }, { passive: false });
+        // The page's own handling of a touch of the text area (placing its caret, selecting a word) is not wanted.
+        for (const type of ['touchstart', 'touchmove', 'touchend']) {
+            area.addEventListener(type, event => event.cancelable && event.preventDefault(), { passive: false });
+        }
+    }
 }
 
 // `?imedebug` in the address: the text area's last caret moves on the page, to read off a phone.
