@@ -844,7 +844,9 @@ const WORKBENCH_MENUS: &[Row] = &[
 /// windowActions.ts, layoutActions.ts, auxiliaryBarActions.ts, panelActions.ts, activitybarPart.ts, toggleMinimap.ts, stickyScrollActions.ts and
 /// toggleRenderControlCharacter.ts: the Appearance items the port has, checked by their `toggled`.
 type ToggleRow = (MenuId, &'static str, &'static str, &'static str, f64, &'static str, &'static str);
-const APPEARANCE_TOGGLES: [ToggleRow; 35] = [
+const APPEARANCE_TOGGLES: [ToggleRow; 36] = [
+    // The browser's own (workbench/editor_only_view.rs): the title bar and the status bar stay, the rest is the editor's.
+    (MenuId::MenubarViewMenu, "workbench.action.toggleEditorOnlyView", "&&Full Screen View", "2_appearance", 3., "isBrowserBuild", "editorOnlyView"),
     (MenuId::MenubarAppearanceMenu, "workbench.action.toggleZenMode", "Zen Mode", "1_toggle_view", 2., "!isSessionsWindow", "inZenMode"),
     (MenuId::MenubarAppearanceMenu, "workbench.action.toggleCenteredLayout", "&&Centered Layout", "1_toggle_view", 3., "!isSessionsWindow", "isCenteredLayout"),
     (MenuId::MenubarAppearanceMenu, "workbench.action.toggleStatusbarVisibility", "S&&tatus Bar", "2_workbench_layout", 3., "!isSessionsWindow", "config.workbench.statusBar.visible == true"),

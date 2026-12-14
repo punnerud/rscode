@@ -512,6 +512,9 @@ impl Workbench {
 
     /// The caret blinks while the input has focus; a key restarts the blink.
     pub(super) fn blink_caret(&mut self, id: InputId, window: &mut Window, cx: &mut Context<Self>) {
+        // An input focused by a tap elsewhere (a status bar entry opening a pick, the Search icon): a phone's browser
+        // shows its keyboard only when asked inside the tap, and GPUI learns of the focused input a frame later.
+        window.request_virtual_keyboard();
         self.input_view_mut(id).caret_moved = cx.background_executor().now();
         self.input_view_mut(id).blink = Some(cx.spawn_in(window, async move |workbench, cx| {
             loop {

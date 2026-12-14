@@ -292,10 +292,10 @@ fn relaunch(cx: &mut Context<Workbench>) {
     }
 }
 
-/// The browser starts no process, and a page reload is not wired: the new language shows on the next load.
+/// The browser starts no process: the page loads again and fetches the new language's translations.
 #[cfg(target_family = "wasm")]
 fn relaunch(_cx: &mut Context<Workbench>) {
-    eprintln!("[localization] restarting: the browser tab has to be reloaded");
+    crate::nls::reload();
 }
 
 #[cfg(test)]

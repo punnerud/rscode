@@ -2,6 +2,8 @@
 export function pick(multiple, folders, onFile) {
     const input = document.createElement('input');
     input.type = 'file';
+    // Every type: without it iOS offers only the types it takes for documents.
+    input.accept = '*/*';
     input.multiple = multiple || folders;
     // Browsers without folder picking (iOS) ignore this and pick files.
     input.webkitdirectory = folders;

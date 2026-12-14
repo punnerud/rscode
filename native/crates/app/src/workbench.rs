@@ -165,6 +165,7 @@ mod panel;
 mod part_grid;
 mod part_view;
 mod zen_mode;
+mod editor_only_view;
 mod activity;
 mod editor_progress;
 mod centered_layout;
@@ -611,6 +612,8 @@ pub struct Workbench {
     part_grid: part_grid::PartGrid,
     part_views: HashMap<part_view::CachedPart, gpui::Entity<part_view::PartView>>,
     zen_mode: zen_mode::ZenMode,
+    /// Full Screen View (editor_only_view.rs): while on, which of the side bar, the panel and the secondary side bar showed before it.
+    editor_only_view: Option<[bool; 3]>,
     named_layouts: named_layouts::NamedLayouts,
     activities: activity::Activities,
     editor_progress: editor_progress::EditorProgress,
@@ -1014,6 +1017,7 @@ impl Workbench {
             part_grid: part_grid::PartGrid::default(),
             part_views: HashMap::new(),
             zen_mode: Default::default(),
+            editor_only_view: None,
             named_layouts: Default::default(),
             activities: Default::default(),
             editor_progress: Default::default(),
@@ -1108,6 +1112,7 @@ impl Workbench {
         workbench.register_layout_actions();
         workbench.register_customize_layout_commands();
         workbench.register_zen_mode_actions();
+        workbench.register_editor_only_view_actions();
         workbench.register_named_layouts_actions();
         workbench.register_centered_layout_actions();
         workbench.register_editor_group_actions();

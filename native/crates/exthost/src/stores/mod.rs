@@ -461,6 +461,13 @@ impl Stores {
     /// `query` at a page of its own in each named enabled store at once, in the order given: the pager asks only the
     /// stores with more results, each for its next page.
     pub fn search_pages(&self, pages: &[(String, usize)], options: &QueryOptions) -> Vec<StorePage> {
+        // The browser has no thread and no blocking request: every store answers that it cannot be reached.
+        #[cfg(target_family = "wasm")]
+        if true {
+            let _ = options;
+            let unreachable = |id: &String| StorePage { store: id.clone(), result: Err("The extension stores cannot be reached from the browser.".into()) };
+            return pages.iter().filter(|(id, _)| self.get(id).is_some_and(|store| store.enabled)).map(|(id, _)| unreachable(id)).collect();
+        }
         std::thread::scope(|scope| {
             let searches: Vec<_> = pages
                 .iter()

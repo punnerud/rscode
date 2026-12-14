@@ -341,6 +341,7 @@ impl Workbench {
         let mut index = 0;
         for action in menu_actions(&self.menus, MenuId::MenubarMainMenu, &context) {
             let MenuAction::Submenu { title, .. } = action else { continue };
+            let title = top_level_title(&title);
             let group: SharedString = format!("menubar-{index}").into();
             let highlighted = self.menubar_focus.highlighted(index);
             let label = match self.menubar_focus.show_mnemonics {
@@ -596,7 +597,13 @@ fn native_label(title: &str) -> String {
 
 /// The label electron-main/menubar.ts gives a top-level menu, by the menu's English title.
 fn top_level_label(title: &str) -> String {
-    let key = match title {
+    native_label(&top_level_title(&format!("&&{title}")))
+}
+
+/// A top-level menu's title in the display language, its mnemonic marked with `&&`. The custom menu bar's titles are
+/// menubarControl.ts's `mFile` and the rest, the messages electron-main/menubar.ts has under the same keys.
+fn top_level_title(title: &str) -> String {
+    let key = match title.replace("&&", "").as_str() {
         "File" => "mFile",
         "Edit" => "mEdit",
         "Selection" => "mSelection",
@@ -607,7 +614,7 @@ fn top_level_label(title: &str) -> String {
         "Help" => "mHelp",
         _ => return title.to_string(),
     };
-    native_label(&main_label(key, &format!("&&{title}")))
+    main_label(key, title)
 }
 
 /// A label of electron-main/menubar.ts's own `localize` call `key`.

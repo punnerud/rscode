@@ -183,6 +183,35 @@ pub fn start(bundle: &[u8], args: Vec<String>) -> Result<(), String> {
     run(args).map_err(|error| format!("{error:#}"))
 }
 
+/// Adds a bundle's files to the in-memory tree before `start`: the page mounts the display language's translations
+/// (port/tools/package-web.ts `locales/<language>.bundle`) this way.
+#[cfg(target_family = "wasm")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn mount(bundle: &[u8]) -> Result<(), String> {
+    mount_bundle(bundle).map_err(|error| format!("{error:#}"))
+}
+
+/// languagepacks.json from the built-in language packs, before the display language resolves. On the desktop the
+/// file outlives the run that first scans a pack (workbench/localization.rs `sync_language_packs`); the browser's
+/// tree starts empty with every page load.
+#[cfg(target_family = "wasm")]
+fn register_builtin_language_packs(app_root: &Path, user_data: &Path) -> anyhow::Result<()> {
+    let mut packs = Vec::new();
+    for entry in vfs::fs::read_dir(app_root.join("extensions"))? {
+        let location = entry?.path();
+        let Ok(bytes) = vfs::fs::read(location.join("package.json")) else { continue };
+        let Ok(description) = serde_json::from_slice::<serde_json::Value>(&bytes) else { continue };
+        let id = format!("{}.{}", description["publisher"].as_str().unwrap_or("undefined_publisher"), description["name"].as_str().unwrap_or_default());
+        let extension = ScannedExtension { id, location, description: std::sync::Arc::new(description) };
+        if exthost::language_packs::contributes_localizations(&extension) {
+            packs.push(extension);
+        }
+    }
+    vfs::fs::create_dir_all(user_data)?;
+    exthost::language_packs::update_language_packs(user_data, &packs)?;
+    Ok(())
+}
+
 /// A u32 count, then per file a u32 path length, the path, a u32 length and the bytes; integers little-endian.
 #[cfg(target_family = "wasm")]
 fn mount_bundle(mut bundle: &[u8]) -> anyhow::Result<()> {
@@ -292,6 +321,8 @@ fn run(args: Vec<String>) -> anyhow::Result<()> {
     let home = home_dir().unwrap_or_default();
     let locale = nls::user_locale(flag_value("--locale").as_deref(), &output::log_levels::argv_file(&home));
     perf::mark("code/willGenerateNls");
+    #[cfg(target_family = "wasm")]
+    register_builtin_language_packs(&app_root, &user_data)?;
     let resolved = exthost::language_packs::resolve_nls(&user_data, &locale);
     nls::init(&resolved);
     exthost::language_packs::set_nls(&user_data, resolved);

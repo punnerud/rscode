@@ -233,10 +233,43 @@ fn os_locale() -> String {
     }
 }
 
-/// The browser: `navigator.language` is not read yet, so the display language is English unless argv.json names one.
+/// The page's side of the display language: the browser's language, the choice kept in `localStorage` (the in-memory
+/// argv.json does not outlive the page, and the page reads the key to fetch that language's translations before the app
+/// starts), and the reload that stands for a restart.
+#[cfg(target_family = "wasm")]
+mod web {
+    use wasm_bindgen::prelude::*;
+
+    #[wasm_bindgen(inline_js = "
+        export function language() { return navigator.language || 'en-US'; }
+        export function store(locale) {
+            try {
+                if (locale === undefined) { localStorage.removeItem('rscode.locale'); } else { localStorage.setItem('rscode.locale', locale); }
+            } catch {}
+        }
+        export function reload() { location.reload(); }
+    ")]
+    extern "C" {
+        pub fn language() -> String;
+        pub fn store(locale: Option<String>);
+        pub fn reload();
+    }
+}
+
+/// The browser's restart: the page loads again, with the display language `write_argv_locale` kept.
+#[cfg(target_family = "wasm")]
+pub fn reload() {
+    web::reload();
+}
+
+/// The browser's language. Browsers report Norwegian as `no` as well as `nb`; the pack's language is `nb`.
 #[cfg(target_family = "wasm")]
 fn os_locale() -> String {
-    "en-US".to_owned()
+    let language = web::language();
+    if language.eq_ignore_ascii_case("no") || language.to_lowercase().starts_with("no-") {
+        return "nb".into();
+    }
+    language
 }
 
 /// Chromium's locale on Windows: the first of the user's preferred UI languages (`GetUserPreferredUILanguages`).
@@ -275,7 +308,10 @@ pub fn write_argv_locale(argv_file: &Path, locale: Option<&str>, options: impl F
     if let Some(folder) = argv_file.parent() {
         vfs::fs::create_dir_all(folder)?;
     }
-    vfs::fs::write(argv_file, apply_edits(&content, &edits))
+    vfs::fs::write(argv_file, apply_edits(&content, &edits))?;
+    #[cfg(target_family = "wasm")]
+    web::store(locale.map(str::to_owned));
+    Ok(())
 }
 
 /// A language pack for tests: the window's pack is a process-wide `OnceLock`, set once at startup.
