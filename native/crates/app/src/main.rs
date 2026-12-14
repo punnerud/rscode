@@ -137,6 +137,8 @@ mod webview;
 use config::uri;
 mod user_data_profile;
 #[cfg(target_family = "wasm")]
+mod touch_keys;
+#[cfg(target_family = "wasm")]
 mod web_storage;
 #[cfg(all(target_family = "wasm", feature = "tailnet"))]
 mod tailnet_remote;
@@ -694,6 +696,8 @@ pub(crate) fn open_window(request: WindowRequest, cx: &mut App) -> anyhow::Resul
                 workbench.start_file_watcher(cx);
                 workbench.start_keybindings_watcher(cx);
                 workbench.start_system_wide_keybindings(window, cx);
+                #[cfg(target_family = "wasm")]
+                workbench.start_touch_keys(window, cx);
                 workbench.register_update_actions(window, cx);
                 workbench.set_command_palette_menu(command_palette::menu(&extensions));
                 workbench.menus.extend(menus::extension_menus(&extensions));

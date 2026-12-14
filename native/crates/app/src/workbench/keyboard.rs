@@ -195,6 +195,26 @@ impl Workbench {
         .detach();
     }
 
+    /// The browser's software keyboard: the keys it cannot express as an edit (touch_keys.rs) go the way of a
+    /// hardware keyboard's.
+    #[cfg(target_family = "wasm")]
+    pub fn start_touch_keys(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let mut keys = crate::touch_keys::keys();
+        cx.intercept_keystrokes(|_, _, _| crate::touch_keys::dispatched()).detach();
+        cx.spawn_in(window, async move |_, cx| {
+            while let Some(key) = keys.next().await {
+                // Outside an update of the workbench: its own key listeners take the keystroke.
+                let sent = cx.update(|window, cx| {
+                    window.dispatch_keystroke(Keystroke { modifiers: Default::default(), key, key_char: None }, cx);
+                });
+                if sent.is_err() {
+                    return;
+                }
+            }
+        })
+        .detach();
+    }
+
     /// `_doDispatch`: runs the command bound to the key and keeps the key from the focused element.
     pub(super) fn dispatch_key(&mut self, keystroke: &Keystroke, window: &mut Window, cx: &mut Context<Self>) {
         if self.keybindings.hold_mode.is_some() {
