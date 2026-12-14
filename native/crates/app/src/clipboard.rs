@@ -188,7 +188,7 @@ mod pasteboard {
     pub fn write_find_text(_text: &str) {}
 }
 
-/// The browser's clipboard: gpui_web carries text only, so a format written is dropped and none is read back. The
+/// The browser's clipboard: gpui_platform_web carries text only, so a format written is dropped and none is read back. The
 /// find text is macOS-only upstream.
 #[cfg(all(not(test), target_family = "wasm"))]
 mod pasteboard {

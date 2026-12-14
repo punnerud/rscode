@@ -6,6 +6,8 @@
 //! `Path::exists`, `Path::is_dir` and their siblings are inherent methods that always ask the operating system, so
 //! code asks through the free functions here instead: `vfs::exists(&path)` for `path.exists()`.
 
+#![forbid(unsafe_code)]
+
 use std::io;
 use std::path::{Path, PathBuf};
 

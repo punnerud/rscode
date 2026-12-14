@@ -586,6 +586,7 @@ impl QuickInput {
 
     /// A click on a row: its checkbox with checkboxes, else the list selection.
     /// The handle of the item on `row`.
+    #[cfg_attr(not(target_family = "wasm"), expect(dead_code, reason = "read by the browser build's menu search"))]
     pub fn row_handle(&self, row: usize) -> Option<i64> {
         self.rows.get(row).map(|row| row.item.handle)
     }

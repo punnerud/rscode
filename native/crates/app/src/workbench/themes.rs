@@ -57,7 +57,7 @@ pub fn host_color_scheme(cx: &gpui::App) -> HostColorScheme {
     HostColorScheme { dark, high_contrast: crate::power::high_contrast() }
 }
 
-/// The browser: dark from `prefers-color-scheme`, which gpui_web reads and watches; `prefers-contrast` is not read,
+/// The browser: dark from `prefers-color-scheme`, which gpui_platform_web reads and watches; `prefers-contrast` is not read,
 /// so never high contrast.
 #[cfg(target_family = "wasm")]
 pub fn host_color_scheme(cx: &gpui::App) -> HostColorScheme {

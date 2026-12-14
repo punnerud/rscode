@@ -36,7 +36,13 @@ mod web;
 #[cfg(target_family = "wasm")]
 use web::Native;
 #[cfg(target_family = "wasm")]
-pub use web::{ClipView, DomPreview, MENU_HOLE, QUICK_INPUT_HOLE, Retained, TOASTS_HOLE, View, keep_preview_holes, place, preview_hole, supported};
+pub use web::{ClipView, DomPreview, Retained, View, keep_preview_holes, place, preview_hole, supported};
+
+/// The browser's holes in a preview (`Workbench::preview_hole`): of the quick input, of the notifications, and of the first
+/// level of a menu (the next ones follow it).
+pub const QUICK_INPUT_HOLE: u32 = 1;
+pub const TOASTS_HOLE: u32 = 2;
+pub const MENU_HOLE: u32 = 10;
 
 /// A key the host page left unhandled (`did-keydown`), dispatched in GPUI.
 #[cfg(not(target_os = "linux"))]

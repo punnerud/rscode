@@ -411,10 +411,10 @@ fn run(args: Vec<String>) -> anyhow::Result<()> {
     let no_cli_paths = positional.is_empty() && parsed.strings("folder-uri").is_empty();
     application.run(move |cx: &mut App| {
         perf::mark("code/mainAppReady");
-        // The browser gives GPUI no system font: the faces gpui_web names for the UI and the editor come with the app.
+        // The browser gives GPUI no system font: the faces gpui_platform_web names for the UI and the editor come with the app.
         #[cfg(target_family = "wasm")]
         {
-            let fonts = [include_bytes!("../../web/fonts/IBMPlexSans-Regular.ttf").as_slice(), include_bytes!("../../web/fonts/IBMPlexSans-SemiBold.ttf"), include_bytes!("../../web/fonts/Lilex-Regular.ttf")];
+            let fonts = [include_bytes!("../../../vendor/gpui-fast/assets/fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf").as_slice(), include_bytes!("../../../vendor/gpui-fast/assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBold.ttf"), include_bytes!("../../../vendor/gpui-fast/assets/fonts/lilex/Lilex-Regular.ttf")];
             if let Err(error) = cx.text_system().add_fonts(fonts.into_iter().map(std::borrow::Cow::Borrowed).collect()) {
                 eprintln!("loading the app's fonts: {error:#}");
             }

@@ -108,10 +108,6 @@ impl DomPreview {
     }
 }
 
-/// The hole of the quick input, of the notifications, and of the first level of a menu (the next ones follow it).
-pub const QUICK_INPUT_HOLE: u32 = 1;
-pub const TOASTS_HOLE: u32 = 2;
-pub const MENU_HOLE: u32 = 10;
 
 /// What is open over the window this render: the holes of what is not are closed.
 pub fn keep_preview_holes(quick: bool, toasts: bool, menus: usize) {

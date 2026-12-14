@@ -115,6 +115,7 @@ impl QuickInputs {
     }
 
     /// The row under the pointer.
+    #[cfg_attr(not(target_family = "wasm"), expect(dead_code, reason = "read by the browser build's menu search"))]
     pub fn hovered_row(&self) -> Option<usize> {
         self.hovered
     }

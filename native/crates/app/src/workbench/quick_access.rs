@@ -69,6 +69,7 @@ pub enum Accept {
     View(views::ViewTarget),
     Debug(start_debug::DebugPick),
     /// The browser's search field: a menu item, by its command, its menu and its place in it.
+    #[cfg_attr(not(target_family = "wasm"), expect(dead_code, reason = "made by the browser build's menu search"))]
     Menu { command: String, menu: usize, path: Vec<usize> },
     Nothing,
 }

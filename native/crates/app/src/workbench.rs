@@ -630,6 +630,7 @@ pub struct Workbench {
     /// The browser's menu search: the menu of the item its picker is on, shown without focus.
     menu_search_preview: Option<context_menu::ContextMenu>,
     /// Where the menu search drops from the bar: the left of Help's title, and the bar's bottom.
+    #[cfg_attr(not(target_family = "wasm"), expect(dead_code, reason = "read by the browser build's menu search"))]
     menu_search_anchor: (f32, f32),
     named_layouts: named_layouts::NamedLayouts,
     activities: activity::Activities,

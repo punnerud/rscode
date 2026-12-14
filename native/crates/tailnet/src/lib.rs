@@ -9,6 +9,8 @@
 //! The engine, the netmap reader and the stream have no I/O and build for every target, where their tests run; what
 //! touches the page builds for the browser only.
 
+#![forbid(unsafe_code)]
+
 pub mod engine;
 pub mod netmap;
 pub mod stream;
