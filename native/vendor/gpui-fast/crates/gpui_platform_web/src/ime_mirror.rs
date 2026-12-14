@@ -37,7 +37,12 @@ use crate::window::WebWindowInner;
 /// the main thread between frames. An IME that would read further than the
 /// window simply sees text truncated at the window's edge — the same thing
 /// it sees near the start of any short field — so oversizing buys nothing.
-const CONTEXT_CHARS: usize = 512;
+///
+/// RSCode: 4096, where gpui-fast has 512. A software keyboard moves its caret
+/// (the space bar's trackpad on iOS) only inside the mirrored text, and a
+/// rebuild of the window under the gesture restarts it: 512 units is a dozen
+/// lines of code, 4096 about a hundred.
+const CONTEXT_CHARS: usize = 4096;
 
 /// The element is left alone until the selection gets this close to the
 /// mirrored window's edge (unless it desynchronizes outright). Must exceed
