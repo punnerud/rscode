@@ -283,6 +283,8 @@ const WORKBENCH_MENUS: &[Row] = &[
     (MenuId::MenubarFileMenu, None, "workbench.action.files.openFileFolder", "&&Open...", "2_open", 1., Some("isMacNative && openFolderWorkspaceSupport"), Some("isMacNative && openFolderWorkspaceSupport")),
     (MenuId::MenubarFileMenu, None, "workbench.action.files.openFile", "&&Open File...", "2_open", 1., Some("!isMacNative"), None),
     (MenuId::MenubarFileMenu, None, "workbench.action.files.openFolder", "Open &&Folder...", "2_open", 2., Some("openFolderWorkspaceSupport"), Some("openFolderWorkspaceSupport")),
+    // The browser build's own: a terminal on one of the user's machines (workbench/tailnet.rs).
+    (MenuId::MenubarFileMenu, None, "rscode.tailnet.connect", "Connect to Machine over &&Tailscale...", "2_open", 9., Some("isBrowserBuild"), None),
     (MenuId::MenubarFileMenu, None, "workbench.action.openWorkspace", "Open Wor&&kspace from File...", "2_open", 3., Some("enterMultiRootWorkspaceSupport"), Some("enterMultiRootWorkspaceSupport")),
     (MenuId::MenubarFileMenu, Some(MenuId::MenubarRecentMenu), "", "Open &&Recent", "2_open", 4., None, None),
     (MenuId::MenubarFileMenu, None, "addRootFolder", "A&&dd Folder to Workspace...", "3_workspace", 1., Some("enterMultiRootWorkspaceSupport && !isSessionsWindow || !isSessionsWindow && workbenchState == 'workspace'"), None),

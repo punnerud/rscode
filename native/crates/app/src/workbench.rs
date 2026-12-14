@@ -167,6 +167,8 @@ mod part_view;
 mod zen_mode;
 #[cfg(target_family = "wasm")]
 mod browser_files;
+#[cfg(all(target_family = "wasm", feature = "tailnet"))]
+pub(crate) mod tailnet;
 mod editor_only_view;
 mod activity;
 mod editor_progress;
@@ -619,9 +621,14 @@ pub struct Workbench {
     /// Full Screen View: the tab bar and the status bar show, brought out by the title bar and put away by the editor.
     editor_only_bars: bool,
     /// The browser's menu search (menubar/search.rs): the menu of the item its picker is on, highlighted in the bar.
+    /// The browser's connection to a machine over Tailscale, as its status bar entry says it.
+    #[cfg(all(target_family = "wasm", feature = "tailnet"))]
+    tailnet_status: Option<String>,
     menu_search_highlight: Option<usize>,
     /// The browser's menu search: the menu of the item its picker is on, shown without focus.
     menu_search_preview: Option<context_menu::ContextMenu>,
+    /// Where the menu search drops from the bar: the right edge of the widest menu, and the bar's bottom.
+    menu_search_anchor: (f32, f32),
     named_layouts: named_layouts::NamedLayouts,
     activities: activity::Activities,
     editor_progress: editor_progress::EditorProgress,
@@ -1033,8 +1040,11 @@ impl Workbench {
             zen_mode: Default::default(),
             editor_only_view: None,
             editor_only_bars: false,
+            #[cfg(all(target_family = "wasm", feature = "tailnet"))]
+            tailnet_status: None,
             menu_search_highlight: None,
             menu_search_preview: None,
+            menu_search_anchor: (0., 0.),
             named_layouts: Default::default(),
             activities: Default::default(),
             editor_progress: Default::default(),
@@ -1134,6 +1144,8 @@ impl Workbench {
         workbench.register_browser_file_actions(cx);
         #[cfg(target_family = "wasm")]
         workbench.register_menu_search_commands();
+        #[cfg(all(target_family = "wasm", feature = "tailnet"))]
+        workbench.register_tailnet_commands();
         workbench.register_named_layouts_actions();
         workbench.register_centered_layout_actions();
         workbench.register_editor_group_actions();
@@ -2364,6 +2376,8 @@ impl Workbench {
         left.extend(problems);
         #[cfg(target_family = "wasm")]
         left.extend(self.status_bar_entry("status.displayLanguage", "Display Language", None, false, self.display_language_status_item(foreground, cx), cx));
+        #[cfg(all(target_family = "wasm", feature = "tailnet"))]
+        left.extend(self.tailnet_status_item(foreground, cx).and_then(|item| self.status_bar_entry("status.tailnet", "Tailscale", None, false, item, cx)));
         left.extend(self.extension_status_items(true, |priority| priority <= PROBLEMS_PRIORITY, foreground, cx));
         left.extend(self.status_bar_message().and_then(|message| self.status_bar_entry("status.message", "Status Message", None, false, message, cx)));
         left.extend(self.window_progress_entry(cx.background_executor().now()).and_then(|entry| self.status_bar_extension_entry(&entry, foreground, cx)));

@@ -390,9 +390,9 @@ impl Workbench {
             Some((top, left)) => (top.map_or(TOP, |top| (f32::from(viewport.height) * top).round()), (f32::from(viewport.width) * left.unwrap_or(0.5) - width / 2.).round()),
             None => (TOP, ((f32::from(viewport.width) - width) / 2.).round()),
         };
-        // The browser's menu search keeps to the right, clear of the menu it shows below the bar.
+        // The browser's menu search drops from the menu bar, as the Help menu it stands for.
         #[cfg(target_family = "wasm")]
-        let left = self.menu_search_left(f32::from(viewport.width)).unwrap_or(left);
+        let (top, left, width) = self.menu_search_place(f32::from(viewport.width)).map_or((top, left, width), |place| (place.top, place.left, place.width));
         let widget = div()
             .id("quick-input-widget")
             .absolute()

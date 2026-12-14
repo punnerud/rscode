@@ -81,18 +81,31 @@ impl Workbench {
             input.set_value(value);
             input.set_value_selection(Some((end, end)));
         }
+        // The menus are measured once: the picker must not move as the pointer goes from one item's menu to another's.
+        let mut edge: f32 = 0.;
+        for (index, (_, actions)) in menubar.menus.iter().enumerate() {
+            let anchor = self.menubar_focus.title_bounds(index).get();
+            if let Some(menu) = self.context_menu_preview(custom_menu_actions(&menubar, actions), &[], anchor, window, cx) {
+                edge = edge.max(f32::from(menu.levels[0].origin.x) + menu.levels[0].width);
+            }
+        }
+        let bar = self.help_menu_index(window).map(|index| self.menubar_focus.title_bounds(index).get());
+        self.menu_search_anchor = (edge, bar.map_or(0., |bar| f32::from(bar.bottom())));
         let id = self.quick_inputs.add(input, Owner::MenuSearch(found.into_iter().map(|(id, _, menu, path)| (id, menu, path)).collect()));
         self.show_quick_input(id, window, cx);
         self.flush_quick_input_events(window, cx);
         self.update_menu_search_preview(window, cx);
     }
 
-    /// The picker's left edge while it is the menu search and the window has room for a menu beside it.
-    pub(in crate::workbench) fn menu_search_left(&self, viewport_width: f32) -> Option<f32> {
+    /// Where the picker shows while it is the menu search: below the bar, right of where any menu reaches, so the
+    /// menu it shows the way in never covers it. `clear` is false in a window too narrow for both.
+    pub(in crate::workbench) fn menu_search_place(&self, viewport_width: f32) -> Option<Place> {
         let input = self.quick_inputs.current()?;
         let Some(Owner::MenuSearch(_)) = self.quick_inputs.owner(input.id) else { return None };
-        let left = viewport_width - crate::workbench::quick_input_view::widget_width(viewport_width) - MARGIN;
-        (left >= MIN_LEFT).then_some(left.round())
+        let (edge, top) = self.menu_search_anchor;
+        let width = WIDTH.min(viewport_width - 2. * MARGIN);
+        let left = (edge + GAP).min(viewport_width - width - MARGIN).max(MARGIN);
+        Some(Place { left: left.round(), top, width, clear: left >= edge })
     }
 
     /// The item the search shows the way to: the row under the pointer, else the active one.
@@ -111,7 +124,7 @@ impl Workbench {
         self.menu_search_highlight = target.as_ref().map(|(_, _, menu, _)| *menu);
         self.menu_search_preview = None;
         let viewport_width = f32::from(window.viewport_size().width);
-        if let Some((_, _, menu, path)) = target.filter(|_| self.menu_search_left(viewport_width).is_some()) {
+        if let Some((_, _, menu, path)) = target.filter(|_| self.menu_search_place(viewport_width).is_some_and(|place| place.clear)) {
             let menubar = self.menubar(window);
             if let Some((_, actions)) = menubar.menus.get(menu) {
                 let actions = custom_menu_actions(&menubar, actions);
@@ -153,10 +166,21 @@ impl Workbench {
     }
 }
 
-/// Between the picker and the window's right edge.
+/// Where the menu search's picker shows.
+pub(in crate::workbench) struct Place {
+    pub left: f32,
+    pub top: f32,
+    pub width: f32,
+    /// No menu reaches under the picker.
+    clear: bool,
+}
+
+/// The picker's width: a menu's, with room for a path and its keybinding.
+const WIDTH: f32 = 380.;
+/// Between the picker and the window's edges.
 const MARGIN: f32 = 8.;
-/// The least room left of the picker that a menu's preview is shown in.
-const MIN_LEFT: f32 = 300.;
+/// Between the widest menu and the picker.
+const GAP: f32 = 4.;
 
 /// The enabled commands under `actions` as `(id, label, menu, path)`, the path the item's index in each menu down to
 /// it; the search's own item is left out.

@@ -138,6 +138,8 @@ use config::uri;
 mod user_data_profile;
 #[cfg(target_family = "wasm")]
 mod web_storage;
+#[cfg(all(target_family = "wasm", feature = "tailnet"))]
+mod tailnet_remote;
 #[cfg(target_os = "windows")]
 mod win32;
 mod windows_state;
