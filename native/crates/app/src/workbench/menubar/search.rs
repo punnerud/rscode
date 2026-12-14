@@ -1,6 +1,7 @@
 //! The browser build's search of the menu bar: every enabled item of every menu in one picker, named by its path
 //! (`Edit → Replace`). The Help menu opens it: a tap on Help on a phone, a typed character while Help is open, or its
-//! Search Menus item. The item the picker is on highlights its menu's title in the bar; accepting runs it.
+//! Search Menus item. The item the picker is on, or the pointer, shows where it lives: its menu's title highlighted and the menu below the bar
+//! with the item focused. Accepting opens that menu on the item, one press from running it.
 
 use gpui::{Context, Window};
 
@@ -28,12 +29,12 @@ impl Workbench {
         self.menubar(window).menus.len().checked_sub(1)
     }
 
-    /// A press on title `index` that opens the search in place of the menu: Help's, where there is no keyboard to
-    /// type on until an input has the focus (a phone, a tablet).
+    /// A press on title `index` that opens the search in place of the menu: Help's.
     pub(in crate::workbench) fn menu_search_takes_title(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if !crate::web_storage::is_touch() || self.help_menu_index(window) != Some(index) {
+        if self.help_menu_index(window) != Some(index) {
             return false;
         }
+        self.hide_context_menu(window, cx);
         self.show_menu_search(String::new(), window, cx);
         true
     }
@@ -60,12 +61,12 @@ impl Workbench {
         let order = (0..menubar.menus.len()).rev().take(1).chain(0..menubar.menus.len().saturating_sub(1));
         for index in order {
             let (title, actions) = &menubar.menus[index];
-            collect(&custom_menu_actions(&menubar, actions), &menubar, &mut vec![mnemonic_menu_label(title)], index, &mut found);
+            collect(&custom_menu_actions(&menubar, actions), &menubar, &mut vec![mnemonic_menu_label(title)], &mut Vec::new(), index, &mut found);
         }
         let entries = found
             .iter()
             .enumerate()
-            .map(|(handle, (id, label, _))| {
+            .map(|(handle, (id, label, ..))| {
                 let keybinding = self.keybindings.resolver.lookup_primary_keybinding(id, &context);
                 let keybinding = keybinding.map(|item| item.keybinding.iter().map(|chord| chord.key_caps()).collect()).unwrap_or_default();
                 Entry::Item(Item { handle: handle as i64, label: label.clone(), keybinding, ..Item::default() })
@@ -80,30 +81,70 @@ impl Workbench {
             input.set_value(value);
             input.set_value_selection(Some((end, end)));
         }
-        let id = self.quick_inputs.add(input, Owner::MenuSearch(found.into_iter().map(|(id, _, menu)| (id, menu)).collect()));
+        let id = self.quick_inputs.add(input, Owner::MenuSearch(found.into_iter().map(|(id, _, menu, path)| (id, menu, path)).collect()));
         self.show_quick_input(id, window, cx);
         self.flush_quick_input_events(window, cx);
+        self.update_menu_search_preview(window, cx);
+    }
+
+    /// The picker's left edge while it is the menu search and the window has room for a menu beside it.
+    pub(in crate::workbench) fn menu_search_left(&self, viewport_width: f32) -> Option<f32> {
+        let input = self.quick_inputs.current()?;
+        let Some(Owner::MenuSearch(_)) = self.quick_inputs.owner(input.id) else { return None };
+        let left = viewport_width - crate::workbench::quick_input_view::widget_width(viewport_width) - MARGIN;
+        (left >= MIN_LEFT).then_some(left.round())
+    }
+
+    /// The item the search shows the way to: the row under the pointer, else the active one.
+    fn menu_search_target(&self) -> Option<(i64, String, usize, Vec<usize>)> {
+        let input = self.quick_inputs.current()?;
+        let Some(Owner::MenuSearch(found)) = self.quick_inputs.owner(input.id) else { return None };
+        let handle = self.quick_inputs.hovered_row().and_then(|row| input.row_handle(row)).or_else(|| input.active_handles().first().copied())?;
+        let (command, menu, path) = found.get(handle as usize)?.clone();
+        Some((input.id, command, menu, path))
+    }
+
+    /// Shows where the target lives: its menu's title highlighted, and, where the window has the room, the menu
+    /// itself below the bar with the item focused.
+    pub(in crate::workbench) fn update_menu_search_preview(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let target = self.menu_search_target();
+        self.menu_search_highlight = target.as_ref().map(|(_, _, menu, _)| *menu);
+        self.menu_search_preview = None;
+        let viewport_width = f32::from(window.viewport_size().width);
+        if let Some((_, _, menu, path)) = target.filter(|_| self.menu_search_left(viewport_width).is_some()) {
+            let menubar = self.menubar(window);
+            if let Some((_, actions)) = menubar.menus.get(menu) {
+                let actions = custom_menu_actions(&menubar, actions);
+                let anchor = self.menubar_focus.title_bounds(menu).get();
+                self.menu_search_preview = self.context_menu_preview(actions, &path, anchor, window, cx);
+            }
+        }
+        cx.notify();
     }
 
     pub fn menu_search_event(&mut self, id: i64, event: Event, window: &mut Window, cx: &mut Context<Self>) {
-        let pick = |workbench: &Self, handle: i64| match workbench.quick_inputs.owner(id) {
-            Some(Owner::MenuSearch(found)) => found.get(handle as usize).cloned(),
-            _ => None,
-        };
         match event {
-            // The bar shows where the item lives.
-            Event::ChangeActive(handles) => {
-                self.menu_search_highlight = handles.first().and_then(|&handle| pick(self, handle)).map(|(_, menu)| menu);
-                cx.notify();
-            }
+            Event::ChangeActive(_) => self.update_menu_search_preview(window, cx),
+            // Accepting shows the way too: the item's menu opens with the item focused, one press from running.
             Event::Accept(_) => {
-                let Some(&handle) = self.quick_inputs.get(id).and_then(|input| input.selected_handles().first().copied()).as_ref() else { return };
-                let Some((command, _)) = pick(self, handle) else { return };
+                let Some((_, _, menu, path)) = self.menu_search_target().filter(|target| target.0 == id) else { return };
                 self.hide_quick_input_by_id(id, window, cx);
-                self.run_menu_command(&command, window, cx);
+                self.open_menubar_menu(menu, false, window, cx);
+                for (level, &index) in path.iter().enumerate() {
+                    if level + 1 < path.len() {
+                        self.open_context_submenu(level, index, false, window, cx);
+                    } else if let Some(open) = self.context_menu.as_mut().and_then(|open| open.levels.get_mut(level)) {
+                        open.focused = Some(index);
+                    }
+                }
+                if let Some(open) = self.context_menu.as_mut() {
+                    open.keyboard_navigation = true;
+                }
+                cx.notify();
             }
             Event::Hide => {
                 self.menu_search_highlight = None;
+                self.menu_search_preview = None;
                 self.quick_inputs.remove(id);
                 cx.notify();
             }
@@ -112,19 +153,27 @@ impl Workbench {
     }
 }
 
-/// The enabled commands under `actions` as `(id, path, menu)`; the search's own item is left out.
-fn collect(actions: &[MenuAction], menubar: &Menubar, path: &mut Vec<String>, menu: usize, found: &mut Vec<(String, String, usize)>) {
-    for action in actions {
+/// Between the picker and the window's right edge.
+const MARGIN: f32 = 8.;
+/// The least room left of the picker that a menu's preview is shown in.
+const MIN_LEFT: f32 = 300.;
+
+/// The enabled commands under `actions` as `(id, label, menu, path)`, the path the item's index in each menu down to
+/// it; the search's own item is left out.
+fn collect(actions: &[MenuAction], menubar: &Menubar, labels: &mut Vec<String>, indexes: &mut Vec<usize>, menu: usize, found: &mut Vec<(String, String, usize, Vec<usize>)>) {
+    for (index, action) in actions.iter().enumerate() {
+        indexes.push(index);
         match action {
             MenuAction::Command { id, title, enabled: true, .. } if id != "workbench.action.searchMenus" => {
-                found.push((id.clone(), format!("{}{STEP}{}", path.join(STEP), mnemonic_menu_label(title)), menu));
+                found.push((id.clone(), format!("{}{STEP}{}", labels.join(STEP), mnemonic_menu_label(title)), menu, indexes.clone()));
             }
             MenuAction::Submenu { title, actions, .. } => {
-                path.push(mnemonic_menu_label(title));
-                collect(actions, menubar, path, menu, found);
-                path.pop();
+                labels.push(mnemonic_menu_label(title));
+                collect(actions, menubar, labels, indexes, menu, found);
+                labels.pop();
             }
             _ => {}
         }
+        indexes.pop();
     }
 }

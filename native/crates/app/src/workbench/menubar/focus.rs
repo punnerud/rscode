@@ -196,7 +196,7 @@ impl Workbench {
     }
 
     /// `showCustomMenu`: the menu of title `index` below it, its first item focused when `select_first`.
-    fn open_menubar_menu(&mut self, index: usize, select_first: bool, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn open_menubar_menu(&mut self, index: usize, select_first: bool, window: &mut Window, cx: &mut Context<Self>) {
         match self.menubar_focus.state {
             MenubarState::Open => self.close_menubar_menu(window, cx),
             // Opened from an unfocused bar (a press, Alt+mnemonic): the focus goes back there once the bar lets go.

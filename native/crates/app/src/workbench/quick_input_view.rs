@@ -114,6 +114,11 @@ impl QuickInputs {
         self.inputs.iter_mut().find(|(input, _)| input.id == id).map(|(input, _)| input)
     }
 
+    /// The row under the pointer.
+    pub fn hovered_row(&self) -> Option<usize> {
+        self.hovered
+    }
+
     pub fn owner(&self, id: i64) -> Option<&Owner> {
         self.inputs.iter().find(|(input, _)| input.id == id).map(|(_, owner)| owner)
     }
@@ -385,6 +390,9 @@ impl Workbench {
             Some((top, left)) => (top.map_or(TOP, |top| (f32::from(viewport.height) * top).round()), (f32::from(viewport.width) * left.unwrap_or(0.5) - width / 2.).round()),
             None => (TOP, ((f32::from(viewport.width) - width) / 2.).round()),
         };
+        // The browser's menu search keeps to the right, clear of the menu it shows below the bar.
+        #[cfg(target_family = "wasm")]
+        let left = self.menu_search_left(f32::from(viewport.width)).unwrap_or(left);
         let widget = div()
             .id("quick-input-widget")
             .absolute()
@@ -996,13 +1004,17 @@ impl Workbench {
             .children(outline)
             .when_some(row.item.tooltip.clone().filter(|_| interactive), |row, tooltip| row.child(self.hover_target(("quick-input-item-hover", row_index), HoverContent::Text(tooltip), HoverOptions::quick_input_item())))
             .when(interactive, |row| {
-                row.on_hover(cx.listener(move |workbench, hovered: &bool, _, cx| {
+                row.on_hover(cx.listener(move |workbench, hovered: &bool, window, cx| {
+                    #[cfg(not(target_family = "wasm"))]
+                    let _ = window;
                     let inputs = &mut workbench.quick_inputs;
                     if *hovered {
                         inputs.hovered = Some(row_index);
                     } else if inputs.hovered == Some(row_index) {
                         inputs.hovered = None;
                     }
+                    #[cfg(target_family = "wasm")]
+                    workbench.update_menu_search_preview(window, cx);
                     cx.notify();
                 }))
                 .on_click(cx.listener(move |workbench, _: &ClickEvent, window, cx| {

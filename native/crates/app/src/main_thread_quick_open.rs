@@ -44,7 +44,7 @@ pub enum Owner {
     ImageZoom,
     /// The browser's menu search: the command and the menu of each item by handle.
     #[cfg(target_family = "wasm")]
-    MenuSearch(Vec<(String, usize)>),
+    MenuSearch(Vec<(String, usize, Vec<usize>)>),
     /// `workbench.action.openRecent`: the recently opened entry of each item by handle.
     RecentlyOpened(Vec<Value>),
     /// `workbench.action.switchWindow`: the window of each item by handle.

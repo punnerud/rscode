@@ -620,6 +620,8 @@ pub struct Workbench {
     editor_only_bars: bool,
     /// The browser's menu search (menubar/search.rs): the menu of the item its picker is on, highlighted in the bar.
     menu_search_highlight: Option<usize>,
+    /// The browser's menu search: the menu of the item its picker is on, shown without focus.
+    menu_search_preview: Option<context_menu::ContextMenu>,
     named_layouts: named_layouts::NamedLayouts,
     activities: activity::Activities,
     editor_progress: editor_progress::EditorProgress,
@@ -761,6 +763,7 @@ impl Render for Workbench {
         let quick_input = if overlays_here { self.quick_input_widget(window, cx) } else { None };
         let notifications = self.notifications_widget(viewport, window, cx);
         let context_menu = if overlays_here { self.context_menu_widget(window, cx) } else { None };
+        let menu_search_preview = self.menu_search_preview_widget(cx);
         let action_widget = if overlays_here { self.action_widget(window, cx) } else { None };
         let hover = if overlays_here { self.hover_widget(window, cx) } else { None };
         let dialog = if overlays_here { self.custom_dialog_widget(window, cx) } else { None };
@@ -797,6 +800,7 @@ impl Render for Workbench {
             .children(quick_input.map(|widget| div().absolute().left(px(inset)).top(px(inset)).child(widget)))
             .children(notifications)
             .children(accessible_view)
+            .children(menu_search_preview)
             .children(context_menu)
             .children(dialog)
             .children(action_widget)
@@ -1030,6 +1034,7 @@ impl Workbench {
             editor_only_view: None,
             editor_only_bars: false,
             menu_search_highlight: None,
+            menu_search_preview: None,
             named_layouts: Default::default(),
             activities: Default::default(),
             editor_progress: Default::default(),
