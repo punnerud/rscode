@@ -1,5 +1,5 @@
 //! dialogMainService.ts `showOpenDialog` and `showSaveDialog`: Electron's macOS panels (`macos.rs`), the
-//! xdg-desktop-portal FileChooser on Linux (`linux.rs`), the Win32 common item dialogs on Windows (`windows.rs`); GPUI's
+//! xdg-desktop-portal FileChooser on Linux (`linux.rs`), the Win32 common item dialogs on Windows (`windows.rs`), the browser's file input (`web.rs`); GPUI's
 //! path prompts in tests.
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
@@ -17,6 +17,8 @@ use gpui::{App, PathPromptOptions};
 mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
+#[cfg(target_family = "wasm")]
+mod web;
 #[cfg(target_os = "windows")]
 mod windows;
 
@@ -37,6 +39,11 @@ pub struct FileDialog {
 
 /// The picked paths, empty when cancelled or when the same dialog already shows for this window.
 pub fn show_open_dialog(dialog: FileDialog, cx: &App) -> oneshot::Receiver<Vec<PathBuf>> {
+    #[cfg(target_family = "wasm")]
+    if !cfg!(test) {
+        let _ = cx;
+        return web::show_open_dialog(dialog);
+    }
     #[cfg(target_os = "macos")]
     if !cfg!(test) {
         return macos::show_open_dialog(dialog, cx);
@@ -57,6 +64,11 @@ pub fn show_open_dialog(dialog: FileDialog, cx: &App) -> oneshot::Receiver<Vec<P
 
 /// The picked path, `None` when cancelled or when the same dialog already shows for this window.
 pub fn show_save_dialog(dialog: FileDialog, cx: &App) -> oneshot::Receiver<Option<PathBuf>> {
+    #[cfg(target_family = "wasm")]
+    if !cfg!(test) {
+        let _ = cx;
+        return web::show_save_dialog(dialog);
+    }
     #[cfg(target_os = "macos")]
     if !cfg!(test) {
         return macos::show_save_dialog(dialog, cx);

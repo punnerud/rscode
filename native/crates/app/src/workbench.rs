@@ -335,6 +335,9 @@ const COMMAND_CENTER: &str = "title-command-center";
 const TITLE_ACTIONS: &str = "title-actions";
 const ACTIVITY_ITEM_GROUP: &str = "activity-item";
 const TITLE_BAR_TOOLBARS: [&str; 3] = [COMMAND_CENTER, update_title_bar::TOOLBAR, TITLE_ACTIONS];
+/// The browser's title bar scrolls sideways in a viewport narrower than this: below it the menu bar, the 38vw command
+/// center and the layout controls no longer fit side by side.
+const NARROW_TITLE_BAR_WIDTH: f32 = 800.;
 
 pub struct Workbench {
     pub theme: Theme,
@@ -1570,7 +1573,13 @@ impl Workbench {
             false => (6.5 - lift + 0.5, 22.),
         };
         // titlebarpart.css `.mac .titlebar-container`: line-height 22px.
-        let center = div().absolute().top(px(top)).w_full().h(px(line)).flex().justify_center().items_center().line_height(px(22.)).opacity(opacity).child(title);
+        // The browser on a narrow screen (a phone): the menu bar, the title and the toolbar would overlap, so they follow
+        // each other in one row that scrolls sideways.
+        let scrolls = cfg!(target_family = "wasm") && viewport_width < NARROW_TITLE_BAR_WIDTH;
+        let center = div().h(px(line)).flex().justify_center().items_center().line_height(px(22.)).opacity(opacity).child(title).map(|center| match scrolls {
+            true => center.flex_none().px(px(8.)),
+            false => center.absolute().top(px(top)).w_full(),
+        });
         // titlebarPart.ts `createActionToolBarMenus`: the editor actions and a separator before the layout actions, whose
         // Customize Layout moves into the overflow then (layoutActions.ts `EditorActionsInTitleBar`).
         let editor_actions = !auxiliary && self.title_bar_has_editor_actions();
@@ -1658,10 +1667,11 @@ impl Workbench {
             actions.push(title_item(actions_bar, "more", more, cx));
         }
         let right = div()
-            .absolute()
-            .top(px(7.5 - lift))
-            // On Windows and in a frameless Linux window the toolbar ends at the window controls.
-            .right(px(if OS == Os::Windows || linux_controls { 138. + 12. } else { 12. }))
+            .map(|right| match scrolls {
+                true => right.flex_none().pr(px(12.)),
+                // On Windows and in a frameless Linux window the toolbar ends at the window controls.
+                false => right.absolute().top(px(7.5 - lift)).right(px(if OS == Os::Windows || linux_controls { 138. + 12. } else { 12. })),
+            })
             .opacity(opacity)
             .flex()
             .gap(px(4.))
@@ -1678,10 +1688,17 @@ impl Workbench {
             .flex_none()
             .when_some(background, |bar, background| bar.bg(background))
             .when_some(border, |bar, border| bar.border_b_1().border_color(border))
-            .child(center)
-            .child(right)
-            // titlebarPart.ts `createContentArea` off macOS: the app icon and the custom menu bar (`title_bar_left`).
-            .when(OS != Os::Macintosh, |bar| bar.child(self.title_bar_left(auxiliary, foreground, window, cx).absolute().left_0().top_0().h_full().opacity(opacity)))
+            .map(|bar| match scrolls {
+                true => {
+                    let left = self.title_bar_left(auxiliary, foreground, window, cx).flex_none().h_full().opacity(opacity);
+                    bar.child(div().id("titlebar-scroll").size_full().flex().items_center().overflow_x_scroll().child(left).child(center).child(right))
+                }
+                false => bar
+                    .child(center)
+                    .child(right)
+                    // titlebarPart.ts `createContentArea` off macOS: the app icon and the custom menu bar (`title_bar_left`).
+                    .when(OS != Os::Macintosh, |bar| bar.child(self.title_bar_left(auxiliary, foreground, window, cx).absolute().left_0().top_0().h_full().opacity(opacity))),
+            })
             // titlebarPart.ts on Windows: the window controls at the right, and the rest of the bar Windows' caption,
             // which moves, snaps and maximizes the window.
             .when(OS == Os::Windows, |bar| {

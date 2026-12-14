@@ -206,7 +206,8 @@ impl KeybindingsEditor {
             columns: table_columns(),
             sash_hovered: None,
             sash_hover: None,
-            table_hovered: (false, Instant::now() - TABLE_BORDER_FADE),
+            // The fade is over from the start. The browser's clock starts at zero with the page, where no earlier instant exists.
+            table_hovered: (false, Instant::now().checked_sub(TABLE_BORDER_FADE).unwrap_or_else(Instant::now)),
             listed: 0,
             revealed: None,
             filtering: None,

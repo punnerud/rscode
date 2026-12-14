@@ -316,7 +316,8 @@ impl Workbench {
                 .h_full()
                 .flex()
                 .items_center()
-                .occlude()
+                // The browser's narrow title bar scrolls sideways under the menu titles (workbench.rs `title_bar`).
+                .map(|button| if cfg!(target_family = "wasm") { button.block_mouse_except_scroll() } else { button.occlude() })
                 .child(output_view::bounds_tracker(bounds))
         };
         let menubar = div().h_full().flex().text_size(px(13.)).text_color(foreground);

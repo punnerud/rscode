@@ -60,3 +60,9 @@ opt-level = 1
 debug = "limited"
 lto = "fat"
 codegen-units = 1
+
+# The browser build (wasm32-unknown-unknown): release tuned for download size instead of speed, with no debug info.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+debug = false
