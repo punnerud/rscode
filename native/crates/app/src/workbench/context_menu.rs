@@ -27,7 +27,7 @@ const ITEM_MARGIN: f32 = 4.;
 /// review.css `.comment-reaction-picker-menu` labels: `padding: 0 var(--vscode-spacing-size80)`.
 const REACTION_LABEL_PADDING: f32 = 8.;
 /// The action bar's 4px top and bottom padding.
-const BAR_PADDING: f32 = 4.;
+pub(super) const BAR_PADDING: f32 = 4.;
 const MIN_WIDTH: f32 = 160.;
 /// cornerRadius.large and cornerRadius.medium under Modern UI (roundedCorners.css).
 const RADIUS: f32 = 8.;
@@ -83,6 +83,11 @@ pub struct ContextMenu {
     pub(super) menubar: bool,
     /// menu.ts `enableMnemonics`: the items underline their mnemonics and a mnemonic key runs its item.
     pub(super) mnemonics: bool,
+    /// The scroll of the root menu's rows: a menu bar menu too tall for the browser's window scrolls below the bar
+    /// (menu.ts `maxHeight`).
+    pub(super) root_scroll: gpui::ScrollHandle,
+    /// The height the root menu's rows scroll in, when it is such a menu.
+    pub(super) root_max_height: Option<Pixels>,
     pub(super) focus: FocusHandle,
     /// None when nothing had focus, as a title bar right-click in a window without editors.
     pub(super) focus_to_return: Option<FocusHandle>,
@@ -168,6 +173,8 @@ impl Workbench {
             reaction_picker: false,
             menubar: false,
             mnemonics: false,
+            root_scroll: gpui::ScrollHandle::new(),
+            root_max_height: None,
             focus,
             focus_to_return,
             shown: self.context_menus_shown,
@@ -261,7 +268,8 @@ impl Workbench {
             action if appearance_customization::is_item(action) => (Vec::new(), Size { width: appearance_customization::PANEL_WIDTH, height: appearance_customization::COLLAPSED_HEIGHT }, true),
             _ => return,
         };
-        let item_top: f32 = parent.actions[..index].iter().map(row_height).sum();
+        let scrolled = if level == 0 { f32::from(menu.root_scroll.offset().y) } else { 0. };
+        let item_top: f32 = parent.actions[..index].iter().map(row_height).sum::<f32>() + scrolled;
         // The entry box: the item's row across the menu, grown by the bar's padding above and below.
         let entry = Bounds {
             origin: point(f32::from(parent.origin.x) + 1., f32::from(parent.origin.y) + 1. + item_top),
@@ -509,6 +517,8 @@ impl Workbench {
             reaction_picker: false,
             menubar: false,
             mnemonics: false,
+            root_scroll: gpui::ScrollHandle::new(),
+            root_max_height: None,
             focus,
             focus_to_return: None,
             shown: self.context_menus_shown,
@@ -559,6 +569,10 @@ impl Workbench {
                     cx.stop_propagation();
                     return workbench.run_context_menu_item(0, 0, false, window, cx);
                 }
+                // menubar.ts `onMenuTriggered`: a press on another title of the bar opens its menu in place of this one.
+                if event.button == MouseButton::Left && workbench.context_menu.as_ref().is_some_and(|menu| menu.menubar) && workbench.menubar_block_mouse_down(event.position, window, cx) {
+                    return cx.stop_propagation();
+                }
                 workbench.hide_context_menu(window, cx);
             }));
         Some(div().absolute().inset_0().track_focus(&menu.focus).child(block).children(panels).into_any_element())
@@ -595,7 +609,11 @@ impl Workbench {
                     cx.notify();
                 }
             }))
-            .children(rows);
+            .map(|panel| match menu.root_max_height.filter(|_| level == 0) {
+                // The browser's window is often lower than a menu: the rows scroll between the bar and its bottom edge.
+                Some(height) => panel.child(div().id("context-menu-rows").max_h(height).overflow_y_scroll().track_scroll(&menu.root_scroll).children(rows)),
+                None => panel.children(rows),
+            });
         // Frosted glass menus open with a 0.97 scale animation and no fade; submenus have neither (`:not(.monaco-submenu)`).
         // GPUI has no element transforms, so frosted glass menus open without their scale animation.
         match high_contrast && level == 0 {
