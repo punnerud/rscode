@@ -2,6 +2,8 @@
 //! into the application menu as platform/menubar/electron-main/menubar.ts does, with its app and Window menus.
 
 mod focus;
+#[cfg(target_family = "wasm")]
+mod search;
 #[cfg(test)]
 mod tests;
 
@@ -343,7 +345,7 @@ impl Workbench {
             let MenuAction::Submenu { title, .. } = action else { continue };
             let title = top_level_title(&title);
             let group: SharedString = format!("menubar-{index}").into();
-            let highlighted = self.menubar_focus.highlighted(index);
+            let highlighted = self.menubar_focus.highlighted(index) || self.menu_search_highlight == Some(index);
             let label = match self.menubar_focus.show_mnemonics {
                 true => underlined_mnemonic(&title).into_any_element(),
                 false => mnemonic_menu_label(&title).into_any_element(),
@@ -362,6 +364,10 @@ impl Workbench {
                 .group(group)
                 .on_mouse_down(MouseButton::Left, cx.listener(move |workbench, _, window, cx| {
                     cx.stop_propagation();
+                    #[cfg(target_family = "wasm")]
+                    if workbench.menu_search_takes_title(index, window, cx) {
+                        return;
+                    }
                     workbench.menubar_title_mouse_down(index, window, cx)
                 }))
                 .on_hover(cx.listener(move |workbench, hovered: &bool, window, cx| {

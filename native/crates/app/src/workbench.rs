@@ -618,6 +618,8 @@ pub struct Workbench {
     editor_only_view: Option<[bool; 3]>,
     /// Full Screen View: the tab bar and the status bar show, brought out by the title bar and put away by the editor.
     editor_only_bars: bool,
+    /// The browser's menu search (menubar/search.rs): the menu of the item its picker is on, highlighted in the bar.
+    menu_search_highlight: Option<usize>,
     named_layouts: named_layouts::NamedLayouts,
     activities: activity::Activities,
     editor_progress: editor_progress::EditorProgress,
@@ -1027,6 +1029,7 @@ impl Workbench {
             zen_mode: Default::default(),
             editor_only_view: None,
             editor_only_bars: false,
+            menu_search_highlight: None,
             named_layouts: Default::default(),
             activities: Default::default(),
             editor_progress: Default::default(),
@@ -1124,6 +1127,8 @@ impl Workbench {
         workbench.register_editor_only_view_actions();
         #[cfg(target_family = "wasm")]
         workbench.register_browser_file_actions(cx);
+        #[cfg(target_family = "wasm")]
+        workbench.register_menu_search_commands();
         workbench.register_named_layouts_actions();
         workbench.register_centered_layout_actions();
         workbench.register_editor_group_actions();
@@ -1246,6 +1251,10 @@ impl Workbench {
             #[cfg(not(target_family = "wasm"))]
             let mapped: Option<gpui::Keystroke> = None;
             let keystroke = mapped.as_ref().unwrap_or(&event.keystroke);
+            #[cfg(target_family = "wasm")]
+            if entity.update(cx, |workbench, cx| workbench.menu_search_takes_key(keystroke, window, cx)).unwrap_or(false) {
+                return cx.stop_propagation();
+            }
             let _ = entity.update(cx, |workbench, cx| {
                 workbench.user_activity(cx);
                 workbench.dispatch_key(keystroke, window, cx)

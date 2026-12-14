@@ -16,6 +16,12 @@ extern "C" {
     fn share(name: &str, bytes: &[u8]);
     fn narrow() -> bool;
     fn apple() -> bool;
+    fn touch() -> bool;
+}
+
+/// The page is on a touch screen without a mouse.
+pub fn is_touch() -> bool {
+    touch()
 }
 
 /// The page runs on an Apple device, asked once.

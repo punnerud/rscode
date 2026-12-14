@@ -437,6 +437,8 @@ const WORKBENCH_MENUS: &[Row] = &[
     (MenuId::MenubarGoMenu, None, "workbench.action.gotoLine", "Go to &&Line/Column...", "5_infile_nav", 1., None, None),
     (MenuId::MenubarGoMenu, None, "editor.action.marker.nextInFiles", "Next &&Problem", "6_problem_nav", 1., None, None),
     (MenuId::MenubarGoMenu, None, "editor.action.marker.prevInFiles", "Previous &&Problem", "6_problem_nav", 2., None, None),
+    // The browser build's own: every menu item in one picker (workbench/menubar/search.rs).
+    (MenuId::MenubarHelpMenu, None, "workbench.action.searchMenus", "&&Search Menus...", "0_search", 1., Some("isBrowserBuild"), None),
     (MenuId::MenubarHelpMenu, None, "workbench.action.showCommands", "Show All Commands", "1_welcome", 2., None, None),
     // update.contribution.ts `ShowReleaseNotesAction`, registered as product.json has `releaseNotesUrl`.
     (MenuId::MenubarHelpMenu, None, "update.showCurrentReleaseNotes", "Show &&Release Notes", "1_welcome", 5., None, None),

@@ -54,3 +54,8 @@ export function narrow() {
 export function apple() {
     return /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
 }
+
+// A touch screen without a mouse: a phone or a tablet, where the keyboard shows only for a focused input.
+export function touch() {
+    return matchMedia('(pointer: coarse)').matches;
+}
