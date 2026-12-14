@@ -582,6 +582,7 @@ impl Workbench {
             .text_size(px(FONT_SIZE))
             .text_color(self.foreground_or("menu.foreground"))
             .occlude()
+            .children(self.preview_hole(crate::webview::MENU_HOLE + level as u32))
             // Modern UI frosted glass outside high contrast; high contrast menus have no shadow.
             .when(high_contrast, |panel| panel.bg(self.color("menu.background")))
             .when(!high_contrast, |panel| {

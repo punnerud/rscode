@@ -378,6 +378,31 @@ impl Workbench {
             entries.clear();
             accepts.clear();
         }
+        // The history also names editors that are no file (the Welcome page): only what the page keeps is listed,
+        // and a separator left with no pick under it goes.
+        let (listed, picks) = (std::mem::take(&mut entries), std::mem::take(&mut accepts));
+        for entry in listed {
+            match entry {
+                Entry::Item(mut item) => {
+                    let Some(accept) = picks.get(item.handle as usize) else { continue };
+                    if matches!(accept, Accept::File { path } if !vfs::exists(path)) {
+                        continue;
+                    }
+                    item.handle = accepts.len() as i64;
+                    accepts.push(accept.clone());
+                    entries.push(Entry::Item(item));
+                }
+                separator => {
+                    if !matches!(entries.last(), Some(Entry::Item(_)) | None) {
+                        entries.pop();
+                    }
+                    entries.push(separator);
+                }
+            }
+        }
+        if !matches!(entries.last(), Some(Entry::Item(_)) | None) {
+            entries.pop();
+        }
         let context = self.key_context(window);
         let matches: Vec<_> = if help { self.menu_search_items(window).into_iter().filter_map(|item| Some((crate::command_palette::word_filter(filter, &item.1)?, item))).collect() } else { Vec::new() };
         if !matches.is_empty() {
@@ -574,6 +599,11 @@ impl Workbench {
                 self.dispose_goto_line(cx);
                 self.quick_access.symbols = None;
                 self.quick_inputs.remove(id);
+                #[cfg(target_family = "wasm")]
+                {
+                    self.menu_search_highlight = None;
+                    self.menu_search_preview = None;
+                }
                 if self.quick_access.files.as_ref().is_some_and(|state| state.input == id) {
                     self.quick_access.files = None;
                 }
@@ -582,6 +612,9 @@ impl Workbench {
                 if let Some(Accept::Symbol(target)) = handles.first().and_then(|handle| self.quick_access_pick(id, *handle)) {
                     self.preview_symbol(&target, cx);
                 }
+                // The browser's search field shows a menu item's menu beside the list.
+                #[cfg(target_family = "wasm")]
+                self.update_menu_search_preview(window, cx);
             }
             Event::ChangeSelection(_) | Event::TriggerButton(..) | Event::Custom => {}
         }
@@ -606,7 +639,7 @@ impl Workbench {
             Accept::View(target) => return self.accept_view_pick(target, window, cx),
             Accept::Debug(pick) => return self.accept_debug_pick(pick, window, cx),
             #[cfg(target_family = "wasm")]
-            Accept::Menu { command, menu, path } => return self.show_menu_item(&command, menu, &path, window, cx),
+            Accept::Menu { command, .. } => return self.show_menu_item(&command, window, cx),
             #[cfg(not(target_family = "wasm"))]
             Accept::Menu { .. } => return,
             Accept::Nothing => return,

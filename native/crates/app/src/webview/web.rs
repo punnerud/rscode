@@ -74,6 +74,9 @@ mod preview {
         pub fn place(id: u32, x: f32, y: f32, width: f32, height: f32);
         pub fn hide(id: u32);
         pub fn remove(id: u32);
+        pub fn page(id: u32, number: u32);
+        pub fn keep_holes(quick: bool, toasts: bool, menus: u32);
+        pub fn hole(key: u32, x: f32, y: f32, width: f32, height: f32);
     }
 }
 
@@ -98,6 +101,26 @@ impl DomPreview {
     pub fn hide(&self) {
         preview::hide(self.0);
     }
+
+    /// Shows a PDF at its page `number`, from 1.
+    pub fn show_page(&self, number: u32) {
+        preview::page(self.0, number);
+    }
+}
+
+/// The hole of the quick input, of the notifications, and of the first level of a menu (the next ones follow it).
+pub const QUICK_INPUT_HOLE: u32 = 1;
+pub const TOASTS_HOLE: u32 = 2;
+pub const MENU_HOLE: u32 = 10;
+
+/// What is open over the window this render: the holes of what is not are closed.
+pub fn keep_preview_holes(quick: bool, toasts: bool, menus: usize) {
+    preview::keep_holes(quick, toasts, menus as u32);
+}
+
+/// GPUI draws the overlay `key` over `bounds` of the window: the previews show the canvas there.
+pub fn preview_hole(key: u32, bounds: Bounds<Pixels>) {
+    preview::hole(key, bounds.origin.x.into(), bounds.origin.y.into(), bounds.size.width.into(), bounds.size.height.into());
 }
 
 impl Drop for DomPreview {

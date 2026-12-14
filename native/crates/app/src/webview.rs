@@ -36,7 +36,7 @@ mod web;
 #[cfg(target_family = "wasm")]
 use web::Native;
 #[cfg(target_family = "wasm")]
-pub use web::{ClipView, DomPreview, Retained, View, place, supported};
+pub use web::{ClipView, DomPreview, MENU_HOLE, QUICK_INPUT_HOLE, Retained, TOASTS_HOLE, View, keep_preview_holes, place, preview_hole, supported};
 
 /// A key the host page left unhandled (`did-keydown`), dispatched in GPUI.
 #[cfg(not(target_os = "linux"))]

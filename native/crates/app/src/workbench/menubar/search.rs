@@ -67,24 +67,11 @@ impl Workbench {
         found
     }
 
-    /// Shows the way to a menu item: its menu opens with the item focused, one press from running. Help's own item
-    /// runs, as pressed in the list that stands for Help's menu.
-    pub(in crate::workbench) fn show_menu_item(&mut self, command: &str, menu: usize, path: &[usize], window: &mut Window, cx: &mut Context<Self>) {
-        if Some(menu) == self.help_menu_index(window) {
-            return self.run_menu_command(command, window, cx);
-        }
-        self.open_menubar_menu(menu, false, window, cx);
-        for (level, &index) in path.iter().enumerate() {
-            if level + 1 < path.len() {
-                self.open_context_submenu(level, index, false, window, cx);
-            } else if let Some(open) = self.context_menu.as_mut().and_then(|open| open.levels.get_mut(level)) {
-                open.focused = Some(index);
-            }
-        }
-        if let Some(open) = self.context_menu.as_mut() {
-            open.keyboard_navigation = true;
-        }
-        cx.notify();
+    /// A pick of a menu item runs it: its place in the menus showed beside the list while it was the target.
+    pub(in crate::workbench) fn show_menu_item(&mut self, command: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.menu_search_highlight = None;
+        self.menu_search_preview = None;
+        self.run_menu_command(command, window, cx);
     }
 
     fn show_menu_search(&mut self, value: String, window: &mut Window, cx: &mut Context<Self>) {
@@ -130,9 +117,16 @@ impl Workbench {
     /// The item the search shows the way to: the row under the pointer, else the active one.
     fn menu_search_target(&self) -> Option<(i64, String, usize, Vec<usize>)> {
         let input = self.quick_inputs.current()?;
-        let Some(Owner::MenuSearch(found)) = self.quick_inputs.owner(input.id) else { return None };
         let handle = self.quick_inputs.hovered_row().and_then(|row| input.row_handle(row)).or_else(|| input.active_handles().first().copied())?;
-        let (command, menu, path) = found.get(handle as usize)?.clone();
+        let (command, menu, path) = match self.quick_inputs.owner(input.id)? {
+            Owner::MenuSearch(found) => found.get(handle as usize)?.clone(),
+            // The title bar's search field lists menu items after its files.
+            Owner::QuickAccess(picks) => match picks.get(handle as usize)? {
+                crate::workbench::quick_access::Accept::Menu { command, menu, path } => (command.clone(), *menu, path.clone()),
+                _ => return None,
+            },
+            _ => return None,
+        };
         Some((input.id, command, menu, path))
     }
 
@@ -143,8 +137,15 @@ impl Workbench {
         let target = self.menu_search_target();
         self.menu_search_highlight = target.as_ref().map(|(_, _, menu, _)| *menu);
         self.menu_search_preview = None;
-        let place = self.menu_search_place(f32::from(window.viewport_size().width));
-        if let Some(((_, _, menu, path), place)) = target.zip(place).filter(|((_, _, menu, _), _)| Some(*menu) != self.help_menu_index(window)) {
+        let viewport_width = f32::from(window.viewport_size().width);
+        // The title bar's search field is the quick input where it always is.
+        let place = self.menu_search_place(viewport_width).or_else(|| {
+            let width = crate::workbench::quick_input_view::widget_width(viewport_width);
+            Some(Place { left: ((viewport_width - width) / 2.).round(), top: crate::workbench::quick_input_view::TOP, width })
+        });
+        let in_menu_search = self.quick_inputs.current().is_some_and(|input| matches!(self.quick_inputs.owner(input.id), Some(Owner::MenuSearch(_))));
+        // Help's own items are the list itself where the search stands for Help's menu.
+        if let Some(((_, _, menu, path), place)) = target.zip(place).filter(|((_, _, menu, _), _)| !in_menu_search || Some(*menu) != self.help_menu_index(window)) {
             let menubar = self.menubar(window);
             if let Some((_, actions)) = menubar.menus.get(menu) {
                 let beside = place.left + place.width + GAP;
@@ -160,11 +161,10 @@ impl Workbench {
     pub fn menu_search_event(&mut self, id: i64, event: Event, window: &mut Window, cx: &mut Context<Self>) {
         match event {
             Event::ChangeActive(_) => self.update_menu_search_preview(window, cx),
-            // Accepting shows the way too: the item's menu opens with the item focused, one press from running.
             Event::Accept(_) => {
-                let Some((_, command, menu, path)) = self.menu_search_target().filter(|target| target.0 == id) else { return };
+                let Some((_, command, ..)) = self.menu_search_target().filter(|target| target.0 == id) else { return };
                 self.hide_quick_input_by_id(id, window, cx);
-                self.show_menu_item(&command, menu, &path, window, cx);
+                self.show_menu_item(&command, window, cx);
             }
             Event::Hide => {
                 self.menu_search_highlight = None;

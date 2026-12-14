@@ -441,6 +441,10 @@ const WORKBENCH_MENUS: &[Row] = &[
     (MenuId::MenubarGoMenu, None, "editor.action.marker.prevInFiles", "Previous &&Problem", "6_problem_nav", 2., None, None),
     // The browser build's own: every menu item in one picker (workbench/menubar/search.rs).
     (MenuId::MenubarHelpMenu, None, "workbench.action.searchMenus", "&&Search Menus...", "0_search", 1., Some("isBrowserBuild"), None),
+    // The browser build has no extension to install a language with: the switch is in the menus, named in two
+    // languages so a reader of neither finds it.
+    (MenuId::MenubarHelpMenu, None, "workbench.action.configureLocale", "&&Language / Spr\u{e5}k...", "0_search", 2., Some("isBrowserBuild"), None),
+    (MenuId::MenubarPreferencesMenu, None, "workbench.action.configureLocale", "&&Language / Spr\u{e5}k...", "2_configuration", 8., Some("isBrowserBuild"), None),
     (MenuId::MenubarHelpMenu, None, "workbench.action.showCommands", "Show All Commands", "1_welcome", 2., None, None),
     // update.contribution.ts `ShowReleaseNotesAction`, registered as product.json has `releaseNotesUrl`.
     (MenuId::MenubarHelpMenu, None, "update.showCurrentReleaseNotes", "Show &&Release Notes", "1_welcome", 5., None, None),

@@ -311,9 +311,25 @@ impl Workbench {
             .children(element.map(|element| div().absolute().top_0().left_0().size_full().child(element)))
     }
 
+    /// The browser's previews are elements of the page over the canvas: an overlay with this child shows through them.
+    /// `key` names the overlay: `webview::QUICK_INPUT_HOLE`, `TOASTS_HOLE`, or `MENU_HOLE` plus a menu's level.
+    pub(super) fn preview_hole(&self, key: u32) -> Option<gpui::AnyElement> {
+        #[cfg(target_family = "wasm")]
+        return Some(canvas(move |bounds, _, _| webview::preview_hole(key, bounds), |_, _, _, _| {}).absolute().inset_0().into_any_element());
+        #[cfg(not(target_family = "wasm"))]
+        {
+            let _ = key;
+            None
+        }
+    }
+
     /// Native views draw over GPUI's layer: a quick input, menu or dialog on top of a webview would be hidden.
     /// shortcut: the webview hides under these overlays, where Electron draws them over its iframe.
     pub(super) fn webview_covered(&self) -> bool {
+        // The browser's previews are cut away under a menu, the quick input and a notification (`preview_hole`).
+        if cfg!(target_family = "wasm") {
+            return self.keybindings_editor.open || !self.dialogs.is_empty();
+        }
         self.quick_inputs.current().is_some() || self.keybindings_editor.open || self.context_menu.is_some() || !self.dialogs.is_empty()
     }
 
@@ -322,6 +338,11 @@ impl Workbench {
     pub(super) fn update_webview_panels(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.update_webview_views();
         self.sync_media_fullscreen();
+        #[cfg(target_family = "wasm")]
+        {
+            let menus = self.context_menu.as_ref().or(self.menu_search_preview.as_ref()).map_or(0, |menu| menu.levels.len());
+            webview::keep_preview_holes(self.quick_inputs.current().is_some(), self.notifications.toasts_visible(), menus);
+        }
         let visible_views = self.visible_webview_views();
         let visible_editors = self.visible_editor_documents();
         let covered = self.webview_covered();
@@ -352,7 +373,13 @@ impl Workbench {
                     (true, None) => {
                         let path = std::path::Path::new(&media.resource.path);
                         match vfs::fs::read(path) {
-                            Ok(bytes) => media.dom = Some(std::rc::Rc::new(webview::DomPreview::new(webview::mime_type(path), &bytes))),
+                            Ok(bytes) => {
+                                let dom = webview::DomPreview::new(webview::mime_type(path), &bytes);
+                                if let Some(page) = media.page {
+                                    dom.show_page(page);
+                                }
+                                media.dom = Some(std::rc::Rc::new(dom));
+                            }
                             Err(error) => eprintln!("[media preview] {}: {error}", path.display()),
                         }
                     }

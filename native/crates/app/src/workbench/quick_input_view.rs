@@ -27,7 +27,7 @@ const MAX_WIDTH: f32 = 600.;
 const SNAP_THRESHOLD: f32 = 20.;
 const CENTER_SNAP_RATIO: f32 = 0.25;
 /// `quickPickTop` in layout.ts while the title bar shows the command center.
-const TOP: f32 = 6.;
+pub(super) const TOP: f32 = 6.;
 /// The title bar part's height, `activeContainerOffset.top` for the drag.
 const TITLE_BAR_HEIGHT: f32 = 35.;
 const ROW_HEIGHT: f32 = 22.;
@@ -429,6 +429,7 @@ impl Workbench {
             })
             .when(input.kind != Kind::Widget, |widget| widget.child(self.quick_input_header(&input, interactive, window, cx)))
             .children(self.search_scope_row(&input, cx))
+            .children(self.preview_hole(crate::webview::QUICK_INPUT_HOLE))
             .when(input.kind != Kind::Widget, |widget| widget.children(input.message().map(|message| self.quick_input_message(&input, message))))
             // quickInput.ts `QuickPick.update`: no progress bar with a hidden input and no description; `QuickWidget.update` has none.
             .when(input.kind == Kind::InputBox || input.kind == Kind::QuickPick && (!input.hide_input || input.description.as_ref().is_some_and(|description| !description.is_empty())), |widget| widget.child(self.quick_input_progress(&input)))

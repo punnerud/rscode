@@ -72,6 +72,9 @@ pub(super) struct MediaPreview {
     /// The browser: the element of the page that draws the file while the preview shows.
     #[cfg(target_family = "wasm")]
     pub(super) dom: Option<std::rc::Rc<crate::webview::DomPreview>>,
+    /// The page a PDF was opened at: a search match's line is its page (search memory.rs).
+    #[cfg(target_family = "wasm")]
+    pub(super) page: Option<u32>,
 }
 
 /// The built-in previews as the editor resolver ranks them (`RegisteredEditorPriority.builtin`).
@@ -157,7 +160,7 @@ impl Workbench {
                 let retain = kind != MediaKind::Image;
                 let custom = Some(CustomEditor { resource: resource.clone(), resolved: true, backup_id: None, navigation: super::custom_editors::Navigation::None, diff: None });
                 let mut panel = WebviewPanel::new(handle.clone(), WEBVIEW_PANEL_SCHEME.into(), placeholder, view_type, title, &Value::Null, roots, retain, custom);
-                let media = MediaPreview { kind, resource: media_resource.clone(), file_size: None, git_lfs: false, scale: Value::Null, dimensions: None, view_state: Value::Null, expanded: false, #[cfg(target_family = "wasm")] dom: None };
+                let media = MediaPreview { kind, resource: media_resource.clone(), file_size: None, git_lfs: false, scale: Value::Null, dimensions: None, view_state: Value::Null, expanded: false, #[cfg(target_family = "wasm")] dom: None, #[cfg(target_family = "wasm")] page: None };
                 panel.media = Some(media);
                 panel.allow_fullscreen = self.can_open_media_fullscreen(kind);
                 self.webview_panels.panels.push(panel);
@@ -167,6 +170,15 @@ impl Workbench {
                 handle
             }
         };
+        #[cfg(target_family = "wasm")]
+        if let Some(page) = options["selection"]["startLineNumber"].as_u64()
+            && let Some(media) = self.webview_panels.panels.iter_mut().find(|panel| panel.handle == handle).and_then(|panel| panel.media.as_mut())
+        {
+            media.page = Some(page as u32);
+            if let Some(dom) = &media.dom {
+                dom.show_page(page as u32);
+            }
+        }
         let (_, index) = self.webview_editor_group(&handle).expect("the preview's editor is open");
         self.editors.activate(index);
         if options["pinned"] == true {
@@ -621,7 +633,7 @@ mod tests {
     fn fills_every_placeholder_of_the_pages() {
         for kind in [MediaKind::Image, MediaKind::Video, MediaKind::Audio] {
             for git_lfs in [false, true] {
-                let media = MediaPreview { kind, resource: files::Resource::file("/w/a.png"), file_size: None, git_lfs, scale: Value::Null, dimensions: None, view_state: json!({ "x": "</script>" }), expanded: false, #[cfg(target_family = "wasm")] dom: None };
+                let media = MediaPreview { kind, resource: files::Resource::file("/w/a.png"), file_size: None, git_lfs, scale: Value::Null, dimensions: None, view_state: json!({ "x": "</script>" }), expanded: false, #[cfg(target_family = "wasm")] dom: None, #[cfg(target_family = "wasm")] page: None };
                 let page = media.page(&json!(true), &json!(false), true);
                 assert!(!page.contains("{{"), "{page}");
                 assert!(!page.contains("\"</script>"), "{page}");
