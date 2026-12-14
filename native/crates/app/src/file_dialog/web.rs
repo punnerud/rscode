@@ -18,7 +18,7 @@ extern "C" {
 
 /// Where the picked files live in the tree.
 fn home() -> PathBuf {
-    PathBuf::from("/home")
+    PathBuf::from(crate::web_storage::FILES)
 }
 
 pub(super) fn show_open_dialog(dialog: FileDialog) -> oneshot::Receiver<Vec<PathBuf>> {
@@ -65,6 +65,12 @@ pub(super) fn show_save_dialog(dialog: FileDialog) -> oneshot::Receiver<Option<P
     let (directory, name) = super::default_location(dialog.default_path.as_deref());
     let title = dialog.title.unwrap_or_else(|| "Save As".to_owned());
     let picked = ask(&title, name.as_deref().unwrap_or_default()).filter(|name| !name.trim().is_empty());
-    let _ = sender.send(picked.map(|name| directory.filter(|directory| directory.is_absolute()).unwrap_or_else(home).join(name.trim())));
+    // The app can only write inside its own tree: the saved file is kept in the browser's storage and handed to the
+    // browser as a download, which is how it reaches the device's files.
+    let path = picked.map(|name| directory.filter(|directory| directory.starts_with(home())).unwrap_or_else(home).join(name.trim()));
+    if let Some(path) = &path {
+        crate::web_storage::export_when_saved(path.clone());
+    }
+    let _ = sender.send(path);
     receiver
 }

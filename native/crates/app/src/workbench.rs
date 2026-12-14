@@ -165,6 +165,8 @@ mod panel;
 mod part_grid;
 mod part_view;
 mod zen_mode;
+#[cfg(target_family = "wasm")]
+mod browser_files;
 mod editor_only_view;
 mod activity;
 mod editor_progress;
@@ -1113,6 +1115,8 @@ impl Workbench {
         workbench.register_customize_layout_commands();
         workbench.register_zen_mode_actions();
         workbench.register_editor_only_view_actions();
+        #[cfg(target_family = "wasm")]
+        workbench.register_browser_file_actions(cx);
         workbench.register_named_layouts_actions();
         workbench.register_centered_layout_actions();
         workbench.register_editor_group_actions();
@@ -2332,6 +2336,8 @@ impl Workbench {
         let mut left = Vec::from_iter(restricted_mode.into_iter().chain(left_bell));
         left.extend(self.extension_status_items(true, |priority| priority > PROBLEMS_PRIORITY, foreground, cx));
         left.extend(problems);
+        #[cfg(target_family = "wasm")]
+        left.extend(self.status_bar_entry("status.displayLanguage", "Display Language", None, false, self.display_language_status_item(foreground, cx), cx));
         left.extend(self.extension_status_items(true, |priority| priority <= PROBLEMS_PRIORITY, foreground, cx));
         left.extend(self.status_bar_message().and_then(|message| self.status_bar_entry("status.message", "Status Message", None, false, message, cx)));
         left.extend(self.window_progress_entry(cx.background_executor().now()).and_then(|entry| self.status_bar_extension_entry(&entry, foreground, cx)));

@@ -315,6 +315,8 @@ const WORKBENCH_MENUS: &[Row] = &[
     (MenuId::NewFile, None, "workbench.action.files.newUntitledFile", "Text File", "file", 1., None, None),
     (MenuId::MenubarFileMenu, None, "workbench.action.files.save", "&&Save", "4_save", 1., None, Some("activeEditor || foldersViewVisible && sideBarFocus")),
     (MenuId::MenubarFileMenu, None, "workbench.action.files.saveAs", "Save &&As...", "4_save", 2., None, Some("activeEditor || foldersViewVisible && sideBarFocus")),
+    // The browser build's own: the file to the device, through the share sheet or a download (web_storage.rs).
+    (MenuId::MenubarFileMenu, None, "workbench.action.files.saveToDevice", "Save to &&Device...", "4_save", 2.5, Some("isBrowserBuild"), Some("activeEditor")),
     (MenuId::MenubarFileMenu, None, "saveAll", "Save A&&ll", "4_save", 3., None, Some("dirtyWorkingCopies")),
     (
         MenuId::MenubarFileMenu,

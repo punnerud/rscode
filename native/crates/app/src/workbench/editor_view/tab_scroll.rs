@@ -83,7 +83,8 @@ impl Workbench {
             return None;
         }
         let name = self.editor_name(&self.editors.editors[index]);
-        (60. + 7.5 * name.chars().count() as f32 > bar_width).then_some(bar_width)
+        // 24px less than the bar: the tab before it keeps a sliver, as the bar reveals the active tab.
+        (60. + 7.5 * name.chars().count() as f32 > bar_width - 24.).then_some(bar_width - 24.)
     }
 
     pub(in crate::workbench) fn tab_scroll(&self, group: u32, upper: bool) -> TabScroll {

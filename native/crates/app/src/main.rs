@@ -136,6 +136,8 @@ mod variables;
 mod webview;
 use config::uri;
 mod user_data_profile;
+#[cfg(target_family = "wasm")]
+mod web_storage;
 #[cfg(target_os = "windows")]
 mod win32;
 mod windows_state;
@@ -179,6 +181,7 @@ fn main() -> anyhow::Result<()> {
 pub fn start(bundle: &[u8], args: Vec<String>) -> Result<(), String> {
     gpui_platform::web_init();
     mount_bundle(bundle).map_err(|error| format!("{error:#}"))?;
+    vfs::fs::create_dir_all(web_storage::FILES).map_err(|error| error.to_string())?;
     let args = std::iter::once("rscode".to_owned()).chain(args).collect();
     run(args).map_err(|error| format!("{error:#}"))
 }
@@ -189,6 +192,27 @@ pub fn start(bundle: &[u8], args: Vec<String>) -> Result<(), String> {
 #[wasm_bindgen::prelude::wasm_bindgen]
 pub fn mount(bundle: &[u8]) -> Result<(), String> {
     mount_bundle(bundle).map_err(|error| format!("{error:#}"))
+}
+
+/// Mounts a file the page read back from the browser's storage (web_storage.rs), before `start`. Only the files
+/// folder is restored: a path outside it is not one the app stored.
+#[cfg(target_family = "wasm")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn restore_file(path: &str, bytes: &[u8]) -> Result<(), String> {
+    let path = Path::new(path);
+    if !path.starts_with(web_storage::FILES) || path.components().any(|part| matches!(part, std::path::Component::ParentDir)) {
+        return Err(format!("{} is outside the files folder", path.display()));
+    }
+    vfs::mount(path, bytes).map_err(|error| error.to_string())?;
+    web_storage::restored(path);
+    Ok(())
+}
+
+/// Stores the changed files now: the page calls it as it hides, when the timer may not run again.
+#[cfg(target_family = "wasm")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn store_files() {
+    web_storage::sync();
 }
 
 /// languagepacks.json from the built-in language packs, before the display language resolves. On the desktop the
