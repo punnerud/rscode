@@ -710,6 +710,8 @@ impl Workbench {
             .map(|label| match sticky_sizing {
                 // Chrome's `text-overflow: ellipsis` keeps the first character and clips the ellipsis after it, where
                 // GPUI would draw the ellipsis alone; with no room at all the name is clipped away.
+                // The browser's tab cut to a narrow bar: the whole name, scrolled sideways.
+                Some(_) if cfg!(target_family = "wasm") && cut.is_some() => label.min_w_0().child(div().id(("tab-name-scroll", index)).min_w_0().overflow_x_scroll().child(self.editor_name(editor))),
                 Some(_) => {
                     let name = self.editor_name(editor);
                     let (first, rest) = name.split_at(name.chars().next().map_or(0, char::len_utf8));

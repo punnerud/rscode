@@ -280,6 +280,9 @@ impl Workbench {
         let view = webview.filter(|_| element.is_none()).map(Webview::view);
         let placed = panel.map(|panel| panel.bounds.clone());
         let shown = element.clone();
+        // The browser's media preview: the page's element follows the box.
+        #[cfg(target_family = "wasm")]
+        let dom = panel.filter(|panel| !panel.covered).and_then(|panel| panel.media.as_ref()).and_then(|media| media.dom.clone());
         div()
             .flex_1()
             .min_h_0()
@@ -295,6 +298,10 @@ impl Workbench {
                         }
                         if let Some(placed) = &placed {
                             placed.set(bounds);
+                        }
+                        #[cfg(target_family = "wasm")]
+                        if let Some(dom) = &dom {
+                            dom.place(bounds);
                         }
                     },
                     |_, _, _, _| {},
@@ -337,6 +344,23 @@ impl Workbench {
             }
             // GPUI draws what it paints later over an element's view (macOS): only a native view placed over GPUI hides.
             panel.covered = !panel.has_element() && (covered || modal.as_ref().is_some_and(|modal| !panel.covers(modal)));
+            // The browser's media preview: made from the file when its editor first shows, hidden under an overlay
+            // (the body places it again), released with the hidden editor.
+            #[cfg(target_family = "wasm")]
+            if let Some(media) = &mut panel.media {
+                match (shown, &media.dom) {
+                    (true, None) => {
+                        let path = std::path::Path::new(&media.resource.path);
+                        match vfs::fs::read(path) {
+                            Ok(bytes) => media.dom = Some(std::rc::Rc::new(webview::DomPreview::new(webview::mime_type(path), &bytes))),
+                            Err(error) => eprintln!("[media preview] {}: {error}", path.display()),
+                        }
+                    }
+                    (true, Some(dom)) if panel.covered => dom.hide(),
+                    (false, Some(_)) => media.dom = None,
+                    _ => {}
+                }
+            }
             match (&panel.webview, shown) {
                 (Some(webview), true) if panel.covered => webview.hide(),
                 (Some(webview), true) if gpui_focused => webview.release_keyboard(),

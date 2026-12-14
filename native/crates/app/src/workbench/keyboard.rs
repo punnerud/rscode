@@ -632,6 +632,7 @@ impl Workbench {
                 context.insert("activeEditorAvailableEditorIds".into(), json!(editor_id));
             }
             self.webview_editor_context(&mut context);
+            self.media_switch_context(&mut context);
             self.insert_diff_editor_context(&mut context);
             // diffEditorEditors.ts: set on the side's editor widget focus, cleared on its blur.
             if let Some(diff) = self.editors.active_diff().filter(|diff| diff.custom.is_none()) {

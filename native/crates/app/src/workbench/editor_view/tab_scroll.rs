@@ -75,6 +75,17 @@ fn revealed_scroll_left(scroll_left: f32, width: f32, left: f32, right: f32) -> 
 }
 
 impl Workbench {
+    /// The browser on a narrow screen: a tab wider than the tab bar is cut to the bar's width, so its close action stays
+    /// in view and the name scrolls in what is left (editor_view.rs `tab`). The name's width is an estimate, 7.5px a
+    /// character of the 13px label with the tab's 60px of icon, padding and action.
+    fn narrow_tab_cut(&self, index: usize, bar_width: f32) -> Option<f32> {
+        if !cfg!(target_family = "wasm") || bar_width <= 0. {
+            return None;
+        }
+        let name = self.editor_name(&self.editors.editors[index]);
+        (60. + 7.5 * name.chars().count() as f32 > bar_width).then_some(bar_width)
+    }
+
     pub(in crate::workbench) fn tab_scroll(&self, group: u32, upper: bool) -> TabScroll {
         self.editor_groups.tab_scrolls.borrow_mut().entry((group, upper)).or_default().clone()
     }
@@ -137,7 +148,7 @@ impl Workbench {
                     .flex()
                     .overflow_x_scroll()
                     .track_scroll(&scroll.handle)
-                    .children(scrolled.map(|index| self.measured_tab(index, index == active, row(index), None, window, cx))),
+                    .children(scrolled.map(|index| self.measured_tab(index, index == active, row(index), self.narrow_tab_cut(index, scroll.area_width.get()), window, cx))),
             )
             .children(add_tab)
             .child(self.list_scroll_layer(ListId::EditorTabs { group, upper }, cx))

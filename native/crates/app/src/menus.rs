@@ -1078,6 +1078,11 @@ fn build_workbench_menus(stable: bool) -> Vec<MenuItem> {
         let entry = Entry::Command { id: id.into(), precondition: None, toggled: None, alt: None };
         items.push(MenuItem { menu: MenuId::EditorTitle, entry, title: title.into(), group: "navigation".into(), order, when: Expr::deserialize("saveConflictResolutionContext") });
     }
+    // The browser build's switch between a file's preview and its raw data (media_preview.rs `media_switch_context`).
+    for (id, title, when) in [("workbench.action.mediaPreview.showRawData", "Show Raw Data", "mediaPreviewShown"), ("workbench.action.mediaPreview.showPreview", "Show Preview", "mediaPreviewAvailable")] {
+        let entry = Entry::Command { id: id.into(), precondition: None, toggled: None, alt: None };
+        items.push(MenuItem { menu: MenuId::EditorTitle, entry, title: title.into(), group: "navigation".into(), order: -20., when: Expr::deserialize(when) });
+    }
     // localHistoryCommands.ts: Restore Contents on the editor of a local history entry.
     let entry = Entry::Command { id: "workbench.action.localHistory.restoreViaEditor".into(), precondition: None, toggled: None, alt: None };
     items.push(MenuItem { menu: MenuId::EditorTitle, entry, title: "Restore Contents".into(), group: "navigation".into(), order: -10., when: Expr::deserialize("resourceScheme == 'vscode-local-history'") });
@@ -1202,6 +1207,8 @@ pub fn command_icons(extensions: &[ScannedExtension]) -> std::collections::HashM
     icons.insert("multiDiffEditor.toggleFileList".to_string(), CommandIcon::Codicon("list-flat".into()));
     // debugIcons.ts `debugInspectMemory`.
     icons.insert("workbench.debug.viewlet.action.viewMemory".to_string(), CommandIcon::Codicon("debug-inspect-memory".into()));
+    icons.insert("workbench.action.mediaPreview.showRawData".to_string(), CommandIcon::Codicon("code".into()));
+    icons.insert("workbench.action.mediaPreview.showPreview".to_string(), CommandIcon::Codicon("open-preview".into()));
     // localHistory.ts `LOCAL_HISTORY_ICON_RESTORE`.
     icons.insert("workbench.action.localHistory.restoreViaEditor".to_string(), CommandIcon::Codicon("check".into()));
     icons.insert("workbench.files.action.acceptLocalChanges".to_string(), CommandIcon::Codicon("check".into()));

@@ -776,7 +776,12 @@ impl Workbench {
             .on_key_down(cx.listener(move |workbench, event, window, cx| workbench.input_key_down(id, event, window, cx)))
             .on_mouse_down(MouseButton::Left, cx.listener(move |workbench, event, window, cx| workbench.input_mouse_down(id, event, window, cx)))
             .on_mouse_move(cx.listener(move |workbench, event, window, cx| workbench.input_mouse_move(id, event, window, cx)))
-            .on_mouse_up(MouseButton::Left, cx.listener(move |workbench, _, _, _| workbench.input_view_mut(id).selecting = false))
+            // A tap on a box that already has the focus brings back a phone's keyboard the user dismissed: the focus does
+            // not change, so `blink_caret` does not run, and the browser shows the keyboard only inside the gesture.
+            .on_mouse_up(MouseButton::Left, cx.listener(move |workbench, _, window, _| {
+                workbench.input_view_mut(id).selecting = false;
+                window.request_virtual_keyboard();
+            }))
             .on_mouse_up_out(MouseButton::Left, cx.listener(move |workbench, _, _, _| workbench.input_view_mut(id).selecting = false))
             .child(
                 canvas(
