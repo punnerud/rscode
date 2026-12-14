@@ -46,6 +46,7 @@ pub(super) fn send(options: &Request, proxy: Option<&SessionProxy>, proxy_author
 /// the machine, and a header may carry a token.
 fn command(options: &Request, proxy: Option<&SessionProxy>, headers: Option<&Path>) -> Command {
     let mut curl = Command::new("curl");
+    crate::hide_console(&mut curl);
     // NSURLSession's timeout is an idle timeout: give up when no byte arrived for that long.
     let idle = options.timeout.as_secs().max(1).to_string();
     curl.args(["--silent", "--show-error", "--location", "--compressed", "--connect-timeout", &idle, "--speed-limit", "1", "--speed-time", &idle]);
@@ -92,7 +93,7 @@ impl HeaderFile {
             let line = format!("{name}: {value}").replace('\\', "\\\\").replace('"', "\\\"");
             config.push_str(&format!("{option} = \"{line}\"\n"));
         }
-        let folder = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).filter(|folder| vfs::is_dir(folder)).unwrap_or_else(std::env::temp_dir);
+        let folder = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).filter(|folder| vfs::is_dir(folder)).unwrap_or_else(vfs::env::temp_dir);
         let path = folder.join(format!("curl-headers-{:016x}", getrandom::u64().expect("the OS random source is readable")));
         let mut options = vfs::fs::OpenOptions::new();
         options.write(true).create_new(true);

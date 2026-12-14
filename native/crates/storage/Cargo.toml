@@ -9,17 +9,17 @@ workspace = true
 
 [dependencies]
 vfs = { path = "../vfs" }
-getrandom = "0.3"
+getrandom = "0.4"
 # SQLite as macOS ships it, like upstream's @vscode/sqlite3 behind base/parts/storage.
 serde.workspace = true
 serde_json.workspace = true
 
 # Windows ships no SQLite library to link; upstream's @vscode/sqlite3 builds its own copy there too.
 [target.'cfg(target_os = "windows")'.dependencies]
-rusqlite = { version = "0.37", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
-rusqlite = "0.37"
+rusqlite = "0.44"
 
 [target.'cfg(target_family = "wasm")'.dependencies]
-getrandom = { version = "0.3", features = ["wasm_js"] }
+getrandom = { version = "0.4", features = ["wasm_js"] }

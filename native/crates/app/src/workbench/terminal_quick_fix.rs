@@ -190,7 +190,11 @@ impl Workbench {
             #[cfg(unix)]
             let listing = std::process::Command::new("lsof").args(["-nP", "-iTCP", "-sTCP:LISTEN"]).output().ok()?;
             #[cfg(windows)]
-            let listing = std::process::Command::new("netstat").arg("-ano").output().ok()?;
+            let listing = {
+                let mut command = std::process::Command::new("netstat");
+                exthost::hide_console(&mut command);
+                command.arg("-ano").output().ok()?
+            };
             // The browser runs no process, so nothing lists the listeners and no port is freed.
             #[cfg(target_family = "wasm")]
             let listing = std::io::Result::<std::process::Output>::Err(std::io::ErrorKind::Unsupported.into()).ok()?;
