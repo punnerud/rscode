@@ -121,3 +121,9 @@ mod node {
         }
     }
 }
+
+/// Now, in seconds since 1970: what a machine's `last_seen` is measured against.
+#[cfg(target_family = "wasm")]
+pub fn unix_seconds() -> u64 {
+    (js_sys::Date::now() / 1000.) as u64
+}

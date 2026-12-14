@@ -138,18 +138,30 @@ impl Workbench {
         if machines.is_empty() {
             return self.notify_warning("Tailscale: your tailnet has no other machine to connect to.");
         }
-        // Those that answer first, those with Tailscale SSH before the rest.
-        machines.sort_by_key(|machine| (!machine.online, machine.ssh_host_keys.is_empty(), machine.name.to_lowercase()));
-        let entries = machines.iter().enumerate().map(|(handle, machine)| {
-            let state = if machine.online { "" } else { ", offline" };
+        // Those online first, those with Tailscale SSH before the rest; then the others, the last seen first.
+        machines.sort_by_key(|machine| (!machine.online, std::cmp::Reverse(machine.last_seen.unwrap_or(0)), machine.ssh_host_keys.is_empty(), machine.name.to_lowercase()));
+        let now = tailnet::unix_seconds();
+        let online = machines.iter().filter(|machine| machine.online).count();
+        let mut entries = Vec::new();
+        for (handle, machine) in machines.iter().enumerate() {
+            if handle == 0 && online > 0 {
+                entries.push(Entry::Separator(Some("Online".into())));
+            }
+            if handle == online {
+                entries.push(Entry::Separator(Some("Offline".into())));
+            }
             let ssh = if machine.ssh_host_keys.is_empty() { "" } else { ", Tailscale SSH" };
-            Entry::Item(Item { handle: handle as i64, label: machine.name.clone(), description: Some(format!("{} {}{ssh}{state}", machine.address, machine.os)), ..Item::default() })
-        });
+            let seen = match machine.last_seen.filter(|_| !machine.online) {
+                Some(seen) => format!(", last seen {}", age(now.saturating_sub(seen))),
+                None => String::new(),
+            };
+            entries.push(Entry::Item(Item { handle: handle as i64, label: machine.name.clone(), description: Some(format!("{} {}{ssh}{seen}", machine.address, machine.os)), ..Item::default() }));
+        }
         let mut input = QuickInput::new(0, Kind::QuickPick);
         input.title = Some("Connect to Machine over Tailscale".into());
         input.placeholder = Some("Select the machine to open a terminal on".into());
         input.match_on_description = true;
-        input.set_items(entries.collect());
+        input.set_items(entries);
         self.show_tailnet_input(input, TailnetInput::Machine(machines), window, cx);
     }
 
@@ -329,4 +341,17 @@ impl Workbench {
             .child(self.hover_target("status.tailnet", HoverContent::Text("Connect to Machine over Tailscale".into()), HoverOptions::status_bar()));
         Some(self.status_item_hover(item, None))
     }
+}
+
+/// How long ago, in the largest unit that is at least one.
+fn age(seconds: u64) -> String {
+    let (count, unit) = match seconds {
+        0..60 => return "just now".into(),
+        60..3600 => (seconds / 60, "minute"),
+        3600..86_400 => (seconds / 3600, "hour"),
+        86_400..2_592_000 => (seconds / 86_400, "day"),
+        2_592_000..31_536_000 => (seconds / 2_592_000, "month"),
+        _ => (seconds / 31_536_000, "year"),
+    };
+    format!("{count} {unit}{} ago", if count == 1 { "" } else { "s" })
 }
