@@ -49,3 +49,8 @@ export function share(name, bytes) {
 export function narrow() {
     return window.innerWidth < 800;
 }
+
+// An Apple keyboard: its Command key is the shortcut modifier, where the app's bindings name Control.
+export function apple() {
+    return /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
+}

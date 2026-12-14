@@ -15,6 +15,13 @@ extern "C" {
     fn download(name: &str, bytes: &[u8]);
     fn share(name: &str, bytes: &[u8]);
     fn narrow() -> bool;
+    fn apple() -> bool;
+}
+
+/// The page runs on an Apple device, asked once.
+pub fn is_apple() -> bool {
+    static APPLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *APPLE.get_or_init(apple)
 }
 
 /// The page is as narrow as a phone's.

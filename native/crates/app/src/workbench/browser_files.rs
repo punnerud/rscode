@@ -13,6 +13,20 @@ use crate::web_storage;
 /// How often the files folder is compared with the storage.
 const STORE_INTERVAL: Duration = Duration::from_secs(2);
 
+/// The browser build's bindings are the ones that name Control. On an Apple keyboard the shortcut modifier is Command:
+/// its keystroke is read as Control's, so Command+Z undoes. Copy, cut and paste are left to the browser's own
+/// clipboard events, which the editor already takes.
+pub(super) fn apple_keystroke(keystroke: &gpui::Keystroke) -> Option<gpui::Keystroke> {
+    let modifiers = keystroke.modifiers;
+    if !web_storage::is_apple() || !modifiers.platform || modifiers.control || matches!(keystroke.key.as_str(), "c" | "x" | "v") {
+        return None;
+    }
+    let mut mapped = keystroke.clone();
+    mapped.modifiers.platform = false;
+    mapped.modifiers.control = true;
+    Some(mapped)
+}
+
 impl Workbench {
     pub(super) fn register_browser_file_actions(&mut self, cx: &mut Context<Self>) {
         self.commands.register("workbench.action.files.saveToDevice", |workbench, _, window, cx| {

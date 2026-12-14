@@ -1,0 +1,14 @@
+{
+	"name": "web-defaults",
+	"displayName": "Browser Build Defaults",
+	"description": "The settings the browser build starts with: the minimap hides until the editor scrolls or the pointer is over it.",
+	"version": "1.0.0",
+	"publisher": "rscode",
+	"license": "MIT",
+	"engines": { "vscode": "*" },
+	"contributes": {
+		"configurationDefaults": {
+			"editor.minimap.autohide": "scroll"
+		}
+	}
+}

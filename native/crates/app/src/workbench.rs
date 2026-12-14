@@ -616,6 +616,8 @@ pub struct Workbench {
     zen_mode: zen_mode::ZenMode,
     /// Full Screen View (editor_only_view.rs): while on, which of the side bar, the panel and the secondary side bar showed before it.
     editor_only_view: Option<[bool; 3]>,
+    /// Full Screen View: the tab bar and the status bar show, brought out by the title bar and put away by the editor.
+    editor_only_bars: bool,
     named_layouts: named_layouts::NamedLayouts,
     activities: activity::Activities,
     editor_progress: editor_progress::EditorProgress,
@@ -772,6 +774,10 @@ impl Render for Workbench {
             .bg(self.shell_background(window.is_window_active()))
             .text_color(self.color("foreground"))
             .text_size(px(13.))
+            .when(self.editor_only_view.is_some(), |root| {
+                root.capture_any_mouse_down(cx.listener(|workbench, event: &gpui::MouseDownEvent, window, cx| workbench.editor_only_pointer(event.position, true, window, cx)))
+                    .on_mouse_move(cx.listener(|workbench, event: &gpui::MouseMoveEvent, window, cx| workbench.editor_only_pointer(event.position, false, window, cx)))
+            })
             .capture_key_up(cx.listener(|workbench, event: &gpui::KeyUpEvent, _, cx| workbench.key_up(event, cx)))
             .on_key_down(cx.listener(Self::tab_key_down))
             .child(grid)
@@ -1020,6 +1026,7 @@ impl Workbench {
             part_views: HashMap::new(),
             zen_mode: Default::default(),
             editor_only_view: None,
+            editor_only_bars: false,
             named_layouts: Default::default(),
             activities: Default::default(),
             editor_progress: Default::default(),
@@ -1234,9 +1241,14 @@ impl Workbench {
             if auxiliary_windows::window_workbench(window, cx).is_none_or(|owner| owner.entity_id() != entity.entity_id()) {
                 return;
             }
+            #[cfg(target_family = "wasm")]
+            let mapped = browser_files::apple_keystroke(&event.keystroke);
+            #[cfg(not(target_family = "wasm"))]
+            let mapped: Option<gpui::Keystroke> = None;
+            let keystroke = mapped.as_ref().unwrap_or(&event.keystroke);
             let _ = entity.update(cx, |workbench, cx| {
                 workbench.user_activity(cx);
-                workbench.dispatch_key(&event.keystroke, window, cx)
+                workbench.dispatch_key(keystroke, window, cx)
             });
         })
         .detach();
