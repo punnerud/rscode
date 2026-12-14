@@ -76,7 +76,11 @@ mod node {
         /// Registers the node; call again after `Login::Browser` until the answer is another.
         pub async fn login(&mut self) -> Result<Login, String> {
             let registration = self.control().await?.register().await;
-            Ok(match registration.inspect_err(|_| self.control = None)? {
+            // A connection that was told to log in keeps that answer: the next call asks on a new one.
+            if !matches!(registration, Ok(Registration::Ready)) {
+                self.control = None;
+            }
+            Ok(match registration? {
                 Registration::Login(url) => Login::Browser(url),
                 Registration::Approval => Login::Approval,
                 Registration::Ready => Login::Ready,

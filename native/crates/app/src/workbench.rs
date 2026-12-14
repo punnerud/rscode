@@ -624,10 +624,12 @@ pub struct Workbench {
     /// The browser's connection to a machine over Tailscale, as its status bar entry says it.
     #[cfg(all(target_family = "wasm", feature = "tailnet"))]
     tailnet_status: Option<String>,
+    /// The browser's search field: whether it searches the files, and the menus.
+    search_scopes: (bool, bool),
     menu_search_highlight: Option<usize>,
     /// The browser's menu search: the menu of the item its picker is on, shown without focus.
     menu_search_preview: Option<context_menu::ContextMenu>,
-    /// Where the menu search drops from the bar: the right edge of the widest menu, and the bar's bottom.
+    /// Where the menu search drops from the bar: the left of Help's title, and the bar's bottom.
     menu_search_anchor: (f32, f32),
     named_layouts: named_layouts::NamedLayouts,
     activities: activity::Activities,
@@ -1042,6 +1044,7 @@ impl Workbench {
             editor_only_bars: false,
             #[cfg(all(target_family = "wasm", feature = "tailnet"))]
             tailnet_status: None,
+            search_scopes: (true, true),
             menu_search_highlight: None,
             menu_search_preview: None,
             menu_search_anchor: (0., 0.),
@@ -1811,6 +1814,10 @@ impl Workbench {
             let dirty = if self.editor_shows_dirty(editor) { "\u{25cf} " } else { "" };
             format!("{dirty}{}", self.editor_name(editor))
         });
+        // The browser build's is an empty search field: it names no folder.
+        if cfg!(target_family = "wasm") {
+            return file_name.unwrap_or_default();
+        }
         let label = file_name.or_else(|| self.workspace().map(Workspace::label)).filter(|label| !label.is_empty());
         self.title_decorated(label.unwrap_or_else(|| "Search".into()))
     }

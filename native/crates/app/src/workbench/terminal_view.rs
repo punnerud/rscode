@@ -613,6 +613,11 @@ impl Workbench {
     /// `createTerminal`: a new group, or a pane after the active one with `split`; the split's cwd is its parent's
     /// (`terminal.integrated.splitCwd` inherited).
     pub(super) fn create_terminal(&mut self, profile: Option<Profile>, split: bool, window: &mut Window, cx: &mut Context<Self>) {
+        // The browser starts no process: a terminal is one on the user's machine, so the first asks which.
+        #[cfg(all(target_family = "wasm", feature = "tailnet"))]
+        if crate::tailnet_remote::remote_label().is_none() {
+            return self.tailnet_log_in(window, cx);
+        }
         self.create_terminal_with_cwd(profile, split, None, window, cx);
     }
 

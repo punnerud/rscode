@@ -1,6 +1,6 @@
-//! SSH to a machine of the tailnet, over a stream of its tunnel. The protocol is russh's; this logs in the way
-//! Tailscale SSH expects (the `none` method: the tailnet already knows who the node's owner is, and its access rules
-//! decide) and runs a terminal's shell on a channel.
+//! SSH to a machine of the tailnet, over a stream of its tunnel. The protocol is russh's; this logs in, first the
+//! way Tailscale SSH expects (the `none` method: the tailnet already knows who the node's owner is, and its access
+//! rules decide), then with a password or a key for any other server, and runs a terminal's shell on a channel.
 
 use std::pin::pin;
 use std::rc::Rc;
@@ -59,6 +59,74 @@ pub struct Ssh {
     handle: Rc<Handle<Client>>,
 }
 
+/// A connection to a machine's SSH server that no user is logged in on yet.
+pub struct Login {
+    handle: Handle<Client>,
+    banners: UnboundedReceiver<String>,
+    machine: String,
+}
+
+/// A login's end: in, refused (the connection is there for another try), or the connection broke.
+pub type Attempt = Result<Result<Ssh, Login>, String>;
+
+/// A private key, read.
+pub struct Key(Arc<russh::keys::PrivateKey>);
+
+/// Reads a private key file's text (OpenSSH, PEM or PuTTY), with its passphrase when it has one.
+pub fn read_key(text: &str, passphrase: Option<&str>) -> Result<Key, String> {
+    russh::keys::decode_secret_key(text, passphrase).map(|key| Key(Arc::new(key))).map_err(|error| error.to_string())
+}
+
+impl Login {
+    /// Connects to the SSH server of `machine`.
+    pub async fn open(tunnel: &Tunnel, machine: &Machine) -> Result<Login, String> {
+        let stream = tunnel.connect(22);
+        select! {
+            opened = stream.opened().fuse() => opened.map_err(|error| format!("{}: {error}", machine.name))?,
+            () = web::sleep(CONNECT_TIMEOUT).fuse() => return Err(format!("{} did not answer", machine.name)),
+        }
+        let (sender, banners) = unbounded();
+        let client = Client { host_keys: machine.ssh_host_keys.clone(), banners: sender };
+        let handle = client::connect_stream(Arc::new(client::Config::default()), stream, client).await.map_err(|error| format!("{}: {error}", machine.name))?;
+        Ok(Login { handle, banners, machine: machine.name.clone() })
+    }
+
+    fn settle(self, result: Result<AuthResult, russh::Error>) -> Attempt {
+        match result {
+            Ok(AuthResult::Success) => Ok(Ok(Ssh { handle: Rc::new(self.handle) })),
+            Ok(AuthResult::Failure { .. }) => Ok(Err(self)),
+            Err(error) => Err(format!("{}: {error}", self.machine)),
+        }
+    }
+
+    /// The login of Tailscale SSH: no secret, the tailnet knows the node's owner and its access rules decide.
+    /// `banner` gets what the machine says meanwhile: check mode sends the page to approve the session at.
+    pub async fn none(mut self, user: &str, mut banner: impl FnMut(String)) -> Attempt {
+        let result = {
+            let mut login = pin!(self.handle.authenticate_none(user).fuse());
+            loop {
+                select! {
+                    result = login => break result,
+                    text = self.banners.next() => banner(text.unwrap_or_default()),
+                }
+            }
+        };
+        self.settle(result)
+    }
+
+    pub async fn password(mut self, user: &str, password: &str) -> Attempt {
+        let result = self.handle.authenticate_password(user, password).await;
+        self.settle(result)
+    }
+
+    pub async fn key(mut self, user: &str, key: Key) -> Attempt {
+        // An RSA key signs with the strongest hash the server takes.
+        let hash = self.handle.best_supported_rsa_hash().await.ok().flatten().flatten();
+        let result = self.handle.authenticate_publickey(user, russh::keys::PrivateKeyWithHashAlg::new(key.0, hash)).await;
+        self.settle(result)
+    }
+}
+
 pub enum ShellEvent {
     Data(Vec<u8>),
     /// The shell ended, with its exit status when it had one.
@@ -91,33 +159,6 @@ impl Shell {
 }
 
 impl Ssh {
-    /// Logs in to `machine` as `user`. `banner` gets what the machine says meanwhile: Tailscale SSH's check mode
-    /// sends the page to approve the session at.
-    pub async fn connect(tunnel: &Tunnel, machine: &Machine, user: &str, mut banner: impl FnMut(String)) -> Result<Ssh, String> {
-        let stream = tunnel.connect(22);
-        select! {
-            opened = stream.opened().fuse() => opened.map_err(|error| format!("{}: {error}", machine.name))?,
-            () = web::sleep(CONNECT_TIMEOUT).fuse() => return Err(format!("{} did not answer", machine.name)),
-        }
-        let (banners, mut received) = unbounded();
-        let client = Client { host_keys: machine.ssh_host_keys.clone(), banners };
-        let mut handle = client::connect_stream(Arc::new(client::Config::default()), stream, client).await.map_err(|error| format!("{}: {error}", machine.name))?;
-        let result = {
-            let mut login = pin!(handle.authenticate_none(user).fuse());
-            loop {
-                select! {
-                    result = login => break result,
-                    text = received.next() => banner(text.unwrap_or_default()),
-                }
-            }
-        };
-        match result {
-            Ok(AuthResult::Success) => Ok(Ssh { handle: Rc::new(handle) }),
-            Ok(AuthResult::Failure { .. }) => Err(format!("{} did not let {user} in. Tailscale SSH must be on there (tailscale up --ssh), and the tailnet's access rules must allow this user.", machine.name)),
-            Err(error) => Err(format!("{}: {error}", machine.name)),
-        }
-    }
-
     /// Runs `command` on a terminal of `columns` by `rows`, the user's shell when there is none. `events` gets its
     /// output and its end.
     pub fn shell(&self, command: Option<String>, columns: u16, rows: u16, mut events: impl FnMut(ShellEvent) + 'static) -> Shell {

@@ -413,12 +413,22 @@ impl Workbench {
             .when_some(self.theme.color("widget.border"), |widget, border| widget.border_1().border_color(border))
             // --vscode-shadow-xl blurs 20px; GPUI's blur_radius is the sigma, half the CSS blur.
             .shadow(vec![BoxShadow { color: rgba(0x00000026).into(), offset: point(px(0.), px(0.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
-            .when(interactive, |widget| widget.on_mouse_down_out(cx.listener(|workbench, _, window, cx| workbench.quick_input_focus_lost(window, cx))))
+            .when(interactive, |widget| {
+                widget.on_mouse_down_out(cx.listener(|workbench, _, window, cx| {
+                    // In the browser a press on the canvas moves no focus, so the press itself is the blur.
+                    if cfg!(target_family = "wasm") && workbench.quick_inputs.current().is_some_and(|input| !input.ignore_focus_out) {
+                        workbench.hide_quick_input(false, window, cx);
+                        return workbench.flush_quick_input_events(window, cx);
+                    }
+                    workbench.quick_input_focus_lost(window, cx)
+                }))
+            })
             .when(input.shows_title_bar(), |widget| widget.child(self.quick_input_title(&input, cx)))
             .when(input.description.as_ref().is_some_and(|description| !description.is_empty()), |widget| {
                 widget.child(div().mx(px(11.)).my(px(6.)).mr(px(6.)).child(input.description.clone().unwrap_or_default()))
             })
             .when(input.kind != Kind::Widget, |widget| widget.child(self.quick_input_header(&input, interactive, window, cx)))
+            .children(self.search_scope_row(&input, cx))
             .when(input.kind != Kind::Widget, |widget| widget.children(input.message().map(|message| self.quick_input_message(&input, message))))
             // quickInput.ts `QuickPick.update`: no progress bar with a hidden input and no description; `QuickWidget.update` has none.
             .when(input.kind == Kind::InputBox || input.kind == Kind::QuickPick && (!input.hide_input || input.description.as_ref().is_some_and(|description| !description.is_empty())), |widget| widget.child(self.quick_input_progress(&input)))
@@ -1174,6 +1184,30 @@ impl Workbench {
             .child(label.to_string())
             .child(div().absolute().left_0().right_0().bottom(px(1.)).h(px(1.)).bg(self.color("widget.shadow")))
             .child(div().absolute().left(px(-1.)).right(px(-1.)).bottom_0().h(px(4.)).rounded_b(px(3.)).border_b_1().border_color(self.color("keybindingLabel.bottomBorder")))
+    }
+
+    /// The browser's search field, while empty: what it searches, as two checkboxes below the input.
+    fn search_scope_row(&self, input: &QuickInput, cx: &mut Context<Self>) -> Option<Div> {
+        let searches = cfg!(target_family = "wasm") && input.input_box.value.is_empty() && matches!(self.quick_inputs.owner(input.id), Some(Owner::QuickAccess(_)));
+        if !searches {
+            return None;
+        }
+        let scope = |index: usize, label: &'static str, checked: bool| {
+            div()
+                .id(("search-scope", index))
+                .flex()
+                .items_center()
+                .gap(px(6.))
+                .cursor_pointer()
+                .child(self.checkbox(checked, false))
+                .child(label)
+                .on_click(cx.listener(move |workbench, _: &ClickEvent, _, cx| {
+                    let scopes = &mut workbench.search_scopes;
+                    if index == 0 { scopes.0 = !scopes.0 } else { scopes.1 = !scopes.1 }
+                    cx.notify();
+                }))
+        };
+        Some(div().flex().gap(px(18.)).px(px(11.)).pb(px(8.)).child(scope(0, "Files", self.search_scopes.0)).child(scope(1, "Help", self.search_scopes.1)))
     }
 
     /// The 18px `.monaco-checkbox` of the list and the header: tri-state when `mixed`.

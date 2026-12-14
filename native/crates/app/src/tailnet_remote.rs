@@ -15,6 +15,8 @@ extern "C" {
     pub fn login_cancelled() -> bool;
     pub fn stored_user() -> String;
     pub fn store_user(user: &str);
+    pub fn show_key_picker(message: &str);
+    pub fn picked_key() -> Option<String>;
 }
 
 /// The machine the terminals run on.

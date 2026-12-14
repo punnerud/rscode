@@ -68,6 +68,8 @@ pub enum Accept {
     /// A `view ` pick.
     View(views::ViewTarget),
     Debug(start_debug::DebugPick),
+    /// The browser's search field: a menu item, by its command, its menu and its place in it.
+    Menu { command: String, menu: usize, path: Vec<usize> },
     Nothing,
 }
 
@@ -341,8 +343,13 @@ impl Workbench {
             }
             Provider::GotoLine | Provider::GotoOffset => Some((Vec::new(), self.goto_line_picks(id, &value, cx), false)),
         };
+        #[cfg(target_family = "wasm")]
+        let picks = if provider == Provider::Files { self.search_field_picks(picks, &filter, window) } else { picks };
         let input = self.quick_inputs.get_mut(id).expect("checked above");
         input.placeholder = provider.placeholder();
+        if cfg!(target_family = "wasm") && provider == Provider::Files {
+            input.placeholder = Some("Search files and menus".into());
+        }
         input.can_accept_in_background = provider != Provider::Commands;
         let Some((entries, accepts, busy)) = picks else { return };
         input.busy = busy;
@@ -354,6 +361,39 @@ impl Workbench {
         if let Some(Owner::QuickAccess(picks)) = self.quick_inputs.owner_mut(id) {
             *picks = accepts;
         }
+    }
+
+    /// The browser's search field is one for the files and the menus: the file picks, when Files is checked, then the
+    /// menu items the filter matches, when Help is. Empty, it lists nothing: the two checkboxes show below it
+    /// (`search_scope_row`).
+    #[cfg(target_family = "wasm")]
+    fn search_field_picks(&self, picks: Option<(Vec<Entry>, Vec<Accept>, bool)>, filter: &str, window: &Window) -> Option<(Vec<Entry>, Vec<Accept>, bool)> {
+        let (mut entries, mut accepts, busy) = picks?;
+        if filter.is_empty() {
+            return Some((Vec::new(), Vec::new(), false));
+        }
+        let (files, help) = self.search_scopes;
+        let found = !matches!(accepts.as_slice(), [Accept::Nothing]);
+        if !files || !found {
+            entries.clear();
+            accepts.clear();
+        }
+        let context = self.key_context(window);
+        let matches: Vec<_> = if help { self.menu_search_items(window).into_iter().filter_map(|item| Some((crate::command_palette::word_filter(filter, &item.1)?, item))).collect() } else { Vec::new() };
+        if !matches.is_empty() {
+            entries.push(Entry::Separator(Some("menus".into())));
+        }
+        for (label_highlights, (command, label, menu, path)) in matches {
+            let keybinding = self.keybindings.resolver.lookup_primary_keybinding(&command, &context);
+            let keybinding = keybinding.map(|item| item.keybinding.iter().map(|chord| chord.key_caps()).collect()).unwrap_or_default();
+            entries.push(Entry::Item(Item { handle: accepts.len() as i64, label, label_highlights, keybinding, ..Item::default() }));
+            accepts.push(Accept::Menu { command, menu, path });
+        }
+        if accepts.is_empty() {
+            entries = vec![Entry::Item(Item { handle: 0, label: "No matching results".into(), ..Item::default() })];
+            accepts = vec![Accept::Nothing];
+        }
+        Some((entries, accepts, busy && files))
     }
 
     /// `getHelpPicks` for the picker `id`: each entry with its command's keybinding; the Go to File pick shows Quick
@@ -565,6 +605,10 @@ impl Workbench {
             Accept::WorkspaceSymbol(symbol) => return self.open_workspace_symbol(symbol, in_background, window, cx),
             Accept::View(target) => return self.accept_view_pick(target, window, cx),
             Accept::Debug(pick) => return self.accept_debug_pick(pick, window, cx),
+            #[cfg(target_family = "wasm")]
+            Accept::Menu { command, menu, path } => return self.show_menu_item(&command, menu, &path, window, cx),
+            #[cfg(not(target_family = "wasm"))]
+            Accept::Menu { .. } => return,
             Accept::Nothing => return,
         };
         self.quick_access.history.push(&id);
