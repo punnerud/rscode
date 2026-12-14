@@ -59,3 +59,16 @@ export function apple() {
 export function touch() {
     return matchMedia('(pointer: coarse)').matches;
 }
+
+// The files open as the page loads again for a new display language: the next start opens them again, once.
+export function keep_open(paths) {
+    try { sessionStorage.setItem('rscode.reopen', paths); } catch {}
+}
+
+export function take_open() {
+    try {
+        const paths = sessionStorage.getItem('rscode.reopen') ?? '';
+        sessionStorage.removeItem('rscode.reopen');
+        return paths;
+    } catch { return ''; }
+}

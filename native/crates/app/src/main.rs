@@ -184,7 +184,8 @@ pub fn start(bundle: &[u8], args: Vec<String>) -> Result<(), String> {
     gpui_platform::web_init();
     mount_bundle(bundle).map_err(|error| format!("{error:#}"))?;
     vfs::fs::create_dir_all(web_storage::FILES).map_err(|error| error.to_string())?;
-    let args = std::iter::once("rscode".to_owned()).chain(args).collect();
+    // The files a restart for a new display language left open are opened as the command line's.
+    let args = std::iter::once("rscode".to_owned()).chain(args).chain(web_storage::take_open_files()).collect();
     run(args).map_err(|error| format!("{error:#}"))
 }
 

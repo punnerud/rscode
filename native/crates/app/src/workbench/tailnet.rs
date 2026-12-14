@@ -4,6 +4,8 @@
 
 use std::time::Duration;
 
+use futures::FutureExt as _;
+
 use gpui::{ClickEvent, Context, Div, Rgba, Stateful, Window, div, prelude::*};
 use tailnet::netmap::Machine;
 use tailnet::ssh::{Attempt, Login, read_key};
@@ -12,13 +14,15 @@ use super::Workbench;
 use super::hover::{HoverContent, HoverOptions};
 use crate::commands::Outcome;
 use crate::main_thread_quick_open::Owner;
-use crate::quick_input::{Entry, Event, Item, Kind, QuickInput};
+use crate::quick_input::{Button, Entry, Event, Item, Kind, QuickInput};
 use crate::tailnet_remote::{self, Remote};
 
 /// How often the control plane is asked whether the user logged in.
 const LOGIN_POLL: Duration = Duration::from_secs(3);
 /// Attaches to the machine's last tmux session, or starts one.
 const TMUX: &str = "tmux attach || tmux new-session";
+/// How long one login attempt may take before the next asks on a new connection.
+const LOGIN_TIMEOUT: Duration = Duration::from_secs(15);
 /// How often the page is asked whether the user picked a key file.
 const KEY_POLL: Duration = Duration::from_millis(300);
 
@@ -77,7 +81,24 @@ impl Workbench {
             let mut node = tailnet_remote::take_node();
             let mut asked = false;
             let machines = loop {
-                match node.login().await {
+                // A page left in the background while the user logs in may lose its connection without a word:
+                // an attempt that does not answer is given up, and the next one asks on a new connection.
+                let attempt = {
+                    let login = std::pin::pin!(node.login().fuse());
+                    let timeout = std::pin::pin!(cx.background_executor().timer(LOGIN_TIMEOUT).fuse());
+                    match futures::future::select(login, timeout).await {
+                        futures::future::Either::Left((answer, _)) => Some(answer),
+                        futures::future::Either::Right(_) => None,
+                    }
+                };
+                let Some(answer) = attempt else {
+                    node.forget_connection();
+                    if tailnet_remote::login_cancelled() {
+                        break Err(String::new());
+                    }
+                    continue;
+                };
+                match answer {
                     Ok(tailnet::Login::Ready) => break node.machines().await,
                     Ok(tailnet::Login::Browser(url)) if !asked => tailnet_remote::show_login(&url, "Log in to Tailscale to reach your machines from this page. The page joins your tailnet as the machine rscode-web."),
                     Ok(tailnet::Login::Approval) if !asked => tailnet_remote::show_login("", "Waiting for an admin of your tailnet to approve the machine rscode-web."),
@@ -104,7 +125,10 @@ impl Workbench {
         .detach();
     }
 
-    fn show_tailnet_input(&mut self, input: QuickInput, step: TailnetInput, window: &mut Window, cx: &mut Context<Self>) {
+    fn show_tailnet_input(&mut self, mut input: QuickInput, step: TailnetInput, window: &mut Window, cx: &mut Context<Self>) {
+        // Every step can be left: its title bar has a close button, as a press outside does not close it.
+        input.title.get_or_insert_with(|| "Tailscale".into());
+        input.buttons = vec![Button { handle: 0, codicon: Some("close".into()), tooltip: Some("Cancel".into()), always_visible: true, ..Button::default() }];
         let id = self.quick_inputs.add(input, Owner::Tailnet(step));
         self.show_quick_input(id, window, cx);
         self.flush_quick_input_events(window, cx);
@@ -131,12 +155,17 @@ impl Workbench {
 
     pub fn tailnet_input_event(&mut self, id: i64, event: Event, window: &mut Window, cx: &mut Context<Self>) {
         match event {
+            Event::TriggerButton(..) => self.hide_quick_input_by_id(id, window, cx),
             Event::Accept(_) => {
-                let picked = self.quick_inputs.get(id).and_then(|input| input.selected_handles().first().copied());
+                let picked = self.quick_inputs.get(id).and_then(|input| input.selected_handles().first().copied().or_else(|| input.active_handles().first().copied()));
                 let value = self.quick_inputs.get(id).map(|input| input.input_box.value.clone()).unwrap_or_default();
                 let Some(Owner::Tailnet(step)) = self.quick_inputs.owner_mut(id) else { return };
                 // A user is asked for until one is given.
                 if matches!(step, TailnetInput::User(_)) && value.trim().is_empty() {
+                    return;
+                }
+                // A list waits for one of its rows.
+                if matches!(step, TailnetInput::Machine(_) | TailnetInput::Session(..) | TailnetInput::Method(_)) && picked.is_none() {
                     return;
                 }
                 let step = std::mem::replace(step, TailnetInput::Done);
@@ -165,6 +194,7 @@ impl Workbench {
                     TailnetInput::Method(pending) if picked == Some(0) => {
                         let mut input = QuickInput::new(0, Kind::InputBox);
                         input.title = Some(format!("Password of {}@{}", pending.user, pending.machine));
+                        input.placeholder = Some("Password".into());
                         input.password = true;
                         input.ignore_focus_out = true;
                         self.show_tailnet_input(input, TailnetInput::Password(pending), window, cx);
@@ -223,7 +253,9 @@ impl Workbench {
                 }
                 let mut input = QuickInput::new(0, Kind::QuickPick);
                 input.title = Some(format!("Log In to {machine} as {user}"));
-                input.placeholder = Some("Tailscale SSH did not let the user in: select another way to log in".into());
+                input.description = Some("Tailscale SSH did not let the user in. Select another way to log in.".into());
+                // A list alone: an input box here reads as the place to type the password, in the clear.
+                input.hide_input = true;
                 input.ignore_focus_out = true;
                 let key = Item { handle: 1, label: "Private Key File...".into(), description: Some("A key the machine's authorized_keys lists".into()), ..Item::default() };
                 input.set_items(vec![Entry::Item(Item { handle: 0, label: "Password".into(), ..Item::default() }), Entry::Item(key)]);

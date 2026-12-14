@@ -109,7 +109,12 @@ mod node {
         }
 
         /// Forgets the node: its keys, and with them its place in the tailnet.
-        pub fn forget(&mut self) {
+        /// Drops the control connection: the next call opens a new one.
+    pub fn forget_connection(&mut self) {
+        self.control = None;
+    }
+
+    pub fn forget(&mut self) {
             Identity::forget();
             self.connects.set(self.connects.get() + 1);
             *self = Tailnet::default();

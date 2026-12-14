@@ -16,6 +16,8 @@ extern "C" {
     fn share(name: &str, bytes: &[u8]);
     fn narrow() -> bool;
     fn apple() -> bool;
+    fn keep_open(paths: &str);
+    fn take_open() -> String;
 }
 
 /// The page runs on an Apple device, asked once.
@@ -75,6 +77,16 @@ fn files_under(folder: &Path, files: &mut Vec<PathBuf>) {
             false => files.push(path),
         }
     }
+}
+
+/// Keeps the open files' paths over a reload of the page (the display language's restart).
+pub fn keep_open_files(paths: &[PathBuf]) {
+    keep_open(&paths.iter().map(|path| path.to_string_lossy()).collect::<Vec<_>>().join("\n"));
+}
+
+/// The files the last page kept open, those still stored; asked once.
+pub fn take_open_files() -> Vec<String> {
+    take_open().lines().filter(|path| Path::new(path).starts_with(FILES) && vfs::exists(path)).map(str::to_owned).collect()
 }
 
 /// Stores the files that changed since the last call and forgets those that are gone; true when any did.
