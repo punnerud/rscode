@@ -1315,6 +1315,14 @@ impl Workbench {
             let digits = editor.document().lines.len().to_string().len();
             metrics.line_numbers_width = (metrics.line_numbers_width / LINE_NUMBERS_MIN_CHARS.max(digits) as f32 * digits as f32).round();
         }
+        // The browser on a narrow screen (a phone): no glyph margin and line numbers two digits wide, for the text.
+        if cfg!(target_family = "wasm") && f32::from(window.viewport_size().width) < super::NARROW_TITLE_BAR_WIDTH {
+            let digits = editor.document().lines.len().to_string().len();
+            if metrics.line_numbers != LineNumbers::Off && digits < LINE_NUMBERS_MIN_CHARS {
+                metrics.line_numbers_width = (metrics.line_numbers_width / LINE_NUMBERS_MIN_CHARS as f32 * digits.max(2) as f32).round();
+            }
+            metrics.glyph_margin = false;
+        }
         metrics
     }
 
