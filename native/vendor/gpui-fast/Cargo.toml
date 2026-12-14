@@ -2,7 +2,7 @@
 # vendored crates inherit from. Members are the vendored crates; every other gpui-fast crate stays the git dependency.
 [workspace]
 resolver = "2"
-members = ["crates/gpui", "crates/gpui_apple", "crates/gpui_linux", "crates/gpui_windows"]
+members = ["crates/gpui", "crates/gpui_apple", "crates/gpui_linux", "crates/gpui_web", "crates/gpui_windows"]
 
 [workspace.package]
 publish = false
@@ -34,7 +34,7 @@ gpui_macros = { git = "https://github.com/longbridge/gpui-fast", rev = "f0a91cf9
 gpui_platform = { git = "https://github.com/longbridge/gpui-fast", rev = "f0a91cf952678e4d205da1ec189b6d134e975bcd", default-features = false }
 gpui_shared_string = { git = "https://github.com/longbridge/gpui-fast", rev = "f0a91cf952678e4d205da1ec189b6d134e975bcd" }
 gpui_util = { git = "https://github.com/longbridge/gpui-fast", rev = "f0a91cf952678e4d205da1ec189b6d134e975bcd" }
-gpui_web = { git = "https://github.com/longbridge/gpui-fast", rev = "f0a91cf952678e4d205da1ec189b6d134e975bcd", default-features = false }
+gpui_web = { path = "crates/gpui_web", default-features = false }
 gpui_wgpu = { git = "https://github.com/longbridge/gpui-fast", rev = "f0a91cf952678e4d205da1ec189b6d134e975bcd" }
 gpui_windows = { path = "crates/gpui_windows", default-features = false }
 http_client = { git = "https://github.com/longbridge/gpui-fast", rev = "f0a91cf952678e4d205da1ec189b6d134e975bcd" }
