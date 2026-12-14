@@ -10,7 +10,12 @@
 // editor: unwrapped lines in a fixed-pitch font, covering the page, with the caret a third down it. Its touches go
 // on to the canvas. It is placed anew after a key, an edit or a touch of the page; as the caret alone moves (the
 // gesture) it only follows the caret back from the page's edges, since a caret off the page has no point to ask for.
+//
+// Following the caret moves the text under the gesture's point, so the caret runs on from there: across a line that
+// is rare only when the line fits the page. The letters are therefore set closer than they are wide, about 70 to a
+// phone's width, and a line that fits starts at the page's edge.
 const LINE_HEIGHT = 22;
+const LETTER_SPACING = -4;
 let char_width;
 
 function lay_out() {
@@ -21,7 +26,7 @@ function lay_out() {
     for (const area of document.querySelectorAll('body > textarea')) {
         Object.assign(area.style, {
             whiteSpace: 'pre', overflow: 'hidden', font: `16px/${LINE_HEIGHT}px ui-monospace, Menlo, monospace`, padding: '0', border: '0', margin: '0',
-            resize: 'none', caretColor: 'transparent', zIndex: '5', touchAction: 'none', userSelect: 'none', webkitUserSelect: 'none', webkitTouchCallout: 'none',
+            resize: 'none', caretColor: 'transparent', letterSpacing: `${LETTER_SPACING}px`, zIndex: '5', touchAction: 'none', userSelect: 'none', webkitUserSelect: 'none', webkitTouchCallout: 'none',
         });
         for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
             area.addEventListener(type, event => {
@@ -58,7 +63,7 @@ function lay_out() {
 }
 
 // Sizes the text area to cover the page and moves it for its caret: `anew` puts the caret's line a third down the
-// page and its column at the middle; otherwise it moves by as little as keeps the caret two lines and four columns
+// page, and its column at the middle when the line up to it is wider than the page; otherwise it moves by as little as keeps the caret two lines and four columns
 // inside the part of the page above the keyboard.
 function place(area, anew) {
     const caret = area.selectionDirection === 'backward' ? area.selectionStart : area.selectionEnd;
@@ -71,13 +76,13 @@ function place(area, anew) {
     char_width ??= (() => {
         const context = document.createElement('canvas').getContext('2d');
         context.font = getComputedStyle(area).font;
-        return context.measureText('0').width || 9.6;
+        return (context.measureText('0').width || 9.6) + LETTER_SPACING;
     })();
     const [width, height] = [visualViewport?.width ?? innerWidth, visualViewport?.height ?? innerHeight];
     const [y, x] = [line * LINE_HEIGHT, column * char_width];
     let [top, left] = [parseFloat(area.style.top) || 0, parseFloat(area.style.left) || 0];
     if (anew) {
-        [top, left] = [height / 3 - y, width / 2 - x];
+        [top, left] = [height / 3 - y, x < width - 6 * char_width ? 0 : width / 2 - x];
     } else {
         top = Math.min(Math.max(top, 2 * LINE_HEIGHT - y), height - 3 * LINE_HEIGHT - y);
         left = Math.min(Math.max(left, 4 * char_width - x), width - 4 * char_width - x);
