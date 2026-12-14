@@ -3,12 +3,13 @@
 // already took (a hardware keyboard's) is left alone: `on_key('')` marks the start of each key, before the app's own
 // listener on the text area sees it.
 //
-// The hidden text area is 1px wide, so each of its characters is a line of its own, and the software keyboard moves
-// its caret (the space bar's trackpad) by that layout: from the point where the caret shows to the point the finger
-// has moved it to. On a touch device the text area is laid out like the editor instead, unseen and out of the
-// pointer's way: unwrapped lines in a fixed-pitch font, as large as its text so it never scrolls, and placed so the
-// caret is at a fixed point above the keyboard. It is placed after a key, an edit or a touch of the page, never as
-// the caret alone moves: moving the text under the keyboard's gesture makes the caret run away.
+// The hidden text area is 1px wide and under the canvas. The software keyboard moves its caret (the space bar's
+// trackpad on iOS) by asking the page which position is at a point: the point where the caret shows, moved as the
+// finger moves. The page answers with a hit test, which found the canvas, so the caret went to the text's start as
+// the gesture began. On a touch device the text area is therefore over the page, unseen, and laid out like the
+// editor: unwrapped lines in a fixed-pitch font, covering the page, with the caret a third down it. Its touches go
+// on to the canvas. It is placed anew after a key, an edit or a touch of the page; as the caret alone moves (the
+// gesture) it only follows the caret back from the page's edges, since a caret off the page has no point to ask for.
 const LINE_HEIGHT = 22;
 let char_width;
 
@@ -16,72 +17,12 @@ function lay_out() {
     if (!matchMedia('(pointer: coarse)').matches) {
         return;
     }
+    const canvas = document.querySelector('canvas');
     for (const area of document.querySelectorAll('body > textarea')) {
         Object.assign(area.style, {
             whiteSpace: 'pre', overflow: 'hidden', font: `16px/${LINE_HEIGHT}px ui-monospace, Menlo, monospace`, padding: '0', border: '0', margin: '0',
-            resize: 'none', pointerEvents: 'none', caretColor: 'transparent', zIndex: '-1',
+            resize: 'none', caretColor: 'transparent', zIndex: '5', touchAction: 'none', userSelect: 'none', webkitUserSelect: 'none', webkitTouchCallout: 'none',
         });
-        let pending = 0;
-        const later = () => {
-            clearTimeout(pending);
-            // After the app has written the caret its own handling of the event leaves.
-            pending = setTimeout(() => place(area), 80);
-        };
-        for (const event of ['keydown', 'input', 'focus']) {
-            area.addEventListener(event, later);
-        }
-        for (const event of ['pointerup', 'touchend', 'resize']) {
-            window.addEventListener(event, later);
-        }
-        place(area);
-        if (location.search.includes('imedebug')) {
-            debug(area);
-        }
-        experiments(area);
-    }
-}
-
-// Sizes the text area to its text and puts the caret's line a third down the page, its column at the middle.
-function place(area) {
-    const caret = area.selectionDirection === 'backward' ? area.selectionStart : area.selectionEnd;
-    const lines = area.value.split('\n');
-    let [line, column] = [0, caret];
-    while (line + 1 < lines.length && column > lines[line].length) {
-        column -= lines[line].length + 1;
-        line += 1;
-    }
-    char_width ??= (() => {
-        const context = document.createElement('canvas').getContext('2d');
-        context.font = getComputedStyle(area).font;
-        return context.measureText('0').width || 9.6;
-    })();
-    const longest = lines.reduce((longest, text) => Math.max(longest, text.length), 0);
-    // It covers the page from wherever it starts, so a point of the page is a point of it.
-    const top = Math.min(0, Math.round(innerHeight / 3 - line * LINE_HEIGHT));
-    const left = Math.min(0, Math.round(innerWidth / 2 - column * char_width));
-    Object.assign(area.style, {
-        width: `${Math.max(innerWidth - left, Math.ceil((longest + 2) * char_width))}px`,
-        height: `${Math.max(innerHeight - top, lines.length * LINE_HEIGHT)}px`,
-        top: `${top}px`,
-        left: `${left}px`,
-    });
-    area.scrollTop = 0;
-    area.scrollLeft = 0;
-}
-
-// Trials of why iOS puts the caret at the text's start as the space bar's trackpad begins, picked in the address
-// (`?ime=top`, `?ime=visible`, `?ime=top,visible`) until one is known to work on a phone:
-// - `visible`: the text area is opaque with unseen text, where WebKit may give no caret rectangle for a transparent one.
-// - `top`: the text area is over the page and takes its touches, which go on to the canvas, where WebKit may find the
-//   caret's position by a hit test that the canvas over the text area takes.
-function experiments(area) {
-    const modes = (new URLSearchParams(location.search).get('ime') ?? '').split(',');
-    if (modes.includes('visible')) {
-        Object.assign(area.style, { opacity: '1', color: 'transparent', background: 'transparent', outline: 'none' });
-    }
-    if (modes.includes('top')) {
-        const canvas = document.querySelector('canvas');
-        Object.assign(area.style, { zIndex: '5', pointerEvents: 'auto', touchAction: 'none', userSelect: 'none', webkitUserSelect: 'none', webkitTouchCallout: 'none' });
         for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
             area.addEventListener(type, event => {
                 event.preventDefault();
@@ -96,7 +37,63 @@ function experiments(area) {
         for (const type of ['touchstart', 'touchmove', 'touchend']) {
             area.addEventListener(type, event => event.cancelable && event.preventDefault(), { passive: false });
         }
+        let pending = 0;
+        const later = () => {
+            clearTimeout(pending);
+            // After the app has written the caret its own handling of the event leaves.
+            pending = setTimeout(() => place(area, true), 80);
+        };
+        for (const event of ['keydown', 'input', 'focus']) {
+            area.addEventListener(event, later);
+        }
+        for (const event of ['pointerup', 'touchend', 'resize']) {
+            window.addEventListener(event, later);
+        }
+        document.addEventListener('selectionchange', () => document.activeElement === area && place(area, false));
+        place(area, true);
+        if (location.search.includes('imedebug')) {
+            debug(area);
+        }
     }
+}
+
+// Sizes the text area to cover the page and moves it for its caret: `anew` puts the caret's line a third down the
+// page and its column at the middle; otherwise it moves by as little as keeps the caret two lines and four columns
+// inside the part of the page above the keyboard.
+function place(area, anew) {
+    const caret = area.selectionDirection === 'backward' ? area.selectionStart : area.selectionEnd;
+    const lines = area.value.split('\n');
+    let [line, column] = [0, caret];
+    while (line + 1 < lines.length && column > lines[line].length) {
+        column -= lines[line].length + 1;
+        line += 1;
+    }
+    char_width ??= (() => {
+        const context = document.createElement('canvas').getContext('2d');
+        context.font = getComputedStyle(area).font;
+        return context.measureText('0').width || 9.6;
+    })();
+    const [width, height] = [visualViewport?.width ?? innerWidth, visualViewport?.height ?? innerHeight];
+    const [y, x] = [line * LINE_HEIGHT, column * char_width];
+    let [top, left] = [parseFloat(area.style.top) || 0, parseFloat(area.style.left) || 0];
+    if (anew) {
+        [top, left] = [height / 3 - y, width / 2 - x];
+    } else {
+        top = Math.min(Math.max(top, 2 * LINE_HEIGHT - y), height - 3 * LINE_HEIGHT - y);
+        left = Math.min(Math.max(left, 4 * char_width - x), width - 4 * char_width - x);
+    }
+    // Never past the page's own corner, and covering the page from wherever it starts: a point of the page is a
+    // point of the text area.
+    [top, left] = [Math.min(0, Math.round(top)), Math.min(0, Math.round(left))];
+    const longest = lines.reduce((longest, text) => Math.max(longest, text.length), 0);
+    Object.assign(area.style, {
+        width: `${Math.max(innerWidth - left, Math.ceil((longest + 2) * char_width))}px`,
+        height: `${Math.max(innerHeight - top, lines.length * LINE_HEIGHT)}px`,
+        top: `${top}px`,
+        left: `${left}px`,
+    });
+    area.scrollTop = 0;
+    area.scrollLeft = 0;
 }
 
 // `?imedebug` in the address: the text area's last caret moves on the page, to read off a phone.
