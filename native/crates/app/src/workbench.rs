@@ -117,7 +117,7 @@ mod proxy_auth;
 mod user_activity;
 mod process_explorer;
 mod views_welcome;
-mod welcome_page;
+pub(crate) mod welcome_page;
 pub mod walkthrough_part;
 mod hover;
 pub(crate) mod host_requests;
@@ -807,13 +807,13 @@ impl Render for Workbench {
             .children(modal_editor)
             .children(profile_icon_picker)
             // The quick input lives in the workbench container, inside the window border as the grid.
-            .children(quick_input.map(|widget| div().absolute().left(px(inset)).top(px(inset)).child(widget)))
-            .children(notifications)
-            .children(accessible_view)
-            .children(menu_search_preview)
-            .children(context_menu)
-            .children(dialog)
-            .children(action_widget)
+            .children(quick_input.map(|widget| webview_panels::over_webviews(div().absolute().left(px(inset)).top(px(inset)).child(widget))))
+            .children(notifications.map(webview_panels::over_webviews))
+            .children(accessible_view.map(webview_panels::over_webviews))
+            .children(menu_search_preview.map(webview_panels::over_webviews))
+            .children(context_menu.map(webview_panels::over_webviews))
+            .children(dialog.map(webview_panels::over_webviews))
+            .children(action_widget.map(webview_panels::over_webviews))
             // Above the editor's deferred content widgets (priority 1), as the debug hover's eye button's "Click to expand".
             .children(hover.map(|hover| gpui::deferred(hover).with_priority(2)))
             .child(self.cross_window_drag(cx))
@@ -1265,6 +1265,10 @@ impl Workbench {
         cx.intercept_keystrokes(move |event, window, cx| {
             // Every window's keys come here: this workbench takes those of its own windows.
             if auxiliary_windows::window_workbench(window, cx).is_none_or(|owner| owner.entity_id() != entity.entity_id()) {
+                return;
+            }
+            // A key a webview's page takes comes back as its `did-keydown` (webview::page_takes_keystroke).
+            if crate::webview::page_takes_keystroke(&event.keystroke, window) {
                 return;
             }
             #[cfg(target_family = "wasm")]
@@ -1844,7 +1848,7 @@ impl Workbench {
             let active = view.is_some_and(|view| self.side_bar_view == view) && self.side_bar_visible();
             let drag_icon = self.codicon_svg(icon);
             let icon = if active { self.active_view_icon(icon) } else { self.inactive_view_icon(icon, self.activity_item_foreground("activity", command, window, cx)) };
-            let item = self.activity_composite_item(self.action_bar_item("activity", command, icon.id(command), cx), "activity", command, title, drag_icon, active, cx)
+            let item = self.activity_composite_item(self.action_bar_item("activity", command, icon.id(command), cx), "activity", command, title, view_containers::IconSvg::File(drag_icon), active, cx)
                 .debug_selector(move || command.to_owned())
                 .cursor_pointer()
                 .child(self.composite_hover(title, command, hover))
@@ -1931,7 +1935,7 @@ impl Workbench {
         let active = self.side_bar_view == SideBarView::Testing && self.side_bar_visible();
         let icon = if active { self.active_view_icon("beaker") } else { self.inactive_view_icon("beaker", self.activity_item_foreground("activity", "workbench.view.testing", window, cx)) };
         let command = "workbench.view.testing";
-        Some(self.activity_composite_item(self.action_bar_item("activity", command, icon.id(command), cx), "activity", command, "Testing", self.codicon_svg("beaker"), active, cx).debug_selector(move || command.to_owned()).cursor_pointer().child(self.composite_hover("Testing", command, hover)).on_click(cx.listener(move |workbench, event: &ClickEvent, window, cx| workbench.activity_item_clicked(active, command, event, window, cx))))
+        Some(self.activity_composite_item(self.action_bar_item("activity", command, icon.id(command), cx), "activity", command, "Testing", view_containers::IconSvg::File(self.codicon_svg("beaker")), active, cx).debug_selector(move || command.to_owned()).cursor_pointer().child(self.composite_hover("Testing", command, hover)).on_click(cx.listener(move |workbench, event: &ClickEvent, window, cx| workbench.activity_item_clicked(active, command, event, window, cx))))
     }
 
     /// The checked view: a 32px rounded indicator behind the icon (activityaction.css); High Contrast

@@ -1,9 +1,10 @@
 //! The browser's file storage: the in-memory tree is gone with the page, so the files under `FILES` are copied to
 //! IndexedDB (web_storage.js) as they change and the page mounts them again before the app starts (`restored`).
-//! `sync` compares the folder with what was last stored; the workbench runs it on a timer and the page as it hides.
+//! `sync` compares the folder with what was last stored, when the tree changed at all; the workbench runs it on a timer
+//! and the page as it hides. A write the browser refuses is tried again and told to the user (`take_failure`).
 
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use wasm_bindgen::prelude::*;
@@ -12,6 +13,7 @@ use wasm_bindgen::prelude::*;
 extern "C" {
     fn put(path: &str, bytes: &[u8]);
     fn remove(path: &str);
+    fn watch(on_stored: JsValue);
     fn download(name: &str, bytes: &[u8]);
     fn share(name: &str, bytes: &[u8]);
     fn narrow() -> bool;
@@ -40,6 +42,13 @@ type Stamp = (u64, String);
 thread_local! {
     /// The stored files: the modification time and length each had when it was stored.
     static STORED: RefCell<HashMap<PathBuf, Stamp>> = RefCell::new(HashMap::new());
+    /// The tree's change count (`vfs::fs::changes`) at the last comparison: nothing is walked while it stands.
+    static SEEN: RefCell<Option<u64>> = const { RefCell::new(None) };
+    /// The files whose last write the browser refused, and the message of the first one not yet shown.
+    static FAILING: RefCell<HashSet<PathBuf>> = RefCell::new(HashSet::new());
+    static FAILURE: RefCell<Option<String>> = const { RefCell::new(None) };
+    /// The calls of `sync` left before the refused writes are tried again.
+    static RETRY_IN: RefCell<u32> = const { RefCell::new(0) };
     /// The path a save dialog gave: handed to the browser as a download once the file is written.
     static EXPORT: RefCell<Option<PathBuf>> = const { RefCell::new(None) };
 }
@@ -89,33 +98,80 @@ pub fn take_open_files() -> Vec<String> {
     take_open().lines().filter(|path| Path::new(path).starts_with(FILES) && vfs::exists(path)).map(str::to_owned).collect()
 }
 
-/// Stores the files that changed since the last call and forgets those that are gone; true when any did.
+/// The calls of `sync` between two tries of a write the browser refused: a full quota stays full for a while.
+const RETRY_CALLS: u32 = 15;
+
+/// How a write to the storage ended. A refused one loses its stamp, so the file is stored again (a removal that was
+/// refused is a stored file again), and the first refusal is kept for `take_failure`.
+fn stored(path: String, error: Option<String>) {
+    let path = PathBuf::from(path);
+    let Some(error) = error else {
+        FAILING.with_borrow_mut(|failing| failing.remove(&path));
+        return;
+    };
+    STORED.with_borrow_mut(|stored| match vfs::exists(&path) {
+        true => stored.remove(&path),
+        false => stored.insert(path.clone(), (u64::MAX, String::new())),
+    });
+    RETRY_IN.with_borrow_mut(|calls| *calls = RETRY_CALLS);
+    let first = FAILING.with_borrow_mut(|failing| {
+        let first = failing.is_empty();
+        failing.insert(path.clone());
+        first
+    });
+    if first {
+        FAILURE.with_borrow_mut(|failure| *failure = Some(format!("{} could not be kept in this browser's storage and will be gone when the page closes: {error}. Use Save to Device to keep it.", path.display())));
+    }
+}
+
+/// Listens for the outcome of every write; once, before the first `sync`.
+pub fn watch_storage() {
+    watch(Closure::<dyn FnMut(String, Option<String>)>::new(stored).into_js_value());
+}
+
+/// The message of a refused write, once per run of refusals.
+pub fn take_failure() -> Option<String> {
+    FAILURE.with_borrow_mut(Option::take)
+}
+
+/// Stores the files that changed since the last call and forgets those that are gone; true when any did. Walks the
+/// folder only when the tree changed or a refused write is due again.
 pub fn sync() -> bool {
+    let changes = vfs::fs::changes();
+    let retry = RETRY_IN.with_borrow_mut(|calls| {
+        *calls = calls.saturating_sub(1);
+        *calls == 0 && FAILING.with_borrow(|failing| !failing.is_empty())
+    });
+    if SEEN.with_borrow_mut(|seen| seen.replace(changes)) == Some(changes) && !retry {
+        return false;
+    }
     let mut files = Vec::new();
     files_under(Path::new(FILES), &mut files);
     let export = EXPORT.with_borrow(Clone::clone);
-    STORED.with_borrow_mut(|stored| {
-        let mut changed = false;
-        for path in &files {
-            let Some(stamp) = stamp(path) else { continue };
-            if stored.get(path) == Some(&stamp) {
-                continue;
-            }
-            let Ok(bytes) = vfs::fs::read(path) else { continue };
-            put(&path.to_string_lossy(), &bytes);
-            if export.as_ref() == Some(path) {
-                download(&path.file_name().unwrap_or_default().to_string_lossy(), &bytes);
-                EXPORT.with_borrow_mut(|export| *export = None);
-            }
-            stored.insert(path.clone(), stamp);
-            changed = true;
+    // Taken out for the loop: a write's outcome may come back into `stored` only later, never inside this call.
+    let mut stored = STORED.with_borrow_mut(std::mem::take);
+    let mut changed = false;
+    for path in &files {
+        let Some(stamp) = stamp(path) else { continue };
+        if stored.get(path) == Some(&stamp) {
+            continue;
         }
-        let gone: Vec<PathBuf> = stored.keys().filter(|path| !files.contains(path)).cloned().collect();
-        for path in gone {
-            remove(&path.to_string_lossy());
-            stored.remove(&path);
-            changed = true;
+        let Ok(bytes) = vfs::fs::read(path) else { continue };
+        put(&path.to_string_lossy(), &bytes);
+        if export.as_ref() == Some(path) {
+            download(&path.file_name().unwrap_or_default().to_string_lossy(), &bytes);
+            EXPORT.with_borrow_mut(|export| *export = None);
         }
-        changed
-    })
+        stored.insert(path.clone(), stamp);
+        changed = true;
+    }
+    let present: HashSet<&PathBuf> = files.iter().collect();
+    let gone: Vec<PathBuf> = stored.keys().filter(|path| !present.contains(path)).cloned().collect();
+    for path in gone {
+        remove(&path.to_string_lossy());
+        stored.remove(&path);
+        changed = true;
+    }
+    STORED.with_borrow_mut(|kept| *kept = stored);
+    changed
 }

@@ -47,7 +47,7 @@ enum Node {
 
 impl Dir {
     fn new() -> Self {
-        let now = SystemTime::now();
+        let now = changed_now();
         Self { children: BTreeMap::new(), created: now, modified: now, readonly: false }
     }
 
@@ -58,7 +58,7 @@ impl Dir {
 
 impl Node {
     fn file(bytes: Vec<u8>) -> (Self, FileNode) {
-        let now = SystemTime::now();
+        let now = changed_now();
         let node = Arc::new(Mutex::new(FileData { bytes, created: now, modified: now, readonly: false }));
         (Self::File(node.clone()), node)
     }
@@ -160,12 +160,12 @@ fn write_file(root: &mut Node, parts: &[OsString], bytes: Vec<u8>) -> io::Result
                 return Err(permission_denied());
             }
             data.bytes = bytes;
-            data.modified = SystemTime::now();
+            data.modified = changed_now();
             Ok(())
         }
         None => {
             dir.children.insert(name.clone(), Node::file(bytes).0);
-            dir.modified = SystemTime::now();
+            dir.modified = changed_now();
             Ok(())
         }
     }
@@ -176,7 +176,7 @@ fn create_dirs(root: &mut Node, parts: &[OsString]) -> io::Result<()> {
     for (index, part) in parts.iter().enumerate() {
         let Node::Dir(dir) = node else { return Err(not_a_directory()) };
         if !dir.children.contains_key(part) {
-            dir.modified = SystemTime::now();
+            dir.modified = changed_now();
         }
         node = dir.children.entry(part.clone()).or_insert_with(|| Node::Dir(Dir::new()));
         if matches!(node, Node::File(_)) {
@@ -239,7 +239,7 @@ impl Tree {
             return Err(already_exists());
         }
         dir.children.insert(name.clone(), Node::Dir(Dir::new()));
-        dir.modified = SystemTime::now();
+        dir.modified = changed_now();
         Ok(())
     }
 
@@ -258,7 +258,7 @@ impl Tree {
             Some(Node::Dir(_)) => Err(is_a_directory()),
             Some(Node::File(_)) => {
                 dir.children.remove(name);
-                dir.modified = SystemTime::now();
+                dir.modified = changed_now();
                 Ok(())
             }
         }
@@ -284,7 +284,7 @@ impl Tree {
             Some(Node::Dir(child)) if !with_children && !child.children.is_empty() => Err(error(ErrorKind::DirectoryNotEmpty, "Directory not empty")),
             Some(Node::Dir(_)) => {
                 dir.children.remove(name);
-                dir.modified = SystemTime::now();
+                dir.modified = changed_now();
                 Ok(())
             }
         }
@@ -310,7 +310,7 @@ impl Tree {
             Some(Node::File(_)) if from_is_dir => return Err(not_a_directory()),
             _ => {}
         }
-        let now = SystemTime::now();
+        let now = changed_now();
         let source = find_dir_mut(&mut root, from_parent)?;
         let node = source.children.remove(from_name).ok_or_else(not_found)?;
         source.modified = now;
@@ -349,7 +349,7 @@ impl Tree {
             return Err(already_exists());
         }
         dir.children.insert(name.clone(), Node::File(file));
-        dir.modified = SystemTime::now();
+        dir.modified = changed_now();
         Ok(())
     }
 
@@ -434,14 +434,14 @@ impl Tree {
                         }
                         if options.truncate {
                             data.bytes.clear();
-                            data.modified = SystemTime::now();
+                            data.modified = changed_now();
                         }
                         Handle::File(file.clone())
                     }
                     None if creating => {
                         let (node, file) = Node::file(Vec::new());
                         dir.children.insert(name.clone(), node);
-                        dir.modified = SystemTime::now();
+                        dir.modified = changed_now();
                         Handle::File(file)
                     }
                     None => return Err(not_found()),
@@ -681,7 +681,7 @@ impl File {
         let mut data = lock(self.writable()?);
         let size = usize::try_from(size).map_err(|_| error(ErrorKind::InvalidInput, "Invalid argument"))?;
         data.bytes.resize(size, 0);
-        data.modified = SystemTime::now();
+        data.modified = changed_now();
         Ok(())
     }
 
@@ -751,7 +751,7 @@ impl File {
             data.bytes.resize(end, 0);
         }
         data.bytes[start..end].copy_from_slice(buffer);
-        data.modified = SystemTime::now();
+        data.modified = changed_now();
         self.cursor.store(end as u64, Ordering::Relaxed);
         Ok(buffer.len())
     }
@@ -813,6 +813,21 @@ impl Seek for File {
 }
 
 /// The tree of the process: the one the free functions below, [`File`] and [`OpenOptions`] open.
+/// Counts the changes to every tree: a file or folder made, written, moved or removed.
+static CHANGES: AtomicU64 = AtomicU64::new(0);
+
+/// The time of a change, which it counts.
+fn changed_now() -> SystemTime {
+    CHANGES.fetch_add(1, Ordering::Relaxed);
+    SystemTime::now()
+}
+
+/// A number that differs after any change to a tree, so a reader that keeps a copy of the files (the browser build's
+/// storage) knows when nothing changed without walking them.
+pub fn changes() -> u64 {
+    CHANGES.load(Ordering::Relaxed)
+}
+
 static TREE: LazyLock<Tree> = LazyLock::new(Tree::new);
 
 /// [`Tree::mount`] on the process's tree.

@@ -67,7 +67,10 @@ pub(super) fn show_save_dialog(dialog: FileDialog) -> oneshot::Receiver<Option<P
     let picked = ask(&title, name.as_deref().unwrap_or_default()).filter(|name| !name.trim().is_empty());
     // The app can only write inside its own tree: the saved file is kept in the browser's storage and handed to the
     // browser as a download, which is how it reaches the device's files.
-    let path = picked.map(|name| directory.filter(|directory| directory.starts_with(home())).unwrap_or_else(home).join(name.trim()));
+    // Only the names, as for a picked file: `/x` or `../x` would name a file outside the home folder, which is neither
+    // kept nor downloaded. A name with none left is no name.
+    let picked = picked.map(|name| Path::new(name.trim()).components().filter(|part| matches!(part, Component::Normal(_))).collect::<PathBuf>()).filter(|name| !name.as_os_str().is_empty());
+    let path = picked.map(|name| directory.filter(|directory| directory.starts_with(home())).unwrap_or_else(home).join(name));
     if let Some(path) = &path {
         crate::web_storage::export_when_saved(path.clone());
     }

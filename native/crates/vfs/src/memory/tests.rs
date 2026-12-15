@@ -443,3 +443,18 @@ fn the_free_functions_share_one_tree() {
     remove_dir_all("/vfs-tests").unwrap();
     assert!(!exists("/vfs-tests").unwrap());
 }
+
+#[test]
+fn every_change_is_counted() {
+    let tree = Tree::new();
+    let before = changes();
+    tree.create_dir_all("/files/a").unwrap();
+    tree.write("/files/a/one.txt", "1").unwrap();
+    let written = changes();
+    assert!(written > before);
+    tree.rename("/files/a/one.txt", "/files/a/two.txt").unwrap();
+    let renamed = changes();
+    assert!(renamed > written);
+    tree.remove_file("/files/a/two.txt").unwrap();
+    assert!(changes() > renamed);
+}

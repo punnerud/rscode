@@ -280,9 +280,16 @@ fn mount_bundle(mut bundle: &[u8]) -> anyhow::Result<()> {
 
 fn run(args: Vec<String>) -> anyhow::Result<()> {
     perf::mark("code/didStartMain");
+    let args: Vec<String> = std::env::args().collect();
+    let cli_start = cli::is_cli_start(std::env::var_os("ELECTRON_RUN_AS_NODE").is_some(), &args);
+    if !cli_start {
+        // An inherited one would reach the extension host and every program the app starts.
+        // SAFETY: the first statements of main, before any thread starts.
+        unsafe { std::env::remove_var("ELECTRON_RUN_AS_NODE") };
+    }
     // electron_main_win.cc: `base::RouteStdioToConsole` unless the CLI started the app with ELECTRON_NO_ATTACH_CONSOLE.
     #[cfg(windows)]
-    if std::env::var_os("ELECTRON_RUN_AS_NODE").is_some() || std::env::var_os("ELECTRON_NO_ATTACH_CONSOLE").is_none() {
+    if cli_start || std::env::var_os("ELECTRON_NO_ATTACH_CONSOLE").is_none() {
         cli::route_stdio_to_console();
     }
     if args.get(1).is_some_and(|arg| arg == update::install::APPLY_UPDATE) {
@@ -322,8 +329,7 @@ fn run(args: Vec<String>) -> anyhow::Result<()> {
     encoding_guess::set_app_root(&app_root);
     languages::set_app_root(&app_root);
     treesitter::set_module_cache_directory(user_data.join("CachedData/tree-sitter"));
-    // code.sh runs the binary with `ELECTRON_RUN_AS_NODE=1` for cli.js.
-    if std::env::var_os("ELECTRON_RUN_AS_NODE").is_some() {
+    if cli_start {
         std::process::exit(cli::main(args, &user_data, &working_dir, &app_root));
     }
     if args.iter().any(|arg| arg == "--version" || arg == "-v") {
@@ -520,6 +526,11 @@ pub(crate) struct CliProfile {
     pub session_arguments: bool,
     /// `isLaunchedFromCli(window.config.userEnv)`.
     pub launched_from_cli: bool,
+    /// `--disable-extensions` of the command line that opens the window, as `environmentService.disableExtensions`
+    /// reads it: a window opened later from the menu carries no flag, so its extensions load.
+    pub disable_extensions: bool,
+    /// Each `--disable-extension <id>` of that command line.
+    pub disabled_extensions: Vec<String>,
 }
 
 impl CliProfile {
@@ -528,12 +539,36 @@ impl CliProfile {
         let name = args.iter().position(|arg| arg == "--profile").and_then(|i| args.get(i + 1)).cloned();
         let parsed = argv::parse_and_validate(args.get(1..).unwrap_or_default()).map(|(parsed, _)| parsed).unwrap_or_default();
         let session_arguments = workbench::unattended_restart::SESSION_ARGUMENTS.iter().any(|id| parsed.flag(id));
-        CliProfile { name, temp: args.iter().any(|arg| arg == "--profile-temp"), session_arguments, launched_from_cli }
+        let disable_extensions = parsed.flag("disable-extensions");
+        let disabled_extensions = parsed.strings("disable-extension").into_iter().map(str::to_owned).collect();
+        CliProfile { name, temp: args.iter().any(|arg| arg == "--profile-temp"), session_arguments, launched_from_cli, disable_extensions, disabled_extensions }
     }
 
     pub fn is_forced(&self) -> bool {
         self.name.is_some() || self.temp
     }
+}
+
+/// extensionEnablementService.ts `_isDisabledInEnv` reads `environmentService.disableExtensions` of the window, which
+/// windowsMainService.ts takes from the command line that opened it. A second `code --disable-extensions <dir>` reaches
+/// the running instance as its own command line (host.rs), and a window opened from the menu afterwards carries none.
+#[test]
+fn the_disable_flags_come_from_the_window_s_own_command_line() {
+    let of = |args: &[&str]| {
+        let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
+        let profile = CliProfile::from_args(&args, false);
+        (profile.disable_extensions, profile.disabled_extensions)
+    };
+    assert_eq!(of(&["code", "/work"]), (false, Vec::new()), "a window opened with no flag leaves every extension enabled");
+    assert_eq!(of(&["code", "--disable-extensions", "/work"]), (true, Vec::new()));
+    assert_eq!(of(&["code", "--disable-extension", "ms-python.python", "/work"]), (false, vec!["ms-python.python".to_owned()]));
+    assert_eq!(
+        of(&["code", "--disable-extension", "ms-python.python", "--disable-extension", "vscode.git", "/work"]),
+        (false, vec!["ms-python.python".to_owned(), "vscode.git".to_owned()]),
+        "every `--disable-extension` of the command line is kept"
+    );
+    // A later flag-less window does not inherit the first launch's flags: its own command line is what it reads.
+    assert_eq!(of(&["code"]), (false, Vec::new()));
 }
 
 /// `open_window` from a window's command: a failure is logged, the other windows stay.
@@ -589,12 +624,19 @@ pub(crate) fn open_window(request: WindowRequest, cx: &mut App) -> anyhow::Resul
     // The extensions the user disabled stay out of the host and the registries (extensionEnablementService.ts).
     let developed: Vec<String> = extensions.iter().filter(|extension| extension.description["isUnderDevelopment"] == true).map(|extension| extension.id.clone()).collect();
     let installed = extensions.clone();
+    // extensionEnablementService.ts `getDisabledExtensions`: `--disable-extensions` and each `--disable-extension`
+    // keep an extension out of this window without being written to storage, and `--disable-extensions` leaves the
+    // built-in extensions enabled (`_isDisabledInEnv`, which only excuses a resolver extension of a remote window).
+    // The flags come from the command line that opens this window, which is not the first process's: a second
+    // `code --disable-extensions <dir>` reaches the running instance through `CliProfile::from_args` (host.rs), and a
+    // window opened from the menu afterwards carries no flag and loads its extensions.
+    let (disabled_in_env, disable_all_in_env) = (cli_profile.disabled_extensions.clone(), cli_profile.disable_extensions);
     // Read before locking storage.profile: for the default profile application_storage is the same mutex.
     let bisect = workbench::extension_bisect::BisectState::read(&application_storage.lock().unwrap());
     let disabled = {
         let mut profile = storage.profile.lock().unwrap();
         let mut workspace_storage = storage.workspace.lock().unwrap();
-        workbench::extensions_view::disabled_at_startup(&installed, &mut profile, workspace.is_some().then_some(&mut *workspace_storage), &developed, bisect.as_ref(), None)
+        workbench::extensions_view::disabled_at_startup(&installed, &mut profile, workspace.is_some().then_some(&mut *workspace_storage), &disabled_in_env, disable_all_in_env, &developed, bisect.as_ref(), None)
     };
     extensions.retain(|extension| !disabled.contains(&extension.id));
     let load_settings = |extensions: &[ScannedExtension]| {
@@ -637,7 +679,7 @@ pub(crate) fn open_window(request: WindowRequest, cx: &mut App) -> anyhow::Resul
     if let Some(configured) = &virtual_workspace {
         let disabled = {
             let mut profile = storage.profile.lock().unwrap();
-            workbench::extensions_view::disabled_at_startup(&extensions, &mut profile, Some(&mut *storage.workspace.lock().unwrap()), &developed, bisect.as_ref(), Some(configured))
+            workbench::extensions_view::disabled_at_startup(&extensions, &mut profile, Some(&mut *storage.workspace.lock().unwrap()), &disabled_in_env, disable_all_in_env, &developed, bisect.as_ref(), Some(configured))
         };
         if !disabled.is_empty() {
             extensions.retain(|extension| !disabled.contains(&extension.id));
@@ -679,7 +721,7 @@ pub(crate) fn open_window(request: WindowRequest, cx: &mut App) -> anyhow::Resul
     let (display_id, window_bounds) = ui.and_then(|ui| windows_state::window_bounds(ui, cx)).map_or((None, default_bounds), |(display, bounds)| (Some(display), bounds));
     // window.ts `WindowMinimumSize`.
     let window_min_size = Some(size(px(400.), px(270.)));
-    let options = WindowOptions { window_bounds: Some(window_bounds), display_id, titlebar: Some(titlebar), app_owns_titlebar_drag: true, window_min_size, app_id: crate::product::linux_desktop_name(), focus: !minimized, window_decorations, ..Default::default() };
+    let options = WindowOptions { window_bounds: Some(window_bounds), display_id, titlebar: Some(titlebar), app_owns_titlebar_drag: true, window_min_size, app_id: crate::product::linux_desktop_name(), icon: crate::app_icon::window_icon(), focus: !minimized, window_decorations, ..Default::default() };
     perf::mark("code/willOpenNewWindow");
     perf::mark("code/willCreateCodeWindow");
     let window = {
@@ -703,6 +745,8 @@ pub(crate) fn open_window(request: WindowRequest, cx: &mut App) -> anyhow::Resul
                 workbench.start_logs(output::log_levels::argv_file(&home), window_logs.parent().expect("a session folder").to_path_buf(), cx);
                 workbench.skip_dialogs = development.as_ref().is_some_and(|development| development.tests_path.is_some());
                 workbench.refresh_keyboard_mapper();
+                workbench.extensions_viewlet.disabled_in_env = disabled_in_env.clone();
+                workbench.extensions_viewlet.disable_all_in_env = disable_all_in_env;
                 workbench.extension_development = development.is_some();
                 workbench.development = development.clone();
                 workbench.extension_host_debug = host_debug.clone();

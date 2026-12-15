@@ -12,14 +12,35 @@ function open() {
     return database;
 }
 
+// Told how each write ended: (path, error message or undefined).
+let on_stored = () => {};
+
+export function watch(callback) {
+    on_stored = callback;
+}
+
+// Runs `change` on the store in one transaction and reports how it ended. A write that the browser refuses (a full
+// quota, private browsing) fails as the transaction aborts, after the request was queued.
+function store(path, change) {
+    open().then(db => new Promise((resolve, reject) => {
+        const transaction = db.transaction('files', 'readwrite');
+        change(transaction.objectStore('files'));
+        transaction.oncomplete = resolve;
+        transaction.onerror = transaction.onabort = () => reject(transaction.error);
+    })).then(() => on_stored(path, undefined), error => {
+        console.error('storing', path, error);
+        on_stored(path, String(error?.message ?? error ?? 'the write was aborted'));
+    });
+}
+
 // `bytes` is a view of the app's memory: copied before the call returns.
 export function put(path, bytes) {
     const copy = bytes.slice();
-    open().then(db => db.transaction('files', 'readwrite').objectStore('files').put(copy, path)).catch(error => console.error('storing', path, error));
+    store(path, files => files.put(copy, path));
 }
 
 export function remove(path) {
-    open().then(db => db.transaction('files', 'readwrite').objectStore('files').delete(path)).catch(error => console.error('removing', path, error));
+    store(path, files => files.delete(path));
 }
 
 // Hands the file to the browser as a download, which a phone saves to its files.

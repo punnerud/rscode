@@ -48,8 +48,19 @@ impl Workbench {
                 cx.background_executor().timer(Duration::from_millis(100)).await;
                 let _ = workbench.update(cx, |workbench, cx| workbench.set_part_hidden(super::layout::Part::SideBar, true, cx));
             }
+            web_storage::watch_storage();
             loop {
                 cx.background_executor().timer(STORE_INTERVAL).await;
+                // A write the browser refused (a full quota, private browsing): the file is only in the page.
+                if let Some(failure) = web_storage::take_failure() {
+                    let told = workbench.update(cx, |workbench, cx| {
+                        workbench.notify_error(failure);
+                        cx.notify();
+                    });
+                    if told.is_err() {
+                        break;
+                    }
+                }
                 if !web_storage::sync() {
                     continue;
                 }
