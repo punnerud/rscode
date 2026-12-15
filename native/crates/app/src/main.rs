@@ -280,8 +280,11 @@ fn mount_bundle(mut bundle: &[u8]) -> anyhow::Result<()> {
 
 fn run(args: Vec<String>) -> anyhow::Result<()> {
     perf::mark("code/didStartMain");
-    let args: Vec<String> = std::env::args().collect();
     let cli_start = cli::is_cli_start(std::env::var_os("ELECTRON_RUN_AS_NODE").is_some(), &args);
+    // The page has no environment: removing a variable there fails.
+    #[cfg(target_family = "wasm")]
+    let _ = cli_start;
+    #[cfg(not(target_family = "wasm"))]
     if !cli_start {
         // An inherited one would reach the extension host and every program the app starts.
         // SAFETY: the first statements of main, before any thread starts.
