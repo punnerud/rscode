@@ -30,7 +30,7 @@ function store(path, change) {
     })).then(() => on_stored(path, undefined), error => {
         console.error('storing', path, error);
         on_stored(path, String(error?.message ?? error ?? 'the write was aborted'));
-    });
+    }).catch(error => console.error('reporting the write of', path, String(error), error?.stack));
 }
 
 // `bytes` is a view of the app's memory: copied before the call returns.

@@ -34,6 +34,7 @@ mv "$out/rscode_bg.wasm.opt" "$out/rscode_bg.wasm"
 # One stamp on every file the page loads, so a browser never pairs a cached file with a newer one.
 stamp=$(cd "$out" && find rscode_bg.wasm app.bundle locales snippets -type f 2>/dev/null | LC_ALL=C sort | xargs cat | shasum -a 256 | cut -c1-12)
 sed -E "s/\?v=0/?v=$stamp/g" "$root/port/web/index.html" > "$out/index.html"
-# The glue's own imports (the snippets) take the stamp too.
-perl -pi -e "s#(from '\./snippets/[^']+\.js)'#\$1?v=$stamp'#" "$out/rscode.js"
+# The glue's own imports (the snippets) take the stamp too, every one of them: wasm-bindgen writes some with single and some
+# with double quotes, and a module imported under two addresses is two modules, each with its own state.
+perl -pi -e "s#(from\s+)(['\"])(\./snippets/[^'\"]+\.js)\2#\$1\$2\$3?v=$stamp\$2#g" "$out/rscode.js"
 echo "version $stamp: wasm $(wc -c < "$out/rscode_bg.wasm") bytes, $(gzip -c "$out/rscode_bg.wasm" | wc -c) gzipped"

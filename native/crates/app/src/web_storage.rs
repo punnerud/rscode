@@ -120,7 +120,7 @@ fn stored(path: String, error: Option<String>) {
         first
     });
     if first {
-        FAILURE.with_borrow_mut(|failure| *failure = Some(format!("{} could not be kept in this browser's storage and will be gone when the page closes: {error}. Use Save to Device to keep it.", path.display())));
+        FAILURE.with_borrow_mut(|failure| *failure = Some(format!("{} is not kept in this browser's storage ({error}). Use Save to Device, or it is gone when the page closes.", path.file_name().unwrap_or_default().to_string_lossy())));
     }
 }
 
